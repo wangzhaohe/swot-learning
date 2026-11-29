@@ -247,16 +247,15 @@
 </v>
 </v>
 <v t="swot.20250508105043.2"><vh>@path leo-editor</vh>
+<v t="swot.20261129194256.1"><vh>@adoc Writing-AsciiDoc-in-Leo-Editor.adoc</vh>
+<v t="swot.20261129203944.1"><vh>Writing AsciiDoc in Leo Editor</vh></v>
+</v>
 <v t="swot.20250508134307.1"><vh>@adoc leo-editor.adoc</vh>
 <v t="swot.20250508134351.1"><vh>Learning Leo</vh>
 <v t="swot.20250508134253.1"><vh>Install leo-editor from source</vh></v>
 <v t="swot.20260218100311.1"><vh>Config leo-editor</vh>
-<v t="swot.20260218100553.1"><vh>复制 leo 自定义配置文件</vh></v>
-<v t="swot.20260314212831.1"><vh>@leo files/themes/SwotMoknokai.leo</vh></v>
-<v t="swot.20260218100631.1"><vh>复制 leo 主题文件</vh></v>
-</v>
-<v t="swot.20260308160609.1"><vh>Setting leo-editor</vh>
-<v t="swot.20260308160626.1"><vh>@@leo files/myLeoSettings.leo</vh></v>
+<v t="swot.20260218100553.1"><vh>open myLeoSettings.leo</vh></v>
+<v t="swot.20260314212831.1"><vh>@leo ~/.leo/themes/SwotMoknokai.leo</vh></v>
 </v>
 <v t="swot.20250609210130.1"><vh>Nav Search</vh></v>
 <v t="swot.20250508154257.1"><vh>Teaching by leo-editor</vh>
@@ -3621,7 +3620,11 @@
 </v>
 </v>
 <v t="swot.20261128172418.1"><vh>---</vh></v>
-<v t="swot.20261128172151.1"><vh>写 ascii 博客</vh></v>
+<v t="swot.20261128172151.1"><vh>写 ascii 博客</vh>
+<v t="swot.20261128214437.1"><vh>ascii button 解析</vh></v>
+<v t="swot.20261128214536.1"><vh>options.rb 注入</vh></v>
+<v t="swot.20261128214548.1"><vh>asciidoctor-default.css 定制右上角按钮</vh></v>
+</v>
 </vnodes>
 <tnodes>
 <t tx="swot.20240101100533.1">@language javascript
@@ -3739,79 +3742,8 @@ pip config set global.index-url https://pypi.tuna.tsinghua.edu.cn/simple
 
     python launchLeo.py
 </t>
-<t tx="swot.20250508134307.1">@language asciidoc
-:author: https://github.com/wangzhaohe/swot-learning
-:source-highlighter: pygments
-:icons: font
-:scripts: cjk
-:stem: latexmath
-:experimental:
-:toc:
-:toc: right
-:toc-title: 目录
-:toclevels: 3
-:tip-caption: ⚡
-:note-caption: ❕
-:important-caption: ❗
-:warning-caption: ‼️
-:caution-caption: ⚠️
-</t>
-<t tx="swot.20250508134351.1">
-++++
-&lt;style&gt;
-/* 1. 默认状态：顺应你原本的展开状态 */
-#toc {
-    min-width: 0 !important;
-    max-height: 100vh;
-    /* 【关键修复】：将一刀切的 hidden 改为分别控制 */
-    overflow-x: hidden !important; /* 横向：隐藏溢出，保证收缩动画丝滑 */
-    overflow-y: auto !important;   /* 纵向：内容过多时自动显示上下滚动条 */
-
-    white-space: nowrap !important;
-    max-width: 530px;
-    opacity: 1;
-
-    transition: max-width 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-                padding 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-                opacity 0.3s ease;
-}
-
-/* 2. 收起状态（当 JS 添加此类时，平滑压扁到 0） */
-#toc.collapsed {
-    max-width: 0 !important; /* 宽度强制缩到 0 */
-    opacity: 0 !important; /* 透明度消失 */
-
-    /* 必须同时干掉 padding 和 border，否则它们会残留在页面上占用空间 */
-    padding-left: 0 !important;
-    padding-right: 0 !important;
-    border-left: none !important;
-    border-right: none !important;
-}
-
-/* 3. 修复行间距（保留你需要的紧凑排版） */
-#toc ul, #toc li {
-    margin-top: 0 !important;
-    margin-bottom: 8px !important;
-    line-height: 1.4 !important;
-    padding-top: 0 !important;
-    padding-bottom: 0 !important;
-}
-&lt;/style&gt;
-
-&lt;button id="toggleButton"&gt;目录开关&lt;/button&gt;
-
-&lt;script&gt;
-const toggleButton = document.getElementById('toggleButton');
-const contentDiv = document.getElementById('toc');
-
-// 现在的逻辑更简单：点击时，切换 "collapsed"（收缩）状态。
-// 默认没有任何类名，所以默认是自然展开的。
-toggleButton.addEventListener('click', () =&gt; {
-    contentDiv.classList.toggle('collapsed');
-});
-&lt;/script&gt;
-++++
-</t>
+<t tx="swot.20250508134307.1"></t>
+<t tx="swot.20250508134351.1"></t>
 <t tx="swot.20250508154257.1"></t>
 <t tx="swot.20250508154257.2">@language asciidoc
 Teaching documents are typically presented in the form of PowerPoint (PPT) files. However, PPTs are generally used for summarizing and presenting information during live sessions and should be complemented by detailed Word or Markdown files to serve as practical operational aids. 
@@ -11932,14 +11864,10 @@ Pico.css 好不好？
 
 3. htmx: 原始风
 </t>
-<t tx="swot.20250609210130.1">Leo Editor 的 Nav（“Nav” 标签页）搜索功能是支持正则表达式的，不过需要借助 leo's QuickSearch 插件，你需要确保已加载此插件。
-
-以下是详情：
+<t tx="swot.20250609210130.1">Nav 搜索功能支持正则表达式，需要加载 leo's QuickSearch 插件。
 
 1. 确保在 Leo &gt; Plugins 配置中已启用 quicksearch.py 插件。
-
 2. 切换到 Nav 标签页（通常在 Log 窗口）。
-
 3. 输入搜索内容：
 
 * 普通搜索：例如 todo* 使用通配符；
@@ -17330,14 +17258,8 @@ public class CentralServer {
 <t tx="swot.20260218100311.1"></t>
 <t tx="swot.20260218100553.1">[source,console]
 ----
-cp files/myLeoSettings.leo ~/.leo/
-----
-
-
-</t>
-<t tx="swot.20260218100631.1">[source,console]
-----
-cp files/themes/SwotMoknokai.leo ~/.leo/themes/
+Alt + x
+my-leo-settings
 ----
 </t>
 <t tx="swot.20260218173307.1">将 item2 update 到最新版本后解决问题了
@@ -20852,11 +20774,6 @@ public class Run {
         reader.readCard(null);
     }
 }
-</t>
-<t tx="swot.20260308160609.1"></t>
-<t tx="swot.20260308160626.1">Alt + x
-
-open-at-leo-file
 </t>
 <t tx="swot.20260308181000.1"></t>
 <t tx="swot.20260308181026.1">@language asciidoc
@@ -29468,7 +29385,13 @@ for (let i = 0; i &lt; arr.length; i++) {
 }
 ----
 </t>
-<t tx="swot.20260314212831.1"></t>
+<t tx="swot.20260314212831.1">My favorite dark theme written by wangzhaohe.
+
+[source,console]
+----
+cp leo/themes/SwotMoknokai.leo ~/.leo/themes/
+----
+</t>
 <t tx="swot.20260314214949.1">*需求*：数组中存储 `[10, 20, 20, 30, 20, 50]`，要求删除里面所有的 `20`。
 
 *思路*：遍历数组，如果发现元素等于 20，就 `splice` 删除它。 +
@@ -52210,5 +52133,10 @@ export function validate_load_response(data, location_description) {
 </t>
 <t tx="swot.20261128172151.1"></t>
 <t tx="swot.20261128172418.1"></t>
+<t tx="swot.20261128214437.1"></t>
+<t tx="swot.20261128214536.1"></t>
+<t tx="swot.20261128214548.1"></t>
+<t tx="swot.20261129194256.1"></t>
+<t tx="swot.20261129203944.1"></t>
 </tnodes>
 </leo_file>
