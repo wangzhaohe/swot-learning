@@ -1,8 +1,10 @@
 require 'asciidoctor'
 
-# 官方属性，模板读，走 DEFAULT_ATTRIBUTES 即可
-# 等价于每篇 .adoc 头部的 :xxx: 定义，无需在 leo-editor 里输入 toc;; 指令
-# 单篇文档若写了同名属性，文档内的值会覆盖这里的默认值
+# Official attributes: the template reads these straight from DEFAULT_ATTRIBUTES.
+# Equivalent to :xxx: definitions in the header of every .adoc file, so there is
+# no need to type a toc;; directive inside leo-editor.
+# If a single document defines the same attribute, the document value overrides
+# the default set here.
 Asciidoctor::DEFAULT_ATTRIBUTES['stem'] = 'latexmath'
 {
   'author' => 'https://github.com/wangzhaohe/swot-learning',
@@ -21,16 +23,20 @@ Asciidoctor::DEFAULT_ATTRIBUTES['stem'] = 'latexmath'
   'warning-caption' => '‼️'
 }.each { |key, value| Asciidoctor::DEFAULT_ATTRIBUTES[key] = value }
 
-# postprocessor：
-# 1. 解决公式渲染错位问题（非官方属性 mathjax-url 无效，改用字符串替换）
-# 2. 全局注入 TOC 工具条（Home + Open TOC），替代每个 .adoc 里的 dir 指令
+# postprocessor:
+# 1. Fix misaligned math rendering (the unofficial mathjax-url attribute has no
+#    effect, so a string replacement is used instead).
+# 2. Globally inject the TOC toolbar (Home + Open TOC), replacing the dir
+#    directive in every individual .adoc file.
 Asciidoctor::Extensions.register do
   postprocessor do
     process do |doc, output|
       output = output.gsub('config=TeX-MML-AM_HTMLorMML', 'config=TeX-MML-AM_CHTML')
 
-      # 只给 html5 后端注入；pdf / github 后端自动跳过（替代原来的 ifndef 双守卫）
-      # 已含 dir 指令注入的旧文档跳过，避免重复按钮/脚本
+      # Inject only for the html5 backend; pdf / github backends are skipped
+      # automatically (replacing the former double ifndef guard).
+      # Skip older documents that already contain the dir-injected toolbar, to
+      # avoid duplicate buttons/scripts.
       if doc.backend == 'html5' && !doc.attributes.key?('env-github') &&
          !output.include?('id="toc-toolbar"')
         toolbar = <<~HTML
@@ -40,7 +46,8 @@ Asciidoctor::Extensions.register do
           </div>
           <script>
           (function () {
-            // Home：域名根部署 -> "/"；GitHub Pages 项目站点 -> 自动回到项目根
+            // Home: root-domain deployment -> "/"; GitHub Pages project site
+            //       -> automatically go back to the project root
             var home = document.getElementById('homeButton');
             var segs = location.pathname.split('/').filter(Boolean);
             home.href = (location.hostname.endsWith('github.io') && segs.length)
@@ -48,7 +55,8 @@ Asciidoctor::Extensions.register do
 
             var toc = document.getElementById('toc');
             var btn = document.getElementById('toggleButton');
-            // 没有原生目录时只保留 Home，不显示无意义的开关
+            // When there is no native TOC, keep only Home and hide the
+            // meaningless toggle button.
             if (!toc) { btn.style.display = 'none'; return; }
             btn.addEventListener('click', function () {
               var open = toc.classList.toggle('active');
@@ -65,19 +73,19 @@ Asciidoctor::Extensions.register do
   end
 end
 
-## 检查 asciidoctor-diagram 是否已安装
+## Check whether asciidoctor-diagram is installed
 begin
   require 'asciidoctor-diagram'
 rescue LoadError
   warn 'asciidoctor-diagram is not installed'
 end
 
-## 检查 asciidoctor-kroki 是否已安装
+## Check whether asciidoctor-kroki is installed
 #begin
 #  require 'asciidoctor-kroki'
 #rescue LoadError
 #  warn 'asciidoctor-kroki is not installed'
 #end
 
-# 启用 data-uri（等同于 -a data-uri），图片作为 base64 嵌入网页中
+# Enable data-uri (equivalent to -a data-uri): embed images in the page as base64.
 # Asciidoctor::DEFAULT_ATTRIBUTES['data-uri'] = ''

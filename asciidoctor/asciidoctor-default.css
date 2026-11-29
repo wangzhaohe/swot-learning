@@ -424,8 +424,8 @@ body.book #toc,body.book #preamble,body.book h1.sect0,body.book .sect1>h2{page-b
 #footer-text{color:rgba(0,0,0,.6);font-size:.9em}}
 @media amzn-kf8{#header,#content,#footnotes,#footer{padding:0}}
 
-/* 自定义输出 HTML 样式 */
-/* 固定按钮在左上角 */
+/* Custom styles for the generated HTML */
+/* Keep the button fixed in the top-left corner */
 #toggleButton {
     position: fixed;
     top: 10px;
@@ -445,13 +445,13 @@ body.toc2.toc-right {
     padding-right: 0em;
 }
 
-/* 设置整个 HTML 文档的滚动留白 */
+/* Set the scroll offset for the whole HTML document */
 html {
-    scroll-padding-top: 10px; /* 这个数值就是跳转后标题距离屏幕顶部的像素 */
-    scroll-behavior: smooth;  /* 顺便加上平滑滚动效果，跳转不突兀 */
+    scroll-padding-top: 10px; /* distance from the top of the screen to the heading after jumping */
+    scroll-behavior: smooth;  /* smooth scrolling so jumps are not abrupt */
 }
 
-/* 去掉所有链接下划线（含 hover/focus/active 与打印场景） */
+/* Remove underlines from all links (including hover/focus/active and print) */
 a,
 a:hover,
 a:focus,
@@ -468,8 +468,10 @@ a:active {
     }
 }
 
-/* TOC 工具条：由 options.rb 的 postprocessor 全局注入，无需在每个 .adoc 写 dir 指令 */
-/* 固定在视口右上角；z-index 1001 > 原生 #toc.toc2 的 1000，展开时不被遮挡 */
+/* TOC toolbar: injected globally by the postprocessor in options.rb, so no dir
+   directive is needed in every .adoc file */
+/* Fixed to the top-right corner of the viewport; z-index 1001 > the native
+   #toc.toc2 (1000), so it is never covered when expanded */
 #toc-toolbar {
     position: fixed;
     top: 10px;
@@ -479,16 +481,18 @@ a:active {
     align-items: center;
     gap: 8px;
 }
-/* 抵消上方 #toggleButton 的 position:fixed，让它回到工具条内 */
+/* Cancel the position:fixed on #toggleButton above, putting it back inside
+   the toolbar */
 #toc-toolbar #toggleButton {
     position: static !important;
     top: auto !important;
     right: auto !important;
     z-index: auto !important;
-    /* 固定宽度 + 居中，避免 Open/Close TOC 文字长度不同导致切换抖动。
-       注意 box-sizing:border-box，width 含 padding 和 border，110px 才够放 Close TOC。
-       用 width 而非 min-width，文字再长也不会撑开按钮。
-       !important 用于压过旧文档里 body 中的内联 style。 */
+    /* Fixed width + centering: avoids layout jitter when the "Open TOC" / "Close
+       TOC" labels have different lengths. With box-sizing:border-box, width
+       includes padding and border, so 110px is enough to fit "Close TOC". Use
+       width rather than min-width so longer text cannot stretch the button.
+       !important overrides any inline style in the body of older documents. */
     width: 110px !important;
     text-align: center !important;
     overflow: hidden !important;
@@ -509,7 +513,7 @@ a:active {
     background: #f6f8fa;
 }
 
-/* 默认隐藏原生目录，加 .active 后展开 */
+/* Hide the native TOC by default; expand it once .active is added */
 #toc {
     max-width: 0 !important;
     opacity: 0 !important;
@@ -532,7 +536,7 @@ a:active {
     margin-bottom: 8px !important;
     line-height: 1.4 !important;
 }
-/* 打印时不需要交互工具条，目录正常展开 */
+/* No interactive toolbar is needed when printing; keep the TOC fully expanded */
 @media print {
     #toc-toolbar { display: none !important; }
     #toc {
