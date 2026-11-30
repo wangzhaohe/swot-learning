@@ -36,10 +36,15 @@ Asciidoctor::Extensions.register do
       # Inject only for the html5 backend; pdf / github backends are skipped
       # automatically (replacing the former double ifndef guard).
       # Skip older documents that already contain the dir-injected toolbar, to
-      # avoid duplicate buttons/scripts.
+      # avoid duplicate buttons/scripts. Use a marker written only by this
+      # postprocessor: checking for id="toc-toolbar" in the output is unsafe,
+      # because a document that discusses this very toolbar contains that
+      # literal text and would be skipped by mistake.
+      marker = '<!-- toc-toolbar injected by options.rb -->'
       if doc.backend == 'html5' && !doc.attributes.key?('env-github') &&
-         !output.include?('id="toc-toolbar"')
+         !output.include?(marker)
         toolbar = <<~HTML
+          #{marker}
           <div id="toc-toolbar">
             <a id="homeButton" href="/" title="Back to home">Home</a>
             <button id="toggleButton" type="button">Open TOC</button>
