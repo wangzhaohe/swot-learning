@@ -54,18 +54,53 @@ My favorite dark theme written by wangzhaohe.
 cp leo/themes/SwotMoknokai.leo ~/.leo/themes/
 ----
 
-== Nav Search
-Nav 搜索功能支持正则表达式，需要加载 leo's QuickSearch 插件。
+== Leo Nav 正则搜索（QuickSearch 插件）
+QuickSearch 插件在 Leo 中默认启用；若被关闭，在 `myLeoSettings.leo` 的 `@settings` → `@enabled-plugins` 节点中加入 `quicksearch.py` 即可。
 
-1. 确保在 Leo > Plugins 配置中已启用 quicksearch.py 插件。
-2. 切换到 Nav 标签页（通常在 Log 窗口）。
-3. 输入搜索内容：
+切换到 *Nav* 标签页（通常在 Log 窗口）。
 
-* 普通搜索：例如 todo* 使用通配符；
-* 正则搜索：例如 r:^def\s+\w+ 查找以 def 开头的函数定义；
-* 不区分大小写：使用 r:(?i)pattern。
+TIP: 完整说明见 `leo/plugins/quicksearch.py` 文件开头的 docstring。
 
-回车执行搜索
+=== 搜索语法
+[cols="1,2,3",options="header"]
+|===
+| 方式 | 写法 | 说明
+
+| 普通搜索
+| pass:[todo*]
+| `*` 为通配符，默认不区分大小写；实时搜索时空格等价于 `*`。
+
+| 正则搜索
+| pass:[r:^def\s+\w+]
+| `r:` 前缀表示后面是 Python 正则，默认*区分大小写*。
+
+| 忽略大小写
+| `r:(?i)pattern`
+| 内联标志 `(?i)` 放在模式开头。
+
+| 按行匹配
+| pass:[r:(?m)^def\s+\w+]
+| `^` / `$` 按行生效；建议显式写。
+
+| 两者同时
+| pass:[r:(?mi)^def\s+\w+]
+| 按行 + 忽略大小写。
+|===
+
+=== 搜索范围
+下拉框可选：`All` / `Subtree` / `File` / `Chapter` / `Node`。
+
+=== 执行时机
+* 输入 *≥3 个字符*：后台实时搜索*标题*。
+* 按 *Enter*：完整搜索*标题 + 正文*，列表顶部显示命中数。
+* 点击结果：跳转到对应节点/行；`↑` / `↓` 切换结果。
+
+=== 小技巧
+* 在 Nav 输入框输入 `m`：列出已标记节点（执行了命令 mark 进行标记），*无需按 Enter*。先按 `Ctrl+M` 标记节点，否则列表为空。
+* 在 Nav 输入框输入 `h` *后按 Enter*：查看本次 Leo 启动以来的搜索历史（最多 30 条，不写盘）。
+* 勾选 *Show parents*：按父节点分组显示。
+* 结果列表最多显示 300 条。
+* 按 Enter 后实时搜索会暂停；清空输入框即可恢复。
 
 == Teaching by leo-editor
 
