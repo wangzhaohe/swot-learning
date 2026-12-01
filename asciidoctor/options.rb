@@ -31,8 +31,10 @@ Asciidoctor::DEFAULT_ATTRIBUTES['stem'] = 'latexmath'
 Asciidoctor::Extensions.register do
   postprocessor do
     process do |doc, output|
-      output = output.gsub('config=TeX-MML-AM_HTMLorMML', 'config=TeX-MML-AM_CHTML')
-
+      output = output.gsub(
+        /(MathJax\.js\?config=)TeX-MML-AM_HTMLorMML/,
+        '\1TeX-MML-AM_CHTML'
+      )
       # 页脚时间去掉 +0800 偏移，只保留本地墙钟时间；docdatetime 本身已按本机时区格式化
       output = output.gsub(/(Last updated \d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}) [+-]\d{4}/, '\1')
 
