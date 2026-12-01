@@ -247,9 +247,6 @@
 </v>
 </v>
 <v t="swot.20250508105043.2"><vh>@path leo-editor</vh>
-<v t="swot.20261129194256.1"><vh>@adoc Writing-AsciiDoc-in-Leo-Editor.adoc</vh>
-<v t="swot.20261129203944.1"><vh>Writing AsciiDoc in Leo Editor</vh></v>
-</v>
 <v t="swot.20250508134307.1"><vh>@adoc leo-editor.adoc</vh>
 <v t="swot.20250508134351.1"><vh>Learning Leo</vh>
 <v t="swot.20250508134253.1"><vh>Install leo-editor from source</vh></v>
@@ -257,7 +254,12 @@
 <v t="swot.20260218100553.1"><vh>open myLeoSettings.leo</vh></v>
 <v t="swot.20260314212831.1"><vh>@leo ~/.leo/themes/SwotMoknokai.leo</vh></v>
 </v>
-<v t="swot.20250609210130.1"><vh>Nav Search</vh></v>
+<v t="swot.20261130150838.1"><vh>Leo Nav 正则搜索（QuickSearch 插件）</vh>
+<v t="swot.20261130151025.1"><vh>搜索语法</vh></v>
+<v t="swot.20261130151229.1"><vh>搜索范围</vh></v>
+<v t="swot.20261130151240.1"><vh>执行时机</vh></v>
+<v t="swot.20261130151252.1"><vh>小技巧</vh></v>
+</v>
 <v t="swot.20250508154257.1"><vh>Teaching by leo-editor</vh>
 <v t="swot.20250508154257.3"><vh>write code</vh></v>
 <v t="swot.20250508154257.2"><vh>write document</vh></v>
@@ -267,6 +269,29 @@
 <v t="swot.20260222103905.1"><vh>找出右键菜单 open with nvim 与命令 open with nvim 不一样的原因</vh></v>
 <v t="swot.20260307200504.1"><vh>`@adoc` 节点下的 @file 不能保存问题</vh></v>
 <v t="swot.20260323105723.1"><vh>常用命令</vh></v>
+</v>
+</v>
+<v t="swot.20261129194256.1"><vh>@adoc Writing-AsciiDoc-in-Leo-Editor.adoc</vh>
+<v t="swot.20261130011259.1"><vh>Writing AsciiDoc in Leo Editor</vh>
+<v t="swot.20261130012433.1"><vh>The `@button ascii` button</vh>
+<v t="swot.20261201202410.1"><vh>@no-head [%collapsible] start</vh></v>
+<v t="swot.20261201195453.1"><vh>@no-head Design for HTML output naming and live preview</vh>
+<v t="swot.20261201201453.1"><vh>@no-head Two filename rules</vh></v>
+<v t="swot.20261201201419.1"><vh>@no-head Canonical name and rename step</vh></v>
+<v t="swot.20261201201402.1"><vh>@no-head Preview server lifecycle</vh></v>
+</v>
+<v t="swot.20261201202429.1"><vh>@no-head [%collapsible] end</vh></v>
+</v>
+<v t="swot.20261130165718.1"><vh>Global attributes and toolbar injection with `options.rb`</vh>
+<v t="swot.20261130170156.1"><vh>Global attributes via `DEFAULT_ATTRIBUTES`</vh></v>
+<v t="swot.20261130170144.1"><vh>Postprocessor: math fix, timestamp, and TOC toolbar </vh></v>
+</v>
+<v t="swot.20261130165558.1"><vh>Customizing the top-right button in `asciidoctor-default.css`</vh></v>
+<v t="swot.20261130165307.1"><vh>Putting it together</vh>
+<v t="swot.20261201145042.1"><vh>flowchart LR</vh></v>
+<v t="swot.20261201114634.1"><vh>flowchart TD</vh></v>
+<v t="swot.20261201123931.1"><vh>flowchart TD only 2 subgraph</vh></v>
+</v>
 </v>
 </v>
 </v>
@@ -3625,6 +3650,7 @@
 <v t="swot.20261128214536.1"><vh>options.rb 注入</vh></v>
 <v t="swot.20261128214548.1"><vh>asciidoctor-default.css 定制右上角按钮</vh></v>
 </v>
+<v t="swot.20261201174540.1"><vh>change-all:Link:</vh></v>
 </vnodes>
 <tnodes>
 <t tx="swot.20240101100533.1">@language javascript
@@ -3690,9 +3716,12 @@ Create a hard link:
 <t tx="swot.20250508123413.1"></t>
 <t tx="swot.20250508123515.1"></t>
 <t tx="swot.20250508123546.1">Leo is a PIM, IDE and outliner that accelerates the work flow of programmers, authors and web designers. 
+
 Outline nodes may appear in more than one place, allowing multiple organizations of data within a single outline.
 
 xref:leo-editor/leo-editor.adoc[ Read leo-editor learning Notes ]
+
+xref:leo-editor/Writing-AsciiDoc-in-Leo-Editor.adoc[Writing AsciiDoc in Leo Editor]
 
 Offical: https://leo-editor.github.io/leo-editor/[ Leo’s Home Page ]
 
@@ -11860,18 +11889,6 @@ Pico.css 好不好？
 2. Web Component: 代表有 Lit。
 
 3. htmx: 原始风
-</t>
-<t tx="swot.20250609210130.1">Nav 搜索功能支持正则表达式，需要加载 leo's QuickSearch 插件。
-
-1. 确保在 Leo &gt; Plugins 配置中已启用 quicksearch.py 插件。
-2. 切换到 Nav 标签页（通常在 Log 窗口）。
-3. 输入搜索内容：
-
-* 普通搜索：例如 todo* 使用通配符；
-* 正则搜索：例如 r:^def\s+\w+ 查找以 def 开头的函数定义；
-* 不区分大小写：使用 r:(?i)pattern。
-
-回车执行搜索
 </t>
 <t tx="swot.20250613103138.1"></t>
 <t tx="swot.20250613103144.1">macOS: Cmd + Option + J 直接打开到 Console 面板
@@ -52134,6 +52151,344 @@ export function validate_load_response(data, location_description) {
 <t tx="swot.20261128214536.1"></t>
 <t tx="swot.20261128214548.1"></t>
 <t tx="swot.20261129194256.1"></t>
-<t tx="swot.20261129203944.1"></t>
+<t tx="swot.20261130011259.1">// NOTE: This article is written in English on purpose: it is meant to be shared on GitHub and with the leo-editor maintainers (edreamleo) as a discussion of the `@adoc` / `@button` workflow.
+
+This article documents a practical setup for writing AsciiDoc articles inside https://github.com/leo-editor/leo-editor[Leo Editor]. It covers three pieces:
+
+* the `@button ascii` button -- what it does and how it fixes a 404 caused by a filename containing `.js` (&lt;&lt;js-404,from the design note below&gt;&gt;);
+* what `options.rb` injects globally into every rendered page;
+* how `asciidoctor-default.css` customizes the top-right TOC buttons.
+
+</t>
+<t tx="swot.20261130012433.1">`@button ascii` (bound to btn:[Ctrl-/]) is the button that drives the whole workflow: it compiles the `@adoc` node under the cursor into HTML and opens (or refreshes) a live preview in the browser.
+
+In Leo the button's code lives in link:./files/myLeoSettings.leo[myLeoSettings.leo] under `@buttons`.
+
+Pressing btn:[Ctrl-/] runs the button; pressing it again updates the existing preview instead of spawning a second server.
+All logic -- finding the `@adoc` node, invoking the `adoc` command, renaming the generated HTML, and starting the preview server -- is in this button.
+</t>
+<t tx="swot.20261130150838.1">QuickSearch 插件在 Leo 中默认启用；若被关闭，在 `myLeoSettings.leo` 的 `@settings` → `@enabled-plugins` 节点中加入 `quicksearch.py` 即可。
+
+切换到 *Nav* 标签页（通常在 Log 窗口）。
+
+TIP: 完整说明见 `leo/plugins/quicksearch.py` 文件开头的 docstring。
+</t>
+<t tx="swot.20261130151025.1">[cols="1,2,3",options="header"]
+|===
+| 方式 | 写法 | 说明
+
+| 普通搜索
+| pass:[todo*]
+| `*` 为通配符，默认不区分大小写；实时搜索时空格等价于 `*`。
+
+| 正则搜索
+| pass:[r:^def\s+\w+]
+| `r:` 前缀表示后面是 Python 正则，默认*区分大小写*。
+
+| 忽略大小写
+| `r:(?i)pattern`
+| 内联标志 `(?i)` 放在模式开头。
+
+| 按行匹配
+| pass:[r:(?m)^def\s+\w+]
+| `^` / `$` 按行生效；建议显式写。
+
+| 两者同时
+| pass:[r:(?mi)^def\s+\w+]
+| 按行 + 忽略大小写。
+|===
+</t>
+<t tx="swot.20261130151229.1">下拉框可选：`All` / `Subtree` / `File` / `Chapter` / `Node`。
+</t>
+<t tx="swot.20261130151240.1">* 输入 *≥3 个字符*：后台实时搜索*标题*。
+* 按 *Enter*：完整搜索*标题 + 正文*，列表顶部显示命中数。
+* 点击结果：跳转到对应节点/行；`↑` / `↓` 切换结果。
+
+</t>
+<t tx="swot.20261130151252.1">* 在 Nav 输入框输入 `m`：列出已标记节点（执行了命令 mark 进行标记），*无需按 Enter*。先按 `Ctrl+M` 标记节点，否则列表为空。
+* 在 Nav 输入框输入 `h` *后按 Enter*：查看本次 Leo 启动以来的搜索历史（最多 30 条，不写盘）。
+* 勾选 *Show parents*：按父节点分组显示。
+* 结果列表最多显示 300 条。
+* 按 Enter 后实时搜索会暂停；清空输入框即可恢复。
+</t>
+<t tx="swot.20261130165307.1">The whole loop is: write AsciiDoc in a Leo node tree -&gt; press btn:[Ctrl-/] -&gt; the button invokes the `adoc` command (`asciidoctor -b html5 -r options`); during that Asciidoctor render `options.rb` supplies global attributes and injects the toolbar, while `asciidoctor-default.css` keeps the toolbar pinned and the TOC collapsible, and the HTML is written to Leo's output path -&gt; the button reconciles Leo's output name with the Asciidoctor `xref` name via `os.replace()` -&gt; it starts or reuses live-server and opens the live preview in the browser tab.
+Editing and re-running the button repeats the flow and updates the same browser tab.
+
+The following are three different flowchart layouts for creating .adoc files.
+</t>
+<t tx="swot.20261130165558.1">link:../asciidoctor/asciidoctor-default.css[`asciidoctor-default.css`] is a copy of the Asciidoctor default stylesheet with a custom block at the end. Its job is to make the injected toolbar behave like a compact, always-available control in the top-right corner.
+
+[source,css]
+----
+#toc-toolbar {
+    position: fixed;
+    top: 10px;
+    right: 10px;
+    z-index: 1001;      /* above the native #toc.toc2 (1000) */
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+----
+
+Key decisions:
+
+* `z-index: 1001` keeps the toolbar on top of the native right-hand TOC when it expands.
+* The older rule set `#toggleButton { position: fixed; ... }`. The toolbar rule cancels that with `position: static !important` so the button sits *inside* the toolbar instead of floating on its own.
+* The button uses `width: 110px !important` (not `min-width`) plus centered text: with `box-sizing: border-box` 110px is enough for `Close TOC`, and a fixed width prevents the toolbar from jittering when the label changes. `!important` overrides inline styles left in older documents.
+* The native `#toc` is hidden by default (`max-width: 0`, `opacity: 0`) and revealed by `#toc.active` (`max-width: 530px`), with a `max-width` / `padding` / `opacity` transition. Without this, clicking the button would toggle a class on an always-visible sidebar.
+* `html { scroll-padding-top: 10px; scroll-behavior: smooth; }` keeps anchored headings clear of the fixed toolbar and makes jumps smooth.
+* In `@media print` the toolbar is hidden and the TOC is fully expanded -- an interactive control has no place on paper.
+</t>
+<t tx="swot.20261130165718.1">link:../asciidoctor/options.rb[`options.rb`] is loaded by Asciidoctor for every render. It does two jobs.
+</t>
+<t tx="swot.20261130170144.1">A postprocessor rewrites the finished HTML:
+
+[source,ruby]
+----
+output = output.gsub(
+  /(MathJax\.js\?config=)TeX-MML-AM_HTMLorMML/,
+  '\1TeX-MML-AM_CHTML'
+)
+----
+
+The unofficial `mathjax-url` attribute had no effect, so a string replacement is used to fix misaligned math rendering.The pattern is anchored to the MathJax script URL so that a code sample quoting the old value is left untouched.
+
+A second rewrite strips the numeric timezone offset from the `Last updated` line in the footer, keeping only local wall-clock time:
+
+[source,ruby]
+----
+output = output.gsub(/(Last updated \d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}) [+-]\d{4}/, '\1')
+----
+
+Asciidoctor's `docdatetime` is already formatted in the local timezone, so the trailing offset is redundant.
+
+The same postprocessor injects a toolbar just before `&lt;/body&gt;`:
+
+[source,html]
+----
+&lt;div id="toc-toolbar"&gt;
+  &lt;a id="homeButton" href="/" title="Back to home"&gt;Home&lt;/a&gt;
+  &lt;button id="toggleButton" type="button"&gt;Open TOC&lt;/button&gt;
+&lt;/div&gt;
+----
+
+The toolbar is injected globally, so individual documents no longer need to embed toolbar markup themselves. Injection is guarded so that it:
+
+* only runs for the `html5` backend (pdf / github backends are skipped automatically);
+* skips `env-github` documents;
+* skips older documents that already contain `id="toc-toolbar"`, preventing duplicate buttons and scripts.
+
+A small inline script sets `homeButton`: on a root-domain deployment it points to `/`, while on a GitHub Pages project site it goes back to the project root. It also toggles the `.active` class on the native `#toc` and switches the label between `Open TOC` and `Close TOC`; if there is no native TOC at all, the toggle is hidden and only Home remains.
+
+The file also optionally loads `asciidoctor-diagram` (with a warning if it is missing). `asciidoctor-kroki` is present but commented out, and `data-uri` is available as a one-line switch to embed images as base64.
+</t>
+<t tx="swot.20261130170156.1">Attributes such as `stem`, `source-highlighter`, `icons`, `scripts`, `toc=right`, `toclevels=3` and the admonition captions are written once into `Asciidoctor::DEFAULT_ATTRIBUTES`.
+
+This is equivalent to putting `:xxx:` definitions in the header of every `.adoc` file.
+A value defined inside a single document still overrides the default.
+</t>
+<t tx="swot.20261201114634.1">[mermaid, target=img/mermaid-adoc-td-2026-12-01-123003, format=svg]
+....
+flowchart TD
+    A["Write AsciiDoc in the&lt;br/&gt;Leo @adoc node tree"] --&gt; B["Press btn:[Ctrl-/]&lt;br/&gt;@button ascii"]
+    B --&gt; C["Invoke the adoc command&lt;br/&gt;asciidoctor -b html5 -r options"]
+
+    subgraph Render["Asciidoctor render"]
+        direction LR
+        O["options.rb&lt;br/&gt;global attributes + postprocessor&lt;br/&gt;math fix, toolbar injection"]
+        CSS["asciidoctor-default.css&lt;br/&gt;fixed toolbar, collapsible TOC"]
+        O --&gt; H["HTML written to&lt;br/&gt;Leo's output path"]
+        CSS --&gt; H
+    end
+
+    subgraph R["Name reconciliation"]
+        direction LR
+        N1["Leo compute_opath()&lt;br/&gt;aaaa.js.adoc -&gt; aaaa.html&lt;br/&gt;rename source"] --&gt; X["os.replace()&lt;br/&gt;keep one HTML file"]
+        N2["Asciidoctor xref&lt;br/&gt;aaaa.js.adoc -&gt; aaaa.js.html&lt;br/&gt;rename target / watched file"] --&gt; X
+    end
+
+    C --&gt; O
+    C --&gt; CSS
+    H --&gt; N1
+    H --&gt; N2
+    X --&gt; S["Start or reuse live-server&lt;br/&gt;entry-file + watch = xref name"]
+    S --&gt; V["Live preview in the browser tab"]
+    V --&gt; W["Edit and re-run Ctrl-/&lt;br/&gt;repeats the flow above"]
+....
+</t>
+<t tx="swot.20261201123931.1">[mermaid, target=img/mermaid-adoc-td-2026-12-01-124030, format=svg]
+....
+flowchart TB
+    subgraph Row1["Compile &amp; render"]
+        direction LR
+        A["Write AsciiDoc in the&lt;br/&gt;Leo @adoc node tree"] --&gt; B["Press btn:[Ctrl-/]&lt;br/&gt;@button ascii"] --&gt; C["Invoke the adoc command&lt;br/&gt;asciidoctor -b html5 -r options"]
+        O["options.rb&lt;br/&gt;global attributes + postprocessor&lt;br/&gt;math fix, toolbar injection"]
+        CSS["asciidoctor-default.css&lt;br/&gt;fixed toolbar, collapsible TOC"]
+        C --&gt; O
+        C --&gt; CSS
+        O --&gt; H["HTML written to&lt;br/&gt;Leo's output path"]
+        CSS --&gt; H
+    end
+
+    subgraph Row2["Name, serve, preview"]
+        direction LR
+        N1["Leo compute_opath()&lt;br/&gt;aaaa.js.adoc -&gt; aaaa.html&lt;br/&gt;rename source"] --&gt; X["os.replace()&lt;br/&gt;keep one HTML file"] --&gt; S["Start or reuse live-server&lt;br/&gt;entry-file + watch = xref name"] --&gt; V["Live preview in the browser tab"] --&gt; W["Edit and re-run Ctrl-/&lt;br/&gt;repeats the flow above"]
+        N2["Asciidoctor xref&lt;br/&gt;aaaa.js.adoc -&gt; aaaa.js.html&lt;br/&gt;rename target / watched file"] --&gt; X
+    end
+
+    Row1 --&gt; Row2
+....
+</t>
+<t tx="swot.20261201145042.1">[mermaid, target=img/mermaid-adoc-lr-2026-12-01-122941, format=svg]
+....
+flowchart LR
+    A["Write AsciiDoc in the&lt;br/&gt;Leo @adoc node tree"] --&gt; B["Press btn:[Ctrl-/]&lt;br/&gt;@button ascii"]
+    B --&gt; C["Invoke the adoc command&lt;br/&gt;asciidoctor -b html5 -r options"]
+
+    subgraph Render["Asciidoctor render"]
+        direction LR
+        O["options.rb&lt;br/&gt;global attributes + postprocessor&lt;br/&gt;math fix, toolbar injection"]
+        CSS["asciidoctor-default.css&lt;br/&gt;fixed toolbar, collapsible TOC"]
+        O --&gt; H["HTML written to&lt;br/&gt;Leo's output path"]
+        CSS --&gt; H
+    end
+
+    subgraph R["Name reconciliation"]
+        direction LR
+        N1["Leo compute_opath()&lt;br/&gt;aaaa.js.adoc -&gt; aaaa.html&lt;br/&gt;rename source"] --&gt; X["os.replace()&lt;br/&gt;keep one HTML file"]
+        N2["Asciidoctor xref&lt;br/&gt;aaaa.js.adoc -&gt; aaaa.js.html&lt;br/&gt;rename target / watched file"] --&gt; X
+    end
+
+    C --&gt; O
+    C --&gt; CSS
+    H --&gt; N1
+    H --&gt; N2
+    X --&gt; S["Start or reuse live-server&lt;br/&gt;entry-file + watch = xref name"]
+    S --&gt; V["Live preview in the browser tab"]
+    V -. "edit and re-run&lt;br/&gt;Ctrl-/" .-&gt; A
+....
+</t>
+<t tx="swot.20261201174540.1">@nosearch
+# Ignore Case, [Outline Only], Head, Body
+
+  ignore-case: True
+        regex: False
+   whole-word: False
+search string: Link:
+
+node: Global attributes and toolbar injection with `options.rb`...
+body: matches: 1
+     line  1, col  0: link:../asciidoctor/options.rb[`options.rb`] is loaded by Asciidoctor for every render. It does two jobs.
+
+node: Customizing the top-right button in `asciidoctor-default.css`...
+body: matches: 1
+     line  1, col  0: link:../asciidoctor/asciidoctor-default.css[`asciidoctor-default.css`] is a copy of the Asciidoctor default stylesheet with a custom block at the end. Its job is to make the injected toolbar behave like a compact, always-available control in the top-right corner.
+</t>
+<t tx="swot.20261201195453.1">[discrete]
+=== Design for HTML output naming and live preview
+
+A node headline may contain more than one extension, for example:
+
+[source,text]
+----
+@adoc aaaa.js.adoc
+----
+
+The button uses the Asciidoctor `xref` name as the canonical HTML name. That is the name written into in-page links and the file that live-server opens and watches.
+
+</t>
+<t tx="swot.20261201201402.1">[discrete]
+==== Preview server lifecycle
+
+Each preview is identified by a key of `(target_dir, xref_html_filename)`:
+
+* first run -- start `npx live-server --entry-file=&lt;name&gt; --watch=&lt;name&gt;` in the target directory;
+* later runs -- if the process is still alive, report "Updated" and reuse the running server; the browser auto-reloads because the watched file was replaced. If it has died, drop the key and ask the user to run the button again;
+* on Leo exit -- an `atexit` handler terminates every tracked server.
+
+The key keeps one server per output file, so re-running the button updates the same browser tab instead of spawning a second server.
+</t>
+<t tx="swot.20261201201419.1">[discrete]
+==== Canonical name and rename step
+
+The design preserves the semantics of the `xref` -- its target remains the real `.adoc` source file -- and makes the generated HTML match the name Asciidoctor links to. The button distinguishes two names:
+
+* `o_html_filename` -- the name computed by Leo's `compute_opath()` (up to three extensions stripped). This is the *rename source*.
+* `xref_html_filename` -- obtained by replacing only `.adoc` with `.html`, keeping `.js` and friends. This is the *rename target*, and the name live-server opens and watches.
+
+The flow:
+
+[source,python]
+----
+# 1. Derive the canonical HTML name Asciidoctor's xref will link to.
+xref_html_filename = os.path.splitext(adoc_file)[0] + ".html"
+
+# 2. Let the adoc command write the file, then ask Leo for its real output path.
+i_paths = c.executeMinibufferCommand("adoc") or []
+i_path = next((x for x in i_paths if os.path.basename(x) == adoc_file), None)
+if i_path is None and i_paths:
+    i_path = i_paths[0]
+o_path = c.markupCommands.compute_opath(i_path) if i_path else None
+
+# 3. Rename Leo's output to the canonical name; os.replace keeps only one HTML file.
+xref_path = os.path.join(target_dir, xref_html_filename)
+if o_path and os.path.normpath(o_path) != os.path.normpath(xref_path):
+    if os.path.exists(o_path):
+        os.replace(o_path, xref_path)
+----
+
+Details that matter:
+
+* `executeMinibufferCommand("adoc")` returns a *list* of `.adoc` paths (it can process every `@adoc` root in the tree). `next(..., None)` short-circuits at the first basename match; the explicit `None` default is essential, because `next(gen)` without it would raise and never reach the fallback to `i_paths[0]`.
+* `os.replace` rather than a copy: only one HTML file remains on disk, and that is the one live-server watches, so auto-reload keeps working.
+* When the headline contains a path (for example `@adoc sub/foo.adoc`), the basename match fails by design and the fallback uses the first path.
+</t>
+<t tx="swot.20261201201453.1">[discrete]
+==== Two filename rules
+
+Leo's `adoc` command computes the output path with `c.markupCommands.compute_opath()`, which strips *up to three* extensions (`leoMarkup.py:363-374`; the source comment notes that neither Asciidoctor nor Pandoc handles extra extensions well). Leo therefore writes:
+
+[source,text]
+----
+aaaa.js.adoc  -&gt; aaaa.html
+a.b.c.adoc    -&gt; a.html
+----
+
+Asciidoctor's `xref` replaces only the final `.adoc` with `.html` and keeps every intermediate extension:
+
+[source,adoc]
+----
+xref:aaaa.js.adoc[...]
+----
+
+So the same source produces a link to `aaaa.js.html`. The two rules agree only when the headline has a single extension:
+
+[cols="1,1,1",options="header"]
+|===
+| Node headline | Leo output | Asciidoctor xref target
+
+| `aaaa.adoc`
+| `aaaa.html`
+| `aaaa.html`
+
+| `aaaa.js.adoc`
+| `aaaa.html`
+| `aaaa.js.html`
+
+| `a.b.c.adoc`
+| `a.html`
+| `a.b.c.html`
+|===
+
+</t>
+<t tx="swot.20261201202410.1">// anchor for this section
+[[js-404]]
+
+.View Design for HTML output naming and live preview
+[%collapsible]
+====
+</t>
+<t tx="swot.20261201202429.1">====</t>
 </tnodes>
 </leo_file>
