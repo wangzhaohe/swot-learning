@@ -52155,8 +52155,10 @@ export function validate_load_response(data, location_description) {
 
 This article documents a practical setup for writing AsciiDoc articles inside https://github.com/leo-editor/leo-editor[Leo Editor]. It covers three pieces:
 
-* the `@button ascii` button -- what it does and how it fixes a 404 caused by a filename containing `.js` (&lt;&lt;js-404,from the design note below&gt;&gt;);
+* the @button ascii button -- what it does and how it reconciles Leo's output name with the Asciidoctor xref name to drive the live preview (&lt;&lt;ascii-button-design,from the design note below&gt;&gt;);
+
 * what `options.rb` injects globally into every rendered page;
+
 * how `asciidoctor-default.css` customizes the top-right TOC buttons.
 
 image::img/writing-asciidoc-in-leo-1.webp[]
@@ -52487,7 +52489,7 @@ So the same source produces a link to `aaaa.js.html`. The two rules agree only w
 
 </t>
 <t tx="swot.20261201202410.1">// anchor for this section
-[[js-404]]
+[[ascii-button-design]]
 
 .View Design for HTML output naming and live preview
 [%collapsible]
