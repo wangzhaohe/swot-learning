@@ -1980,6 +1980,28 @@
 </v>
 </v>
 <v t="swot.20261125115009.1"><vh>@path mermaid</vh>
+<v t="swot.20261202124328.1"><vh>@adoc mermaid-subgraph-cross-edge.adoc</vh>
+<v t="swot.20261202124741.1"><vh>mermaid 子图跨边：direction 失效与并行连接</vh>
+<v t="swot.20261202125444.1"><vh>先给结论</vh></v>
+<v t="swot.20261202125431.1"><vh>1. direction 失效：连子图 ID 与连内部节点的对照</vh>
+<v t="swot.20261202151919.1"><vh>1.1 一端受到影响</vh></v>
+<v t="swot.20261202151806.1"><vh>1.2 两端都有影响</vh></v>
+</v>
+<v t="swot.20261202125418.1"><vh>2. 节点归属：边写在哪里，节点就归哪里</vh></v>
+<v t="swot.20261202125404.1"><vh>3. 这个说法有根据吗：源码与对照实验</vh>
+<v t="swot.20261202202918.1"><vh>源码怎么写的</vh></v>
+<v t="swot.20261202202856.1"><vh>对照实验</vh></v>
+<v t="swot.20261202202834.1"><vh>标签是另一回事</vh></v>
+</v>
+<v t="swot.20261202125354.1"><vh>4. 正确写法：把线连到子图本身</vh></v>
+<v t="swot.20261202125329.1"><vh>5. 并行连接：这条规则不受影响</vh>
+<v t="swot.20261202182959.1"><vh>5.1 并行分支看着像 LR 生效，其实规则照样成立</vh></v>
+<v t="swot.20261202182948.1"><vh>5.2 `A &amp; B --&gt; C &amp; D` 这种并行连线也不豁免</vh></v>
+</v>
+<v t="swot.20261202125222.1"><vh>小结</vh></v>
+<v t="swot.20261202125200.1"><vh>备注：版本与渲染</vh></v>
+</v>
+</v>
 <v t="swot.20261126110953.1"><vh>@adoc mermaid-install.adoc</vh>
 <v t="swot.20261126111023.1"><vh>使用 pnpm 安装与升级 mermaid 指南 </vh>
 <v t="swot.20261126110958.1"><vh>注意事项</vh></v>
@@ -3644,13 +3666,6 @@
 <v t="swot.20260310142409.1"><vh>open-at-leo-file 打开的 leo 文件，不能执行 myLeoSettings.leo 中的命令 @command adoc-live</vh></v>
 </v>
 </v>
-<v t="swot.20261128172418.1"><vh>---</vh></v>
-<v t="swot.20261128172151.1"><vh>写 ascii 博客</vh>
-<v t="swot.20261128214437.1"><vh>ascii button 解析</vh></v>
-<v t="swot.20261128214536.1"><vh>options.rb 注入</vh></v>
-<v t="swot.20261128214548.1"><vh>asciidoctor-default.css 定制右上角按钮</vh></v>
-</v>
-<v t="swot.20261201174540.1"><vh>change-all:Link:</vh></v>
 </vnodes>
 <tnodes>
 <t tx="swot.20240101100533.1">@language javascript
@@ -52145,11 +52160,6 @@ export function validate_load_response(data, location_description) {
 
 任何不能暴露给浏览器的逻辑，比如有密钥、服务器环境变量等。
 </t>
-<t tx="swot.20261128172151.1"></t>
-<t tx="swot.20261128172418.1"></t>
-<t tx="swot.20261128214437.1"></t>
-<t tx="swot.20261128214536.1"></t>
-<t tx="swot.20261128214548.1"></t>
 <t tx="swot.20261129194256.1"></t>
 <t tx="swot.20261130011259.1">// NOTE: This article is written in English on purpose: it is meant to be shared on GitHub and with the leo-editor maintainers (edreamleo) as a discussion of the `@adoc` / `@button` workflow.
 
@@ -52376,22 +52386,6 @@ flowchart LR
     V -. "edit and re-run&lt;br/&gt;Ctrl-/" .-&gt; A
 ....
 </t>
-<t tx="swot.20261201174540.1">@nosearch
-# Ignore Case, [Outline Only], Head, Body
-
-  ignore-case: True
-        regex: False
-   whole-word: False
-search string: Link:
-
-node: Global attributes and toolbar injection with `options.rb`...
-body: matches: 1
-     line  1, col  0: link:../asciidoctor/options.rb[`options.rb`] is loaded by Asciidoctor for every render. It does two jobs.
-
-node: Customizing the top-right button in `asciidoctor-default.css`...
-body: matches: 1
-     line  1, col  0: link:../asciidoctor/asciidoctor-default.css[`asciidoctor-default.css`] is a copy of the Asciidoctor default stylesheet with a custom block at the end. Its job is to make the injected toolbar behave like a compact, always-available control in the top-right corner.
-</t>
 <t tx="swot.20261201195453.1">[discrete]
 === Design for HTML output naming and live preview
 
@@ -52497,5 +52491,413 @@ So the same source produces a link to `aaaa.js.html`. The two rules agree only w
 ====
 </t>
 <t tx="swot.20261201202429.1">====</t>
+<t tx="swot.20261202124328.1"></t>
+<t tx="swot.20261202124741.1"></t>
+<t tx="swot.20261202125200.1">
+- 官方限制见 flowchart 文档的 "Direction in subgraphs / Limitation" 一节；`direction` 自 v9 起可用，规则在 11.x / 12.x 一致。节点归属的 `makeUniq` 去重没有写进文档，是本地从 mermaid 12.3.0 的 sourcemap 取出 `flowDb.ts` 读出来、再用 mmdc 对照实验验证的，属实现行为而非公开契约。
+
+- 本文的图在 Mermaid 12（本机 mmdc 12.2.0、内置 mermaid 12.3.0）下实测渲染通过；WorkBuddy 预览面板内置版本较旧时 `subgraph` 渲染可能不一致，以本地 mmdc 或 mermaid.live 为准。
+
+- 单独出图：把 adoc 里的 mermaid 代码存成临时 `.mmd`（如 `/tmp/x.mmd`），用 `mmdc -i /tmp/x.mmd -o /tmp/x.svg -p .asciidoctor/puppeteer.json` 渲染；仓库里没有 `.mmd` 文件，只有 puppeteer 配置 `.asciidoctor/puppeteer.json`（内容 `{"args":["--no-sandbox"]}`）。
+
+- 图首配置用 YAML frontmatter `config:`（`%%{init: ...}%%` 自 v10.5 起废弃）；本文配图显式写 `theme: redux-color`，即 Mermaid 12 的默认主题（默认 look 为 `neo`）。实测写不写这一行渲染出的 SVG 字节完全一致——`theme: default` 反而是切回 v11 旧主题（节点淡紫底），别混。
+</t>
+<t tx="swot.20261202125222.1">
+. 跨子图边合法但不安全：子图 `direction` 会失效；节点归「第一个把它列为成员并闭合的子图」（源码 `makeUniq` 去重），重复声明只更新标签（标签最后定义生效）。
+
+. 表达子图关系优先连子图 ID（`A --&gt; B`），内部步骤的精确跳转接受 `direction` 失效，或者拆图。
+
+. *并行连接不构成例外*：无论是从同一节点分出的并行分支造成的视觉假象，还是 `&amp;` 语法的并行边声明，规则都照旧成立。
+
+. 拿不准就做最简实验：删掉 `direction` 再渲染，SVG 不变说明它本来就没生效。
+
+</t>
+<t tx="swot.20261202125329.1">用户最容易踩的例外直觉有两个，实测都不成立。
+
+</t>
+<t tx="swot.20261202125354.1">[cols="1,1",options="header"]
+|===
+| 图示 | Mermaid 源码
+
+a|
+[mermaid, target=img/mermaid-subgraph-2026-12-02-203211, format=svg]
+....
+---
+config:
+  theme: redux-color
+  themeVariables:
+    fontSize: 16px
+---
+flowchart LR
+  subgraph A [子图 A]
+    direction TB
+    a1[A1] --&gt; a2[A2]
+  end
+  subgraph B [子图 B]
+    direction TB
+    b1[B1] --&gt; b2[B2]
+  end
+  A --&gt; B
+....
+
+a|
+[source,mermaid]
+----
+flowchart LR
+  subgraph A [子图 A]
+    direction TB
+    a1[A1] --&gt; a2[A2]
+  end
+  subgraph B [子图 B]
+    direction TB
+    b1[B1] --&gt; b2[B2]
+  end
+  A --&gt; B
+----
+|===
+
+两个子图各自 `direction TB` 都保住了：`a1`/`a2` 同列上下排，`b1`/`b2` 也是。原因是边连的是子图 ID，子图内部没有节点跨界。
+
+按下表选写法：
+
+[width="100%",cols="20%,40%,40%",options="header",]
+|===
+|需求 |写法 |代价
+|只表达「A 之后是 B」 |`A --&gt; B` |丢了「从哪一步到哪一步」的细节
+|必须精确到内部节点 |子图外写 `a2 --&gt; b1` |A、B 的 `direction` 都失效
+|两边都要 |拆成总览图 + 细节图 |多一张图
+|===
+
+IMPORTANT: 若「从 A 的哪一步到 B 的哪一步」是图要回答的核心问题，别硬保 `direction`。把它拆成两张：一张子图级的总览，一张只画内部的细节图。
+
+</t>
+<t tx="swot.20261202125404.1">「首次提及决定归属」好记，但不严格。要说清根据，得把「 *归属* 和 *标签* 」分开——这两件事用的是两套规则，方向还相反。
+
+</t>
+<t tx="swot.20261202125418.1">比 direction 失效更隐蔽的是节点归属。看这个例子：`b1[B1]` 写在子图 B 里，但它并不是从 B 开始的——A 块里的 `a1 --&gt; b1` 先提到了它。
+
+[cols="2,1",options="header"]
+|===
+| 图示 | Mermaid 源码
+
+a|
+[mermaid, target=img/mermaid-subgraph-2026-12-02-202515, format=svg]
+....
+---
+config:
+  theme: redux-color
+  themeVariables:
+    fontSize: 16px
+---
+flowchart LR
+  subgraph A [子图 A]
+    a1[A1] --&gt; b1
+  end
+  subgraph B [子图 B]
+    b1[B1] --&gt; b2[B2]
+  end
+....
+
+a|
+[source,mermaid]
+----
+flowchart LR
+  subgraph A [子图 A]
+    a1[A1] --&gt; b1
+  end
+  subgraph B [子图 B]
+    b1[B1] --&gt; b2[B2]
+  end
+----
+|===
+
+渲染结果是：
+
+* `b1` 落在子图 A 里（x=288，A 的范围是 12–388），子图 B 里只剩 `b2`。原因不是 B 的节点被 A 抢走——`b1` 从头到尾只有一个，A 子图先被解析闭合，把它收进了成员列表；
+
+* B 子图闭合时 `@makeUniq` 发现 `b1` 已有归属，就把它从 B 的成员里剔除。B 块里那行 `b1[B1] --&gt; b2[B2]` 要拆开看：   
+  ** `b1[B1]` 对 `b1` 只做了一件事——把它的显示文本设为 `B1`，`b1` 仍归 A；
+  ** `b2[B2]` 是 B 自己的新节点，归 B；
+  ** `b1 --&gt; b2` 这条边照常画出来，只是成了一条从 A 跨到 B 的边。
+
+所以「在子图 A 里连到 B 的节点」这个说法本身就不成立：一旦你在 A 里写了 `a1 --&gt; b1`，`b1` 就进了 A 的成员列表。B 里的 `b1[B1]` 只是在引用同一个节点并给它补上显示文本，并不是另建一个属于 B 的 `b1`。
+
+// 这个 TIP 可能需要例子支撑，先不写。
+TIP: 判断归属看「哪个子图先闭合」，不是看行号先后。想让 `b1` 归 B，就把带 `b1[B1]` 的子图写在前面，跨子图的边统一写到所有子图之后（见第 4 节）。标签是另一套规则——*最后一次定义生效*，跟归属的先到先得正好相反。
+
+</t>
+<t tx="swot.20261202125431.1"></t>
+<t tx="swot.20261202125444.1">跨子图连线在语法上完全合法，画得出来，也不会报错。被打破的是另外两件事：
+
+. *子图的 `direction` 被忽略*：只要子图内任一节点的边连到「子图外」——顶层节点、别的子图的节点都算，出边入边都算——该子图的 `direction` 失效，转而继承父图方向（连到子图 ID 的子图级连线除外）。
+
+. *节点归属由「最早闭合的子图声明」决定*：同一个 id 在多个子图里出现时，*先被解析的那个子图*留下它，后面的子图被去重丢掉。在 A 里写 `a1 --&gt; b1`、在 B 里写 `b1[B1] --&gt; b2[B2]`，A 先闭合，于是 `b1` 归 A；B 里对 `b1` 的那次出现（`b1[B1]`）只影响它的显示文本，不改变归属。
+
+所以实务上把它压成一条好记的规则：*子图里的 node 不要用 edge 去连其他子图的 node*。要表达子图之间的关系，就连子图 ID 本身。
+
+IMPORTANT: 这条规则约束的是「连线的落点」，不是「能不能画」。图照样渲染，只是分组和方向不再是你要的样子——这类 bug 最容易被忽略，因为看图的人不知道你原本想要什么。
+
+</t>
+<t tx="swot.20261202151806.1">____
+If any of a subgraph's nodes are linked to the outside, subgraph direction will be ignored. Instead the subgraph will inherit the direction of the parent graph.
+____
+
+这里的「外部 outside」是**相对某个子图**说的：边的另一端只要不在这个子图里，就算外部——包括顶层节点、另一个子图的节点；从外部指进来的边也算（不只是子图往外指）。唯一例外是上例的 `outside --&gt; sub1`：落点是子图 ID 而不是它的内部节点，属于子图级连线，不触发失效。
+
+所以「子图 A 的节点 → 子图 B 的节点」会同时踩两次：对 A 来说，落点 `b1` 是别的子图的节点；对 B 来说，`b1` 被外部节点连上。实测如下，两个子图都写了 `direction TB`，唯一的区别是末尾那条 `a2 --&gt; b1`：
+
+[cols="2,1",options="header"]
+|===
+| 图示 | Mermaid 源码
+
+a|
+[mermaid, target=img/mermaid-subgraph-2026-12-02-202045, format=svg]
+....
+---
+config:
+  theme: redux-color
+  themeVariables:
+    fontSize: 16px
+---
+flowchart LR
+  subgraph A [子图 A]
+    direction TB
+    a1[A1] --&gt; a2[A2]
+  end
+  subgraph B [子图 B]
+    direction TB
+    b1[B1] --&gt; b2[B2]
+  end
+  a2 --&gt; b1
+....
+
+a|
+[source,mermaid]
+----
+flowchart LR
+    subgraph A [子图 A]
+        direction TB
+        a1[A1] --&gt; a2[A2]
+    end
+    subgraph B [子图 B]
+        direction TB
+        b1[B1] --&gt; b2[B2]
+    end
+    a2 --&gt; b1
+----
+|===
+
+图里 `a1`/`a2` 与 `b1`/`b2` 都从 `TB` 该有的上下排列变成同一行的左右排列（y 都是 87），A、B 两边的 `direction TB` 都被父图的 `LR` 盖掉。
+
+</t>
+<t tx="swot.20261202151919.1">官方文档给的对照例子最干净：两个子图完全相同，都写 `direction TB`，区别只在外部那条边连到哪里。
+
+[cols="1,1",options="header"]
+|===
+| 图示 | Mermaid 源码
+
+a|
+[mermaid, target=img/mermaid-subgraph-2026-12-02-201537, format=svg]
+....
+---
+config:
+  theme: redux-color
+  themeVariables:
+    fontSize: 16px
+---
+flowchart LR
+  subgraph sub1
+    direction TB
+    top1[top1] --&gt; bottom1[bottom1]
+  end
+  subgraph sub2
+    direction TB
+    top2[top2] --&gt; bottom2[bottom2]
+  end
+  outside[outside] --&gt; sub1
+  outside ---&gt; top2
+....
+
+a|
+[source,mermaid]
+----
+flowchart LR
+  subgraph sub1
+    direction TB
+    top1[top1] --&gt; bottom1[bottom1]
+  end
+  subgraph sub2
+    direction TB
+    top2[top2] --&gt; bottom2[bottom2]
+  end
+  outside[outside] --&gt; sub1
+  outside ---&gt; top2
+----
+|===
+
+// 图里左右两个子图的节点标签都写着 `top` / `bottom`，靠源码才能区分：`sub1` 是左边那组（`top1` / `bottom1`），`sub2` 是右边那组（`top2` / `bottom2`）。
+
+对照着看：左边 `sub1` 的外部边落在*子图框*上（`outside --&gt; sub1`），两个节点同一列、上下排列（`top1` 与 `bottom1` 的 x 都是 314，y 分别是 82.5 / 151.5），`direction TB` 保住了。右边 `sub2` 的外部边落在*内部节点*上（`outside ---&gt; top2`），两个节点变成左右排列（`top2` / `bottom2` 的 y 都是 308.5，x 是 314 / 490）——`TB` 被父图的 `LR` 盖掉了。
+
+</t>
+<t tx="swot.20261202182948.1">另一种「并行」是 `&amp;` 语法：一行里声明多条边。它同样不改变节点归属。
+
+[cols="1,1",options="header"]
+|===
+| 图示 | Mermaid 源码
+
+a|
+[mermaid, target=img/mermaid-subgraph-2026-12-02-195150, format=svg]
+....
+---
+config:
+  theme: redux-color
+  themeVariables:
+    fontSize: 16px
+---
+flowchart LR
+  subgraph S1 [子图一]
+    direction TB
+    a1[A1] &amp; a2[A2] --&gt; b1 &amp; b2
+  end
+  subgraph S2 [子图二]
+    b1[B1] &amp; b2[B2] --&gt; c1[C1]
+  end
+....
+
+a|
+[source,mermaid]
+----
+flowchart LR
+  subgraph S1 [子图一]
+    direction TB
+    a1[A1] &amp; a2[A2] --&gt; b1 &amp; b2
+  end
+  subgraph S2 [子图二]
+    b1[B1] &amp; b2[B2] --&gt; c1[C1]
+  end
+----
+|===
+
+`b1`、`b2` 第一次进入 S1 的成员列表是在 `a1 &amp; a2 --&gt; b1 &amp; b2` 里，S1 先闭合就把它们留下（x=348，S1 的范围是 12–448）；S2 里那行 `b1[B1] &amp; b2[B2] --&gt; c1[C1]` 只是给它们补标签。写成 `&amp;` 只是把四行边压成一行，子图闭合的先后没变。
+
+TIP: `&amp;` 是书写上的简写，不是语义上的旁路。跨子图时该守的规则一条不少。
+
+</t>
+<t tx="swot.20261202182959.1">在 `flowchart TD` 里，`Start` 同时连到 `a1` 和 `b1`，两者处在同一层，自然会左右并排。这种并排是 TD 布局的结果，不是 `direction LR` 生效的证据。
+
+[cols="1,1",options="header"]
+|===
+| 图示 | Mermaid 源码
+
+a|
+[mermaid, target=img/mermaid-subgraph-2026-12-02-145918, format=svg]
+....
+---
+config:
+  theme: redux-color
+  themeVariables:
+    fontSize: 16px
+---
+flowchart TD
+  subgraph S1 [子图一]
+    direction LR
+    a1[A1] --&gt; a2[A2]
+    b1[B1] --&gt; b2[B2]
+  end
+  subgraph S2 [子图二]
+    direction LR
+    c1[C1] --&gt; c2[C2]
+  end
+  Start --&gt; a1
+  Start --&gt; b1
+  a2 --&gt; c1
+  b2 --&gt; c1
+....
+
+a|
+[source,mermaid]
+----
+flowchart TD
+  subgraph S1 [子图一]
+    direction LR
+    a1[A1] --&gt; a2[A2]
+    b1[B1] --&gt; b2[B2]
+  end
+  subgraph S2 [子图二]
+    direction LR
+    c1[C1] --&gt; c2[C2]
+  end
+  Start --&gt; a1
+  Start --&gt; b1
+  a2 --&gt; c1
+  b2 --&gt; c1
+----
+|===
+
+`a1`/`b1` 左右并排（x=112 / 314），`a2`/`b2` 也是，看着很 LR。但它们都从同一个 `Start` 分出来，处在 TD 的同一层；同层节点横向铺开是布局常态，跟 `direction LR` 无关。
+
+验证方法很直接：把两处 `direction LR` 全删掉，重新渲染。实测出来的 SVG 与保留时 *字节完全一致*（本机 mmdc 12.2.0、用上图同一份 frontmatter，两份 SVG 的 md5 都是 `15c33126330b92eca72ecce117da79d3`），坐标一模一样。
+
+IMPORTANT: 节点左右并排只是布局效果，不代表 `direction LR` 生效。并行分支也一样：只要节点连到了子图外部，`direction` 就失效——这条规则对并行连接同样成立。
+
+</t>
+<t tx="swot.20261202202834.1">官方文档对标签写得很明确：
+
+____
+It is also possible to set text in the box that differs from the id. If this is done several times, it is the last text found for the node that will be used.
+____
+
+实验第四行正好对上：`b1` 归先闭合的 A（先到先得），显示文本却是后写的 `B-label`（后到后得）。所以在 A 先闭合的前提下，B 块里再写 `b1[B1]` 改变的是标签，不改变归属；标签和归属各走各的规则。
+
+</t>
+<t tx="swot.20261202202856.1">同一节点在两处出现，只改声明顺序，看归属和标签：
+
+[width="100%",cols="46%,10%,10%,34%",options="header",]
+|===
+|写法 |`b1` 归属 |显示标签 |说明
+|`subgraph A: a1--&gt;b1` 在前；`subgraph B: b1[B1]--&gt;b2` 在后 |A |`B1` |A 先闭合，留下 `b1`；B 被去重，标签仍被更新
+|`subgraph B: b1[B1]--&gt;b2` 在前；`subgraph A: a1--&gt;b1` 在后 |B |`B1` |顺序反过来，归属也反过来
+|`b1[FIRST] --&gt; outside[OUT]` 写在顶层；`subgraph A: a1--&gt;b1[LAST]` 在后 |A |`LAST` |*关键反例*：首次声明在顶层，后来进入子图 A，最终归 A
+|两边都带标签 `b1[A-label]` / `b1[B-label]` |A |`B-label` |归属先到先得，标签后到后得
+|===
+
+第三行说明「首个声明位置决定归属」不能当通用规则：`b1` 首次声明在顶层，仍被后来的子图 A 收走。
+准确说法是 *节点归「第一个把它列为成员并闭合的子图」*；顶层声明不算子图成员，所以后面哪个子图先闭合就归哪个。这里的 `outside[OUT]` 就是写在顶层的节点。
+
+</t>
+<t tx="swot.20261202202918.1">Mermaid 12 的 `flowDb.ts`（从 npm 包 sourcemap 取出的原文件）里，子图闭合时调用 `addSubGraph()`：
+
+[source,typescript]
+----
+const uniqueNodes = this.makeUniq(subGraph, this.subGraphs).nodes;
+subGraph.nodes = uniqueNodes.filter((nodeId) =&gt; nodeId !== id);
+if (existing) {
+  existing.nodes.push(...subGraph.nodes);
+} else {
+  this.subGraphs.push(subGraph);
+}
+----
+
+`makeUniq()` 的实现更直接：
+
+[source,typescript]
+----
+public makeUniq(sg: FlowSubGraph, allSubgraphs: FlowSubGraph[]) {
+  const res: string[] = [];
+  sg.nodes.forEach((_id, pos) =&gt; {
+    if (!this.exists(allSubgraphs, _id)) {   // 已在别的子图里 -&gt; 丢掉
+      res.push(sg.nodes[pos]);
+    }
+  });
+  return { nodes: res };
+}
+----
+
+`exists()` 遍历*已经闭合*的子图。所以判定点是 *子图闭合的先后*，不是「节点在文本里第几次出现」。先闭合的子图留下节点，后闭合的被去重。
+
+IMPORTANT: 官方文档只写了 `direction` 的限制（节点连到外部则 direction 失效），**没有**写「节点归属由首次提及决定」这类规则。上面的机制是从源码和测试推出的，不是文档承诺——Mermaid 没把它当 API 契约，版本间可能变。
+
+</t>
 </tnodes>
 </leo_file>
