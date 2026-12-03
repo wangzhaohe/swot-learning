@@ -2918,10 +2918,33 @@ if o_path and os.path.normpath(o_path) != os.path.normpath(xref_path):
     else:
         g.es(f"Warning: {o_html_filename} not found after adoc command.", color="orange")
 </t>
-<t tx="swot.20261128165956.1"># Keep the original command invocation. executeMinibufferCommand passes
-# through the adoc command's return value, i.e. the list of just-written
-# .adoc paths; the output HTML path is still computed by Leo's compute_opath().
-i_paths = c.executeMinibufferCommand("adoc") or []
+<t tx="swot.20261128165956.1"># Make Asciidoctor load our personal options.rb (global attributes, MathJax
+# and TOC post-processing). Ruby reads RUBYOPT at startup, so setting it here
+# is equivalent to adding '-r &lt;path&gt;' to the asciidoctor command, without
+# changing Leo's core. The file lives in Ruby's site_ruby, which is why a
+# bare '-r options' worked on this machine but fails on machines without it.
+# Use an absolute path: RUBYOPT does not do shell-style quoting and breaks
+# on paths containing spaces.
+options_rb_path = g.finalize(
+    '~/.rvm/rubies/ruby-2.7.2/lib/ruby/site_ruby/2.7.0/options.rb'
+)
+assert os.path.exists(options_rb_path), options_rb_path
+
+old_rubyopt = os.environ.get('RUBYOPT')
+os.environ['RUBYOPT'] = (
+    (old_rubyopt + ' ') if old_rubyopt else ''
+) + f'-r{options_rb_path}'
+try:
+    # Keep the original command invocation. executeMinibufferCommand passes
+    # through the adoc command's return value, i.e. the list of just-written
+    # .adoc paths; the output HTML path is still computed by Leo's compute_opath().
+    i_paths = c.executeMinibufferCommand("adoc") or []
+finally:
+    # Restore the environment so later Ruby processes are unaffected.
+    if old_rubyopt is None:
+        os.environ.pop('RUBYOPT', None)
+    else:
+        os.environ['RUBYOPT'] = old_rubyopt
 print("i_paths:", i_paths)
 
 # Pick, from the paths written by the adoc command, the one whose basename
