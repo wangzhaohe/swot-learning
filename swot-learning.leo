@@ -3771,6 +3771,7 @@ Offical: https://docs.asciidoctor.org/asciidoctor/latest/[ Asciidoctor Documenta
 pip config set global.index-url https://pypi.tuna.tsinghua.edu.cn/simple  # &lt;1&gt;
 pip install pyqt6
 pip install PyQtWebEngine
+pip install "PyQt6-QScintilla&gt;=2.14.1"
 pip install docutils markdown nbformat numpy matplotlib nbconvert pygments
 pip install jupyter-client==6.1.12 qtconsole  # &lt;2&gt;
 ----
