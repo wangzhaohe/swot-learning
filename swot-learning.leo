@@ -274,6 +274,7 @@
 <v t="swot.20261129194256.1"><vh>@adoc Writing-AsciiDoc-in-Leo-Editor.adoc</vh>
 <v t="swot.20261130011259.1"><vh>Writing AsciiDoc in Leo Editor</vh>
 <v t="swot.20261130012433.1"><vh>The `@button ascii` button</vh>
+<v t="swot.20261204195050.1"><vh>Loading `options.rb` from the button</vh></v>
 <v t="swot.20261201202410.1"><vh>@no-head [%collapsible] start</vh></v>
 <v t="swot.20261201195453.1"><vh>@no-head Design for HTML output naming and live preview</vh>
 <v t="swot.20261201201453.1"><vh>@no-head Two filename rules</vh></v>
@@ -285,6 +286,7 @@
 <v t="swot.20261130165718.1"><vh>Global attributes and toolbar injection with `options.rb`</vh>
 <v t="swot.20261130170156.1"><vh>Global attributes via `DEFAULT_ATTRIBUTES`</vh></v>
 <v t="swot.20261130170144.1"><vh>Postprocessor: math fix, timestamp, and TOC toolbar </vh></v>
+<v t="swot.20261204200513.1"><vh>Mermaid / `asciidoctor-diagram`</vh></v>
 </v>
 <v t="swot.20261130165558.1"><vh>Customizing the top-right button in `asciidoctor-default.css`</vh></v>
 <v t="swot.20261130165307.1"><vh>Putting it together</vh>
@@ -51894,7 +51896,7 @@ This article documents a practical setup for writing AsciiDoc articles inside ht
 * the @button ascii button -- what it does and how it reconciles Leo's output name with the Asciidoctor xref name to drive the live preview +
 (&lt;&lt;ascii-button-design,from the design note below&gt;&gt;);
 
-* what `options.rb` injects globally into every rendered page;
+* what `options.rb` injects globally into every rendered page, including the Mermaid/Puppeteer setting;
 
 * how `asciidoctor-default.css` customizes the top-right TOC buttons.
 
@@ -51903,12 +51905,14 @@ image::img/writing-asciidoc-in-leo-1.webp[]
 [.thumb]
 image::img/writing-asciidoc-in-leo-2.webp[]
 </t>
-<t tx="swot.20261130012433.1">`@button ascii` (bound to btn:[Ctrl-/]) is the button that drives the whole workflow: it compiles the `@adoc` node under the cursor into HTML and opens (or refreshes) a live preview in the browser.
-
-In Leo the button's code lives in link:./files/myLeoSettings.leo[myLeoSettings.leo] under `@buttons`.
+<t tx="swot.20261130012433.1">`@button ascii` (bound to btn:[Ctrl-/]) is the button that drives the whole workflow: ::
+    it compiles the `@adoc` node under the cursor into HTML and opens (or refreshes) a live preview in the browser. +
+    In Leo the button's code lives in link:./files/myLeoSettings.leo[myLeoSettings.leo] under `@buttons`.
 
 Pressing btn:[Ctrl-/] runs the button; pressing it again updates the existing preview instead of spawning a second server.
+
 All logic -- finding the `@adoc` node, invoking the `adoc` command, renaming the generated HTML, and starting the preview server -- is in this button.
+
 </t>
 <t tx="swot.20261130150838.1">QuickSearch 插件在 Leo 中默认启用；若被关闭，在 `myLeoSettings.leo` 的 `@settings` → `@enabled-plugins` 节点中加入 `quicksearch.py` 即可。
 
@@ -51954,7 +51958,7 @@ TIP: 完整说明见 `leo/plugins/quicksearch.py` 文件开头的 docstring。
 * 结果列表最多显示 300 条。
 * 按 Enter 后实时搜索会暂停；清空输入框即可恢复。
 </t>
-<t tx="swot.20261130165307.1">The whole loop is: write AsciiDoc in a Leo node tree -&gt; press btn:[Ctrl-/] -&gt; the button invokes the `adoc` command (`asciidoctor -b html5 -r options`); during that Asciidoctor render `options.rb` supplies global attributes and injects the toolbar, while `asciidoctor-default.css` keeps the toolbar pinned and the TOC collapsible, and the HTML is written to Leo's output path -&gt; the button reconciles Leo's output name with the Asciidoctor `xref` name via `os.replace()` -&gt; it starts or reuses live-server and opens the live preview in the browser tab.
+<t tx="swot.20261130165307.1">The whole loop is: write AsciiDoc in a Leo node tree -&gt; press btn:[Ctrl-/] -&gt; the button sets `RUBYOPT` so Ruby loads `options.rb`, then invokes the `adoc` command (`asciidoctor &lt;input&gt; -o &lt;output&gt; -b html5`); during that Asciidoctor render `options.rb` supplies global attributes, configures Mermaid/Puppeteer and injects the toolbar, while `asciidoctor-default.css` keeps the toolbar pinned and the TOC collapsible, and the HTML is written to Leo's output path -&gt; the button reconciles Leo's output name with the Asciidoctor `xref` name via `os.replace()` -&gt; it starts or reuses live-server and opens the live preview in the browser tab.
 Editing and re-running the button repeats the flow and updates the same browser tab.
 
 The following are three different flowchart layouts for creating .adoc files.
@@ -51983,7 +51987,7 @@ Key decisions:
 * `html { scroll-padding-top: 10px; scroll-behavior: smooth; }` keeps anchored headings clear of the fixed toolbar and makes jumps smooth.
 * In `@media print` the toolbar is hidden and the TOC is fully expanded -- an interactive control has no place on paper.
 </t>
-<t tx="swot.20261130165718.1">link:../asciidoctor/options.rb[`options.rb`] is loaded by Asciidoctor for every render. It does two jobs.
+<t tx="swot.20261130165718.1">link:../asciidoctor/options.rb[`options.rb`] is loaded by Asciidoctor for every render. It does three jobs: global attributes, HTML post-processing, and diagram/Mermaid configuration.
 </t>
 <t tx="swot.20261130170144.1">A postprocessor rewrites the finished HTML:
 
@@ -52024,18 +52028,19 @@ The toolbar is injected globally, so individual documents no longer need to embe
 
 A small inline script sets `homeButton`: on a root-domain deployment it points to `/`, while on a GitHub Pages project site it goes back to the project root. It also toggles the `.active` class on the native `#toc` and switches the label between `Open TOC` and `Close TOC`; if there is no native TOC at all, the toggle is hidden and only Home remains.
 
-The file also optionally loads `asciidoctor-diagram` (with a warning if it is missing). `asciidoctor-kroki` is present but commented out, and `data-uri` is available as a one-line switch to embed images as base64.
+`asciidoctor-kroki` is present but commented out, and `data-uri` is available as a one-line switch to embed images as base64.
 </t>
 <t tx="swot.20261130170156.1">Attributes such as `stem`, `source-highlighter`, `icons`, `scripts`, `toc=right`, `toclevels=3` and the admonition captions are written once into `Asciidoctor::DEFAULT_ATTRIBUTES`.
 
 This is equivalent to putting `:xxx:` definitions in the header of every `.adoc` file.
 A value defined inside a single document still overrides the default.
+
 </t>
 <t tx="swot.20261201114634.1">[mermaid, target=img/mermaid-adoc-td-2026-12-01-123003, format=svg]
 ....
 flowchart TD
     A["Write AsciiDoc in the&lt;br/&gt;Leo @adoc node tree"] --&gt; B["Press btn:[Ctrl-/]&lt;br/&gt;@button ascii"]
-    B --&gt; C["Invoke the adoc command&lt;br/&gt;asciidoctor -b html5 -r options"]
+    B --&gt; C["Invoke the adoc command&lt;br/&gt;asciidoctor -b html5&lt;br/&gt;options.rb via RUBYOPT"]
 
     subgraph Render["Asciidoctor render"]
         direction LR
@@ -52065,7 +52070,7 @@ flowchart TD
 flowchart TB
     subgraph Row1["Compile &amp; render"]
         direction LR
-        A["Write AsciiDoc in the&lt;br/&gt;Leo @adoc node tree"] --&gt; B["Press btn:[Ctrl-/]&lt;br/&gt;@button ascii"] --&gt; C["Invoke the adoc command&lt;br/&gt;asciidoctor -b html5 -r options"]
+        A["Write AsciiDoc in the&lt;br/&gt;Leo @adoc node tree"] --&gt; B["Press btn:[Ctrl-/]&lt;br/&gt;@button ascii"] --&gt; C["Invoke the adoc command&lt;br/&gt;asciidoctor -b html5&lt;br/&gt;options.rb via RUBYOPT"]
         O["options.rb&lt;br/&gt;global attributes + postprocessor&lt;br/&gt;math fix, toolbar injection"]
         CSS["asciidoctor-default.css&lt;br/&gt;fixed toolbar, collapsible TOC"]
         C --&gt; O
@@ -52087,7 +52092,7 @@ flowchart TB
 ....
 flowchart LR
     A["Write AsciiDoc in the&lt;br/&gt;Leo @adoc node tree"] --&gt; B["Press btn:[Ctrl-/]&lt;br/&gt;@button ascii"]
-    B --&gt; C["Invoke the adoc command&lt;br/&gt;asciidoctor -b html5 -r options"]
+    B --&gt; C["Invoke the adoc command&lt;br/&gt;asciidoctor -b html5&lt;br/&gt;options.rb via RUBYOPT"]
 
     subgraph Render["Asciidoctor render"]
         direction LR
@@ -52735,6 +52740,47 @@ flowchart TD
 第二个误解：以为 `+page.js` 只在浏览器跑。其实 SSR 首屏时它也在服务端跑一遍，水合时浏览器再跑一遍，只是浏览器那次会复用内联到 HTML 里的数据，不会重复请求。
 
 第三个误解：以为 `+page.server.js` 返回什么，页面就能直接用什么。只有在没有 `+page.js` 的情况下才成立。
+
+</t>
+<t tx="swot.20261204195050.1">Leo's stock `adoc` command runs `asciidoctor &lt;input&gt; -o &lt;output&gt; -b html5`; it does not pass `-r options`. `@button ascii` supplies that capability by setting `RUBYOPT` *only around* the command, so Ruby loads the same global config as `-r options` would:
+
+[source,python]
+----
+old_rubyopt = os.environ.get('RUBYOPT')
+os.environ['RUBYOPT'] = (
+    (old_rubyopt + ' ') if old_rubyopt else ''
+) + f'-r{options_rb_path}'
+try:
+    i_paths = c.executeMinibufferCommand("adoc") or []
+finally:
+    if old_rubyopt is None:
+        os.environ.pop('RUBYOPT', None)
+    else:
+        os.environ['RUBYOPT'] = old_rubyopt
+----
+
+* An absolute path is required: `RUBYOPT` does no shell-style quoting, so a path containing spaces would break.
+* The `finally` block restores the previous environment so later Ruby processes are unaffected.
+* Plain `adoc` has no diagram support by design; `@button ascii` adds it.
+
+</t>
+<t tx="swot.20261204200513.1">@language asciidoc
+The file also requires `asciidoctor-diagram`, which registers the `[mermaid]` block processor. Mermaid CLI drives Chrome through Puppeteer, and commonly Chrome needs `--no-sandbox`. The config file is supplied as a global attribute:
+
+[source,ruby]
+----
+Asciidoctor::DEFAULT_ATTRIBUTES['mermaid-puppeteer-config'] =
+  File.expand_path('~/swot-learning/asciidoctor/puppeteer.json')
+----
+
+The attribute name depends on where you set it: use `:mermaid-puppeteer-config:` in the document header, or `puppeteer-config=...` on a `[mermaid]` block. A plain `:puppeteer-config:` is ignored. Without this setting, `mmdc` dies with `ConnectionClosedError`, no `.asciidoctor/diagram/img/*.cache` is written, and the mermaid block is emitted as a literal block.
+
+The config file is link:../asciidoctor/puppeteer.json[`asciidoctor/puppeteer.json`]:
+
+[source,json]
+----
+{"args":["--no-sandbox"]}
+----
 
 </t>
 </tnodes>
