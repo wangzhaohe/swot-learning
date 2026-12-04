@@ -51275,7 +51275,7 @@ sveltekit({
 </t>
 <t tx="swot.20261128094349.1">xref:svelte-sveltekit/Sveltekit-Remote-Function-Using.adoc[Sveltekit-Remote-Function-Using]
 
-xref:svelte-sveltekit/@adoc SvelteKit踩坑记-忘了data-服务端数据全没了.adoc[SvelteKit 踩坑记：+page.js 里忘了 ...data，服务端数据全没了]
+xref:svelte-sveltekit/SvelteKit踩坑记-忘了data-服务端数据全没了.adoc[SvelteKit 踩坑记：+page.js 里忘了 ...data，服务端数据全没了]
 
 xref:svelte-sveltekit/SvelteKit数据流研究之+page.js_VS_+page.server.js.adoc[SvelteKit 数据流研究：`+page.js` 和 `+page.server.js` 到底谁在跑，数据又去了哪]
 
