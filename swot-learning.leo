@@ -51900,10 +51900,8 @@ This article documents a practical setup for writing AsciiDoc articles inside ht
 
 * how `asciidoctor-default.css` customizes the top-right TOC buttons.
 
-image::img/writing-asciidoc-in-leo-1.webp[]
+image::img/writing-asciidoc-in-leo.webp[]
 
-[.thumb]
-image::img/writing-asciidoc-in-leo-2.webp[]
 </t>
 <t tx="swot.20261130012433.1">`@button ascii` (bound to btn:[Ctrl-/]) is the button that drives the whole workflow: ::
     it compiles the `@adoc` node under the cursor into HTML and opens (or refreshes) a live preview in the browser. +
