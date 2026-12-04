@@ -52692,7 +52692,7 @@ flowchart TD
     B --&gt;|仅服务端执行&lt;br/&gt;返回可序列化数据| C[SSR 阶段：&lt;br/&gt;数据序列化内联到 HTML]
     C --&gt; D[+page.js load&lt;br/&gt;参数 data = server 返回值]
     D --&gt;|必须手动展开 ...data&lt;br/&gt;否则数据丢失| E[+page.js return 新对象]
-    E --&gt; F[+page.svelte&lt;br/&gt;let { data } = $props()]
+    E --&gt; F["+page.svelte&lt;br/&gt;let { data } = $props()"]
     F --&gt; G[HTML 返回浏览器]
 
     G --&gt; H[浏览器 hydration]

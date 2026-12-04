@@ -23,6 +23,13 @@ Asciidoctor::DEFAULT_ATTRIBUTES['stem'] = 'latexmath'
   'warning-caption' => '‼️'
 }.each { |key, value| Asciidoctor::DEFAULT_ATTRIBUTES[key] = value }
 
+# Mermaid CLI 依赖 Puppeteer/Chrome，本机必须加 --no-sandbox；否则 mmdc 抛
+# ConnectionClosedError，asciidoctor-diagram 不会写 .asciidoctor 缓存，也不出图。
+# diagram 的 source.attr 会用 inherit='mermaid' 查属性，所以名字必须带 mermaid- 前缀；
+# 写成 'puppeteer-config' 无效。等价于给每个 mermaid 块加 puppeteer-config=...
+Asciidoctor::DEFAULT_ATTRIBUTES['mermaid-puppeteer-config'] =
+  File.expand_path('~/swot-learning/asciidoctor/puppeteer.json')
+
 # postprocessor:
 # 1. Fix misaligned math rendering (the unofficial mathjax-url attribute has no
 #    effect, so a string replacement is used instead).
