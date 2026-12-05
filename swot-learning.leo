@@ -7,7 +7,6 @@
 <find_panel_settings/>
 <vnodes>
 <v t="swot.20261124083738.1"><vh>@adoc index.adoc</vh>
-<v t="swot.20250508123515.1"><vh>learning contents</vh>
 <v t="swot.20250521172443.1"><vh>Directory Structure</vh></v>
 <v t="swot.20250508123848.1"><vh>Asciidoctor</vh></v>
 <v t="swot.20261127214338.1"><vh>full-stack-web-framework</vh></v>
@@ -22,7 +21,6 @@
 <v t="swot.20260215181527.1"><vh>system-designer</vh></v>
 <v t="swot.20261126102251.1"><vh>Tools</vh></v>
 <v t="swot.20260213123722.1"><vh>中文输入法五笔 86 版 -&gt; 70-80 后的最爱</vh></v>
-</v>
 </v>
 <v t="swot.20250521151644.1"><vh>@edit .gitignore</vh></v>
 <v t="swot.20260213134825.1"><vh>@path AI</vh>
@@ -3753,7 +3751,6 @@ Create a hard link:
 &lt;/script&gt;
 ++++
 </t>
-<t tx="swot.20250508123515.1"></t>
 <t tx="swot.20250508123546.1">Leo is a PIM, IDE and outliner that accelerates the work flow of programmers, authors and web designers. 
 
 Outline nodes may appear in more than one place, allowing multiple organizations of data within a single outline.
@@ -48606,7 +48603,24 @@ console.log(calcBy('multiply', 3, 4)); // 12
 </t>
 <t tx="swot.20261105103438.1">pnpm install -g @tencent-ai/codebuddy-code
 </t>
-<t tx="swot.20261124083738.1"></t>
+<t tx="swot.20261124083738.1">= learning contents
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</t>
 <t tx="swot.20261124170600.1">@language asciidoc
 :author: https://github.com/wangzhaohe/swot-learning
 :source-highlighter: pygments
@@ -51288,13 +51302,13 @@ sveltekit({
 
 `remoteFunctions` 是开这个功能，`async` 是让组件能在渲染到一半时停下来等一个 Promise。 第二个其实挺关键，因为 `await getPosts()` 这种写法依赖它。
 </t>
-<t tx="swot.20261128094349.1">xref:svelte-sveltekit/Sveltekit-Remote-Function-Using.adoc[Sveltekit-Remote-Function-Using]
-
-xref:svelte-sveltekit/SvelteKit踩坑记-忘了data-服务端数据全没了.adoc[SvelteKit 踩坑记：+page.js 里忘了 ...data，服务端数据全没了]
+<t tx="swot.20261128094349.1">xref:svelte-sveltekit/SvelteKit踩坑记-忘了data-服务端数据全没了.adoc[SvelteKit 踩坑记：+page.js 里忘了 ...data，服务端数据全没了]
 
 xref:svelte-sveltekit/SvelteKit数据流研究之+page.js_VS_+page.server.js.adoc[SvelteKit 数据流研究：`+page.js` 和 `+page.server.js` 到底谁在跑，数据又去了哪]
 
 xref:svelte-sveltekit/SvelteKit-Form-Actions-前后端配合.adoc[SvelteKit Form Actions：data 和 form 是怎么"长"进组件里的]
+
+xref:svelte-sveltekit/Sveltekit-Remote-Function-Using.adoc[Sveltekit-Remote-Function-Using]
 
 </t>
 <t tx="swot.20261128095613.1">@language asciidoc
