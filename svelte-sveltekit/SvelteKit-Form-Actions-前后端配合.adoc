@@ -1,0 +1,218 @@
+
+
+= SvelteKit Form Actions：data 和 form 是怎么"长"进组件里的
+
+____
+为了弄清楚：`+page.server.ts` 里的 `return`，为什么能变成 `+page.svelte` 里的 `$props()`。
+____
+
+== 这是结论
+**不是两个程序在通信，而是同一个组件被渲染了两次**：服务器一次、浏览器一次，中间隔一次网络。
+
+[mermaid, target=img/mermaid-2026-12-04-230732, format=svg]
+....
+flowchart LR
+  subgraph SRV["服务器"]
+    D1["data + form<br/>load / action 的返回值"] -->|"① 直接传参，无网络"| R1["+page.svelte 第 ① 次<br/>渲染成 HTML"]
+  end
+  subgraph BR["浏览器"]
+    D2["data + form<br/>从 HTML 解包"] -->|"③ 解包成 props，无网络"| R2["+page.svelte 第 ② 次<br/>显示到屏幕"]
+  end
+  R1 -->|"② HTML 里嵌着 data + form<br/>唯一的网络"| D2
+....
+
+== 一、两个参数 prop：`data` 和 `form`
+写 SvelteKit 页面时，组件能拿到三个 prop，这是框架生成的类型里写的：
+
+[source,ts]
+----
+export type PageProps = { params: RouteParams; data: PageData; form: ActionData }
+----
+
+它们各自的来源：
+
+[cols=",,,",options="header",]
+|===
+| |谁填 |何时有值 |生命周期
+|`data` |`load()` |每次渲染 |持久，刷新还在
+|`form` |`action` |只有 POST 引发的渲染 |临时，刷新即消失
+|===
+
+* *`data` 是页面的「内容」*。所有 `load`（layout 的 + page 的）返回值合并而成。
+* *`form` 是表单的「回执」*。上一次 POST 时 `action` 的返回值；平时是 `null`（默认网页没有提交表单）。
+
+=== Example
+下面是一个极简示例，一个文件里同时看到 `data` 和 `form` 两个来源。
+
+==== 后端业务逻辑
+[source,js]
+----
+// +page.server.js
+import { fail } from '@sveltejs/kit';
+
+// data 的来源：每次渲染都会跑
+export async function load() {
+    return { defaultEmail: 'demo@example.com' };
+}
+
+// form 的来源：只有 POST 会跑
+export const actions = {
+    default: async ({ request }) => {
+        const data = await request.formData();
+        const email = data.get('email')?.toString() ?? '';
+        if (!email.includes('@')) return fail(400, { invalid: true, email });
+        return { success: true };
+    }
+};
+----
+
+==== 网页显示内容（后端直接渲染+前端水合）
+[source,html]
+----
+<!-- +page.svelte -->
+<script>
+    let { data, form } = $props();
+</script>
+
+<form method="POST">
+    <input name="email" value={form?.email ?? data.defaultEmail} />
+    {#if form?.invalid}<p>邮箱格式不对</p>{/if}
+    <button>提交</button>
+</form>
+----
+
+注意 `value` 表达式正好把两个 prop 的关系演出来了：
+
+* `data.defaultEmail` 来自 `load`，每次渲染都在，是首次进入时的默认值
+* `form` 只在这次 POST 之后才有值，平时是 `null`
+* `form?.email` 是失败时 `action` 原样带回的提交值——用户填了 `abc`，失败后输入框里还是 `abc`
+* `??` 的关系就是：*有回执用回执，没有就退回页面内容*
+
+`load` 的返回值进 `data`，`action` 的返回值进 `form`，两者合并成组件每次渲染的输入。
+
+== 二、容易卡住的地方：组件被渲染了两次
+我卡住的地方：*`+page.server.ts` 明明是后端代码，为什么 `+page.svelte` 里 `let { data } = $props()` 就能拿到它的 `return`？中间那次通信长什么样？*
+
+答案是：*根本没有那次通信。*
+
+SSR 下，组件被渲染两次：
+
+[arabic]
+. *服务器第 ① 次*：`load()` / `action` 的返回值就在同一块内存里，直接当 props 传进组件，组件渲染成 HTML 字符串。这一步没有 HTTP、没有 JSON、没有 fetch，是服务器端的渲染。
+. *浏览器第 ② 次*：HTML 里内嵌着序列化后的 `data` / `form`，JS 加载后解包，再喂给同一个组件。
+
+所以真正的「前后端边界」不在 `.server.ts` 和 `.svelte` 之间，而在**服务器渲染完 HTML → 浏览器接管**这一步。数据跨过这条边界的唯一方式，是「序列化后内联进 HTML」。
+
+== 三、一次渲染，三条边各是一件不同的事
+回到上面那张图，沿着 ①②③ 走一遍：
+
+[width="100%",cols="7%,40%,43%,10%",options="header",]
+|===
+|图上的箭头 |从 → 到 |实际做什么 |性质
+|① |`data + form` → `+page.svelte 第 ① 次` |框架合并各层 `load` 的返回值成 props，作为实参调用组件的 SSR 渲染函数 |纯内存：合并 + 调用
+|② |`+page.svelte 第 ① 次` → 浏览器的 `data + form` |把 props 用 devalue 序列化，内联进 HTML 响应体 |*唯一的网络传输*
+|③ |浏览器的 `data + form` → `+page.svelte 第 ② 次` |从 HTML 里解包，重建同样的 props，再渲染一次 |纯内存：解包 + 调用
+|===
+
+注意 ① 这条边内部其实塞了两步：`Object.assign` 合并 → 调用渲染函数。所以整条链路的真实顺序是：
+
+*合并 → 调用 →（网络）→ 解包 → 再调用*
+
+五步里只有（网络）跨了进程，其余都在各自进程内完成。理解了这个，就理解了为什么说「`load` 的返回值不是给浏览器读的，是给组件两次渲染当 props 用的」。
+
+== 四、三种请求，各自怎么走这条通道
+[source,text]
+----
+GET            → load → 服务器渲染〔①〕→ HTML〔②〕→ 浏览器渲染〔③〕
+POST 原生表单   → action → load → 服务器渲染〔①〕→ HTML〔②〕→ 浏览器渲染〔③〕
+POST + enhance → action → JSON → 浏览器写 form → 浏览器渲染〔③〕   ← 跳过 ①②
+----
+
+对照上面的骨架图：
+
+* *①* 服务器把 `data + form` 交给组件
+* *②* 跨网络的 HTML（里面嵌着数据）
+* *③* 浏览器解包，渲染第二次
+
+所以关键差异就一处：*①② 走不走——也就是「第二次渲染」发生在服务器，还是浏览器。*
+
+* GET / 原生表单：①②③ 全走
+* `use:enhance`：①② 都不走，只落到 ③，服务器一次组件都没渲染
+
+____
+补充：`enhance` 成功时还会有一次 `/__data.json` 请求，它只跑 `load` 返回数据、不渲染组件，所以同样不经过 ①②。
+____
+
+* 原生表单提交：服务器把 action 结果和新的 `load` 数据一起，重新渲染整页 HTML。
+* `use:enhance`：服务器*只跑 action*，返回 JSON（`ActionResult`），组件在服务器上一次都不跑；`form` 由客户端的 `applyAction` 写进去，DOM 局部更新。
+
+这也解释了为什么 `enhance` 提交后会有两次网络往返：
+
+[source,text]
+----
+POST /register              → 只跑 action → 返回 ActionResult
+GET  /register/__data.json  → 只跑 load    → 返回新 data
+----
+
+注意第二个请求**只在 action 成功时发生**。失败（`fail(400)`）时默认不会刷新数据，因为没改数据库，没什么可刷的。
+
+== 五、感觉有些复杂，为什么不干脆做成一个 API？
+看完前四节，很自然会冒出一个问题：既然 ② 是唯一一次网络传输，为什么不干脆把表单做成 JSON API，前端 `fetch` 一下，自己拿到 `{ missing: true }` 再更新界面呢？
+
+因为那样就把 ①②③ 全部接管了：
+
+* *①* 原本是框架合并 `load` 结果、塞进组件，现在要开发者自己把数据塞进 `$state`
+* *②* 原本浏览器提交表单就完事，现在要开发者自己 `fetch`、自己序列化
+* *③* 原本框架会渲染，现在要开发者自己改 DOM，自己处理 redirect、CSRF、表单回填、loading 和错误态
+
+`+server.ts` 是服务端 ，就给了开发者完整的自由，代价是这些事都得自己做。form action 则相反：它把 ①②③ 全包了，但是要求开发者放弃「自己决定响应长什么样」。
+
+[width="100%",cols="25%,30%,45%",options="header",]
+|===
+|功能 |`+server.ts`（自己写响应） |Form actions（框架写响应）
+|② 传什么 |JSON，结构由你定 |HTML（含 data/form）或 `ActionResult`
+|谁来做 ③ |开发者：手动改 DOM / `$state` |框架：整页 SSR，或 `enhance` 更新 props
+|浏览器关闭 JS 时仍可提交 |否 |是
+|多客户端 / 自定义 header |是 |否
+|===
+
+「无 JS」指浏览器禁用了 JavaScript，或者 JS 加载失败。`+server.ts` 的接口只能靠 `fetch` 调用，没有 JS 就没人去调；而 `<form method="POST">` 是浏览器原生能力，禁用 JS 也能提交，服务器照样返回一整页 HTML。
+
+还有一个硬边界：HTML 的 `<form>` 只认 GET/POST，浏览器原生发不出 DELETE，所以 PUT/PATCH/DELETE 从一开始就只能走 `+server.ts`。这不是框架遗漏，是「渐进增强」这个目标决定的天花板。
+
+=== 实际开发建议
+*『实际开发建议』 ：业务逻辑可以共享，两种传输方式不共享。*
+
+这句话拆开看是三件事：
+
+* *「两种方式」*：`+server.ts` 和 `+page.server.ts` 里的 `actions`——同一个功能的两种实现。
+
+* *共享什么*：把真正干活的函数抽到 `$lib/server/`，两个入口 import 同一份。共享的是**函数**。
+
+* *不共享什么*：请求怎么进来、响应长什么样。
+  ** `+server.ts` 收 JSON、自己 `return json(...)`；
+  ** action 收表单编码、只认 POST、返回 HTML 或 `ActionResult`。
+
+.唯一一份业务逻辑
+[source,js]
+----
+// $lib/server/user.js
+export async function registerUser(email, password) {
+  // 校验、写库、返回结果
+}
+----
+
+两种实现各自只负责：把请求拆成参数、把结果包装成响应。中间调的都是同一个 `registerUser()`。
+
+判断准则：
+
+* 想让第三方、移动端、CURL 也能调，就写 `+server.ts`；
+* 只想给自己页面的表单用，就写 form action。
+
+== 总结
+回到开头的骨架图：
+
+* 后端 `return` 的 `data` / `form`，不是给浏览器直接读的，是给组件**两次渲染**当 props 用的。
+* 三种请求的差别，只在「第二次渲染发生在服务器还是浏览器」这一处。
+* 服务器算好数据渲染一次，浏览器拿到同一份数据再渲染一次，中间只过了一次网络。
+
