@@ -2635,13 +2635,12 @@
 </v>
 <v t="swot.20260729213729.1"><vh>@path svelte-sveltekit</vh>
 <v t="swot.20261204162834.1"><vh>@adoc SvelteKit踩坑记-忘了data-服务端数据全没了.adoc</vh>
-<v t="swot.20261204162841.1"><vh>SvelteKit 踩坑记：+page.js 里忘了 ...data，服务端数据全没了</vh>
+<v t="swot.20261205110338.1"><vh>情况描述</vh></v>
 <v t="swot.20261204163250.1"><vh>我一开始的三个误解</vh></v>
 <v t="swot.20261204163242.1"><vh>三个文件各自在干什么</vh></v>
 <v t="swot.20261204163234.1"><vh>数据流长这样</vh></v>
 <v t="swot.20261204163214.1"><vh>代码大概是这样（Svelte 5 写法）</vh></v>
 <v t="swot.20261204163156.1"><vh>捋完之后的几点体会</vh></v>
-</v>
 </v>
 <v t="swot.20261128095613.1"><vh>@adoc SvelteKit数据流研究之+page.js_VS_+page.server.js.adoc</vh>
 <v t="swot.20261128095712.1"><vh>SvelteKit 数据流研究：`+page.js` 和 `+page.server.js` 到底谁在跑，数据又去了哪</vh>
@@ -52644,15 +52643,7 @@ public makeUniq(sg: FlowSubGraph, allSubgraphs: FlowSubGraph[]) {
 IMPORTANT: 官方文档只写了 `direction` 的限制（节点连到外部则 direction 失效），**没有**写「节点归属由首次提及决定」这类规则。上面的机制是从源码和测试推出的，不是文档承诺——Mermaid 没把它当 API 契约，版本间可能变。
 
 </t>
-<t tx="swot.20261204162834.1"></t>
-<t tx="swot.20261204162841.1">@language asciidoc
-前两天写一个页面，同一个路由下我同时放了 `+page.server.js` 和 `+page.js`。服务端那边明明 `return` 了 `user` 和 `serverTime`，结果页面上死活拿不到，`data` 里只剩 `+page.js` 自己新加的那几个字段。
-
-一开始我以为是服务端 `load` 没执行，打了半天日志，发现它跑得好好的。后来翻文档才反应过来：**`+page.js` 的 `load` 一旦存在，它的返回值就会把 `+page.server.js` 的数据整个替换掉，不会自动合并。**
-
-这篇就把我踩过的这个坑和捋清楚的数据流记一下，免得下次再犯。顺便，代码都按 Svelte 5 的写法来，`export let data` 那套已经过时了。
-
-</t>
+<t tx="swot.20261204162834.1">= SvelteKit 踩坑记：+page.js 里忘了 ...data，服务端数据全没了</t>
 <t tx="swot.20261204163156.1">最核心的一条没变：**两个文件共存时，`+page.js` 的返回值就是最终结果，想要服务端数据就得自己 `...data` 展开。** 这个坑隐蔽在于不报错，只是数据悄悄没了。
 
 另外几点顺手记一下。没有 `+page.js` 的时候不用管这些，服务端数据会直接透传。`+page.server.js` 总是先执行，结果作为 `data` 参数交给 `+page.js`。只要涉及敏感信息就老老实实放 `+page.server.js`，`+page.js` 是在浏览器里跑的，`fetch` 和返回值对用户都是可见的。函数、组件构造函数这类不能序列化的东西，只能从 `+page.js` 返回。
@@ -53011,6 +53002,12 @@ export async function registerUser(email, password) {
 * 想让第三方、移动端、CURL 也能调，就写 `+server.ts`；
 * 只想给自己页面的表单用，就写 form action。
 
+</t>
+<t tx="swot.20261205110338.1">前两天写一个页面，同一个路由下我同时放了 `+page.server.js` 和 `+page.js`。服务端那边明明 `return` 了 `user` 和 `serverTime`，结果页面上死活拿不到，`data` 里只剩 `+page.js` 自己新加的那几个字段。
+
+一开始我以为是服务端 `load` 没执行，打了半天日志，发现它跑得好好的。后来翻文档才反应过来：**`+page.js` 的 `load` 一旦存在，它的返回值就会把 `+page.server.js` 的数据整个替换掉，不会自动合并。**
+
+这篇就把我踩过的这个坑和捋清楚的数据流记一下，免得下次再犯。顺便，代码都按 Svelte 5 的写法来，`export let data` 那套已经过时了。
 </t>
 </tnodes>
 </leo_file>

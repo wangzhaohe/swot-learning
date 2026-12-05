@@ -1,6 +1,7 @@
-
-
 = SvelteKit 踩坑记：+page.js 里忘了 ...data，服务端数据全没了
+
+== 情况描述
+
 前两天写一个页面，同一个路由下我同时放了 `+page.server.js` 和 `+page.js`。服务端那边明明 `return` 了 `user` 和 `serverTime`，结果页面上死活拿不到，`data` 里只剩 `+page.js` 自己新加的那几个字段。
 
 一开始我以为是服务端 `load` 没执行，打了半天日志，发现它跑得好好的。后来翻文档才反应过来：**`+page.js` 的 `load` 一旦存在，它的返回值就会把 `+page.server.js` 的数据整个替换掉，不会自动合并。**

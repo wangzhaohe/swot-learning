@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Asciidoctor 2.0.23">
-<meta name="author" content="前两天写一个页面，同一个路由下我同时放了 `+page.server.js` 和 `+page.js`。服务端那边明明 `return` 了 `user` 和 `serverTime`，结果页面上死活拿不到，`data` 里只剩 `+page.js` 自己新加的那几个字段。">
+<meta name="author" content="https://github.com/wangzhaohe/swot-learning">
 <title>SvelteKit 踩坑记：+page.js 里忘了 &#8230;&#8203;data，服务端数据全没了</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
 <style>
@@ -646,6 +646,7 @@ pre.pygments .tok-il { color: #666666 } /* Literal.Number.Integer.Long */
 <div id="toc" class="toc2">
 <div id="toctitle">目录</div>
 <ul class="sectlevel1">
+<li><a href="#_情况描述">情况描述</a></li>
 <li><a href="#_我一开始的三个误解">我一开始的三个误解</a></li>
 <li><a href="#_三个文件各自在干什么">三个文件各自在干什么</a></li>
 <li><a href="#_数据流长这样">数据流长这样</a></li>
@@ -655,8 +656,12 @@ pre.pygments .tok-il { color: #666666 } /* Literal.Number.Integer.Long */
 </div>
 </div>
 <div id="content">
-<div id="preamble">
+<div class="sect1">
+<h2 id="_情况描述">情况描述</h2>
 <div class="sectionbody">
+<div class="paragraph">
+<p>前两天写一个页面，同一个路由下我同时放了 <code>+page.server.js</code> 和 <code>+page.js</code>。服务端那边明明 <code>return</code> 了 <code>user</code> 和 <code>serverTime</code>，结果页面上死活拿不到，<code>data</code> 里只剩 <code>+page.js</code> 自己新加的那几个字段。</p>
+</div>
 <div class="paragraph">
 <p>一开始我以为是服务端 <code>load</code> 没执行，打了半天日志，发现它跑得好好的。后来翻文档才反应过来：<strong><code>+page.js</code> 的 <code>load</code> 一旦存在，它的返回值就会把 <code>+page.server.js</code> 的数据整个替换掉，不会自动合并。</strong></p>
 </div>
@@ -799,7 +804,7 @@ pre.pygments .tok-il { color: #666666 } /* Literal.Number.Integer.Long */
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-04 18:02:22
+Last updated 2026-12-05 16:48:36
 </div>
 </div>
 <script type="text/x-mathjax-config">
