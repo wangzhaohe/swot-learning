@@ -2641,7 +2641,6 @@
 <v t="swot.20261204163156.1"><vh>捋完之后的几点体会</vh></v>
 </v>
 <v t="swot.20261128095613.1"><vh>@adoc SvelteKit数据流研究之+page.js_VS_+page.server.js.adoc</vh>
-<v t="swot.20261128095712.1"><vh>SvelteKit 数据流研究：`+page.js` 和 `+page.server.js` 到底谁在跑，数据又去了哪</vh>
 <v t="swot.20261128095845.1"><vh>概述</vh></v>
 <v t="swot.20261128100009.1"><vh>一、执行时机</vh></v>
 <v t="swot.20261128100054.1"><vh>二、两种 load 的输入和输出不一样</vh></v>
@@ -2660,7 +2659,6 @@
 <v t="swot.20261128102305.1"><vh>八、我现在的选择清单</vh></v>
 <v t="swot.20261128102339.1"><vh>九、几个被问过的问题</vh></v>
 <v t="swot.20261128095712.12"><vh>最后</vh></v>
-</v>
 </v>
 <v t="swot.20261128080344.1"><vh>@adoc Sveltekit-Remote-Function-Using.adoc</vh>
 <v t="swot.20261128092340.1"><vh>1. 它解决什么</vh></v>
@@ -51274,79 +51272,7 @@ xref:svelte-sveltekit/SvelteKit-Form-Actions-前后端配合.adoc[SvelteKit Form
 xref:svelte-sveltekit/Sveltekit-Remote-Function-Using.adoc[Sveltekit-Remote-Function-Using]
 
 </t>
-<t tx="swot.20261128095613.1">@language asciidoc
-:author: https://github.com/wangzhaohe/swot-learning
-:source-highlighter: pygments
-:icons: font
-:font-size: 16px
-:scripts: cjk
-:stem: latexmath
-:experimental:
-:toc:
-:toc: right
-:toc-title: 目录
-:toclevels: 3
-:tip-caption: ⚡
-:note-caption: ❕
-:important-caption: ❗
-:caution-caption: ⚠️
-:warning-caption: ‼️</t>
-<t tx="swot.20261128095712.1">
-// 只有当后端不是 pdf or github 时才包含以下内容
-ifndef::env-github[]
-ifndef::backend-pdf[]
-++++
-&lt;style&gt;
-/* 1. 默认状态：初始就是隐藏的 */
-#toc {
-    max-width: 0 !important;
-    opacity: 0 !important;
-    padding-left: 0 !important;
-    padding-right: 0 !important;
-    border: none !important;
-    overflow: hidden !important; /* 必须在这里，保证收缩时内容不溢出 */
-    white-space: nowrap !important;
-    
-    /* 【关键】：过渡动画必须放在基类里，这样“展开”和“收回”都有动画 */
-    transition: max-width 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-                padding 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-                opacity 0.3s ease;
-}
-
-/* 2. 展开状态：点击后添加 .active 或 .expanded 类 */
-#toc.active {
-    max-width: 530px !important;
-    opacity: 1 !important;
-    padding: 10px !important; /* 根据需要恢复 padding */
-    overflow-y: auto !important;
-}
-
-/* 3. 列表样式保持不变 */
-#toc ul, #toc li {
-    margin-bottom: 8px !important;
-    line-height: 1.4 !important;
-}
-&lt;/style&gt;
-
-&lt;button id="toggleButton"&gt;Open Toc&lt;/button&gt;
-&lt;div id="toc"&gt;
-    &lt;/div&gt;
-
-&lt;script&gt;
-const toggleButton = document.getElementById('toggleButton');
-const contentDiv = document.getElementById('toc');
-
-toggleButton.addEventListener('click', () =&gt; {
-    // 切换 active 类
-    const isExpanded = contentDiv.classList.toggle('active');
-    
-    // 逻辑：如果现在是 expanded (true)，说明打开了，按钮应该提示“收起”
-    toggleButton.textContent = isExpanded ? 'Close TOC' : 'Open TOC';
-});
-&lt;/script&gt;
-++++
-endif::[]
-endif::[]
+<t tx="swot.20261128095613.1">= SvelteKit 数据流研究：`+page.js` 和 `+page.server.js` 到底谁在跑，数据又去了哪
 </t>
 <t tx="swot.20261128095712.12">一开始我以为这套东西是"中间件层层叠加，数据自动往下传"，实际上 server load 和 universal load 之间是**替换**关系，不是叠加。
 
