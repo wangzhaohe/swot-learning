@@ -2679,7 +2679,6 @@
 </v>
 </v>
 <v t="swot.20261204225238.1"><vh>@adoc SvelteKit-Form-Actions-前后端配合.adoc</vh>
-<v t="swot.20261204225552.1"><vh>SvelteKit Form Actions：data 和 form 是怎么"长"进组件里的</vh>
 <v t="swot.20261204230208.1"><vh>这是结论</vh></v>
 <v t="swot.20261204230155.1"><vh>一、两个参数 prop：`data` 和 `form`</vh>
 <v t="swot.20261205095853.1"><vh>Example</vh>
@@ -2694,7 +2693,6 @@
 <v t="swot.20261205101429.1"><vh>实际开发建议</vh></v>
 </v>
 <v t="swot.20261204230056.1"><vh>总结</vh></v>
-</v>
 </v>
 <v t="swot.20260729213805.1"><vh>svelte-use 已经写好的可以拿来即用的库函数</vh></v>
 <v t="swot.20260831092122.1"><vh>@adoc Nuxt与SvelteKit开发模式运行机制对比.adoc</vh>
@@ -48604,22 +48602,6 @@ console.log(calcBy('multiply', 3, 4)); // 12
 <t tx="swot.20261105103438.1">pnpm install -g @tencent-ai/codebuddy-code
 </t>
 <t tx="swot.20261124083738.1">= learning contents
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 </t>
 <t tx="swot.20261124170600.1">@language asciidoc
 :author: https://github.com/wangzhaohe/swot-learning
@@ -52802,8 +52784,8 @@ The config file is link:../asciidoctor/puppeteer.json[`asciidoctor/puppeteer.jso
 ----
 
 </t>
-<t tx="swot.20261204225238.1"></t>
-<t tx="swot.20261204225552.1">
+<t tx="swot.20261204225238.1">= SvelteKit Form Actions：data 和 form 是怎么"长"进组件里的
+
 ____
 为了弄清楚：`+page.server.ts` 里的 `return`，为什么能变成 `+page.svelte` 里的 `$props()`。
 ____
