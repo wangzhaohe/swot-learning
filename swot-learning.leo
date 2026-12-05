@@ -2663,7 +2663,6 @@
 </v>
 </v>
 <v t="swot.20261128080344.1"><vh>@adoc Sveltekit-Remote-Function-Using.adoc</vh>
-<v t="swot.20261128092206.1"><vh>SvelteKit Remote Functions 使用指南</vh>
 <v t="swot.20261128092340.1"><vh>1. 它解决什么</vh></v>
 <v t="swot.20261128093655.1"><vh>2. 开它要两个开关</vh></v>
 <v t="swot.20261128092206.4"><vh>3. 四种函数</vh>
@@ -2676,7 +2675,6 @@
 <v t="swot.20261128092852.1"><vh>5. 写完之后顺手刷新读</vh></v>
 <v t="swot.20261128092913.1"><vh>6. 认证得写进函数里</vh></v>
 <v t="swot.20261128092936.1"><vh>7. 最后</vh></v>
-</v>
 </v>
 <v t="swot.20261204225238.1"><vh>@adoc SvelteKit-Form-Actions-前后端配合.adoc</vh>
 <v t="swot.20261204230208.1"><vh>这是结论</vh></v>
@@ -50973,24 +50971,7 @@ OSS 跨域的问题把 `readyState` 的 bug 完全盖住了：就算检查通过
 
 那几处跨域降级的注释和 `catch` 留着没动，反正无害，真遇到跨域还能优雅降级。按"够用就行"的原则，没必要专门清理。
 </t>
-<t tx="swot.20261128080344.1">@language asciidoc
-:author: https://github.com/wangzhaohe/swot-learning
-:source-highlighter: pygments
-:icons: font
-:font-size: 16px
-:scripts: cjk
-:stem: latexmath
-:experimental:
-:toc:
-:toc: right
-:toc-title: 目录
-:toclevels: 3
-:tip-caption: ⚡
-:note-caption: ❕
-:important-caption: ❗
-:caution-caption: ⚠️
-:warning-caption: ‼️</t>
-<t tx="swot.20261128092206.1"></t>
+<t tx="swot.20261128080344.1">= SvelteKit Remote Functions 使用指南</t>
 <t tx="swot.20261128092206.4">从 `$app/server` 导入的一共有四种：`query` 读数据，`form` 处理表单，`command` 做不挂在表单上的写操作，`prerender` 是构建时就算好、之后基本不变的数据。挨个说。
 </t>
 <t tx="swot.20261128092206.9">如果你的站点用 `adapter-static` 构建成纯静态文件（没有运行时服务器），那四种函数里只有 `prerender` 能用。
