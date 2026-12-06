@@ -132,9 +132,29 @@
 <v t="swot.20261020140918.1"><vh>公式书写 LaTeX &amp; AsciiMath 对比后选择 LaTex </vh></v>
 </v>
 </v>
+<v t="swot.20261206105632.1"><vh>@adoc 工具转换与LLM转换对比-以Markdown转AsciiDoc为例.adoc</vh>
+<v t="swot.20261206124411.1"><vh>一、问题背景</vh></v>
+<v t="swot.20261206124403.1"><vh>二、工具方案：@button md2ascii 的解剖</vh>
+<v t="swot.20261206150408.1"><vh>预处理：用占位符保护公式</vh></v>
+<v t="swot.20261206150357.1"><vh>pandoc 转换</vh></v>
+<v t="swot.20261206150340.1"><vh>清理生成的文本</vh></v>
+</v>
+<v t="swot.20261206124345.1"><vh>三、LLM 方案：另一条路</vh>
+<v t="swot.20261206150626.1"><vh>实现原理</vh></v>
+<v t="swot.20261206150618.1"><vh>典型 prompt</vh></v>
+<v t="swot.20261206150607.1"><vh>优势</vh></v>
+<v t="swot.20261206150600.1"><vh>劣势</vh></v>
+</v>
+<v t="swot.20261206124337.1"><vh>四、实测对比</vh></v>
+<v t="swot.20261206124324.1"><vh>五、深层对比：确定性 vs 概率性</vh></v>
+<v t="swot.20261206124316.1"><vh>六、结论与建议</vh></v>
+<v t="swot.20261206124303.1"><vh>附：工具和转换截图</vh></v>
+<v t="swot.20261206152134.1"><vh>附：转换源码</vh></v>
+</v>
 <v t="swot.20261022160306.1"><vh>@adoc 文本写作对比.adoc</vh>
 <v t="swot.20261022160151.1"><vh>reStructuredText（rST）在写作时通常比 AsciiDoc 更麻烦一些</vh></v>
 </v>
+<v t="swot.20261206091906.1"><vh>asciidoc to markdown</vh></v>
 </v>
 <v t="swot.20250906075341.1"><vh>@path docker</vh>
 <v t="swot.20250906075354.1"><vh>@adoc docker.adoc</vh>
@@ -52804,16 +52824,11 @@ export async function registerUser(email, password) {
 </t>
 <t tx="swot.20261205205636.1">用户观察到“dev 模式下 SvelteKit 比 Nuxt 的首次启动要快”，这一观察是**准确且符合技术逻辑**的。速度差异的深层原因包括：
 
-1.  **构建工作量不同**：Nuxt 启动时需要进行完整的构建流程；而 SvelteKit 仅在收到请求后按需编译，启动阶段几乎无编译开销。
+1. **构建工作量不同**：Nuxt 启动时需要进行完整的构建流程；而 SvelteKit 仅在收到请求后按需编译，启动阶段几乎无编译开销。
+2. **编译器开销差异**：Vue SFC 的编译步骤（AST 转换、响应式绑定）相对 Svelte 的纯 DOM 操作编译更复杂，在批量编译时累积差异明显。
+3. **模块与插件加载策略**：Nuxt 的模块体系在启动时注入大量逻辑；SvelteKit 的适配器和插件体系则更轻量，按需加载。
 
-2.  **编译器开销差异**：Vue SFC 的编译步骤（AST 转换、响应式绑定）相对 Svelte 的纯 DOM 操作编译更复杂，在批量编译时累积差异明显。
-
-3.  **模块与插件加载策略**：Nuxt 的模块体系在启动时注入大量逻辑；SvelteKit 的适配器和插件体系则更轻量，按需加载。
-
-
-[discrete]
-=== 补充说明
-
+补充说明:
 如果以终端显示 `ready` 或服务启动成功的时间为准，SvelteKit 显著快于 Nuxt。但若以浏览器完整渲染首页的时间为准，Nuxt 可能因预编译而略快，SvelteKit 则需承担首次访问的即时编译成本。
 
 </t>
@@ -52840,6 +52855,180 @@ export async function registerUser(email, password) {
 
 *   **热更新**：通过 HMR（Hot Module Replacement）实现修改后的极速更新，无需刷新整个页面。
 
+</t>
+<t tx="swot.20261206091906.1">asciidoctor -b docbook -o - "input.adoc" \
+  | pandoc -f docbook -t gfm --wrap=none --standalone -o "output.md"
+</t>
+<t tx="swot.20261206105632.1">= 工具转换 vs LLM 转换：以 Markdown 转 AsciiDoc 为例
+</t>
+<t tx="swot.20261206124303.1">image::img/screen-md2ascii.webp[]</t>
+<t tx="swot.20261206124316.1">用工具方案，如果你：
+
+* 转换是**高频、批量**的操作（比如每天处理几十个 Markdown 内容）
+* 要求**结果可复现**（要 diff、要版本控制）
+* 内容有**固定格式**（数学公式、代码块、表格），可以针对性写补丁
+* 在意**速度和成本**
+
+用 LLM 方案，如果你：
+
+* 源 Markdown *很乱、不规范*，工具规则覆盖不了
+* 是**一次性转换**，人工校验成本可以接受
+* 需要**语义层面的整理**（比如把零散段落重构成章节）
+* 不介意每次输出略有不同
+
+我的选择
+
+对我这个场景——Leo 节点、技术笔记、数学公式是刚需、一键转换——*工具方案完胜*。`md2ascii.py` 加上那个顺序修复后，公式、列表、表格、代码块全部正确，而且**每次输出完全一致**，这才是可以放进工作流里日常使用的转换。
+
+LLM 虽然”聪明”，但我不愿意为一个每天用几十次的按钮引入不确定性。
+
+____
+工具负责确定性，LLM 负责理解力。选哪个，取决于所要转换内容里”规则”和”语义”哪个占主导。
+____
+
+</t>
+<t tx="swot.20261206124324.1">这次对比的本质，是两种计算范式的差异：
+
+[width="99%",cols="16%,43%,41%",options="header",]
+|===
+| |工具方案 |LLM 方案
+|计算类型 |确定性编译 |概率性生成
+|正确性来源 |规则覆盖 + 补丁 |统计模式 + 语义理解
+|出错方式 |静默丢弃 / 格式错乱（可预测） |幻觉 / 遗漏（不可预测）
+|质量下限 |稳定，取决于规则是否覆盖 |不稳定，取决于提示词和上下文
+|质量上限 |受限于规则完备性 |可能超过工具（理解语义）
+|可维护性 |代码可读、可调试、可版本化 |提示词调优，行为难预测
+|===
+
+一个形象的类比：
+
+* **工具方案**像计算器：你按什么键就出什么结果，永远不会”灵光一现”，也永远不会”犯迷糊”。
+* **LLM 方案**像一个有经验的助手：大多数时候做得比计算器漂亮，但偶尔会自作主张，而且你无法完全预测它什么时候会这样。
+
+</t>
+<t tx="swot.20261206124337.1">用同一份测试样本（含中文引号、粗体、行内/块级公式、列表含 `+` 号、表格、代码块、链接），对比两个方案：
+
+[width="100%",cols="28%,32%,40%",options="header",]
+|===
+|维度 |md2ascii.py（工具+补丁） |LLM（语义重写）
+|行内公式 `\stem:[E=mc^2]` |✅ `\stem:[E = mc^2]` |⚠️ 通常对，但写法可能变
+|块级公式 `[stem] 与4个 + 号` |✅ `[stem] 与4个 + 号` |⚠️ 通常对，但可能用 `latexmath`
+|中文引号 `“...”` |✅ 原样保留 |✅ 自然保留
+|`C\++` 中的 `+` |✅ 保留 |✅ 保留
+|粗体/斜体 |✅ 一致 |✅ 一致
+|表格 |✅ `[cols=...]` |⚠️ 格式每次可能不同
+|代码块 |✅ `[source,javascript]` |✅ 通常正确
+|确定性 |✅ 逐字节可复现 |❌ 每次不同
+|速度 |毫秒级 |秒级
+|处理非标准语法 |❌ 需写补丁 |✅ 能猜
+|===
+
+____
+注：LLM 一栏基于原理分析和同类任务经验，未做严格的多次采样统计——这本身就是 LLM 方案的特点：结果不稳定，难以给出确定结论。
+____
+
+</t>
+<t tx="swot.20261206124345.1"></t>
+<t tx="swot.20261206124403.1">实际上我的写作是在 leo-editor 中进行的（一个维护了 26 年的 python 项目），所以经常需要把 Markdown 节点内容转换成 AsciiDoc 节点内容。
+在 Leo-editor 的 `@button md2ascii` 上实现了一个 Python 的转换功能。它的核心不是”调 pandoc 就完事”，而是四层处理：
+
+....
+Markdown 原文
+  → ① 数学公式占位符化（避开 pandoc 的转义）
+  → ② pandoc 转换（-f markdown+lists_without_preceding_blankline -t asciidoc --wrap=none）
+  → ③ 清理  / + 转义
+  → ④ 还原数学公式为 stem 语法
+  → ⑤ 压缩多余空行
+  → AsciiDoc 结果
+....
+
+</t>
+<t tx="swot.20261206124411.1">我在发博客时，会用 Markdown，但实际真正的文档更喜欢用 AsciiDoc，因为它的表现力更强。于是就有了一个高频需求：把 Markdown 一键转成 AsciiDoc。
+
+这个方向有些麻烦，Markdown 与 AsciiDoc 的数学公式语法不同。Pandoc 在将 Markdown 转为 AsciiDoc 时，会自动把公式输出为 `+latexmath:[...]+`，而不是 `+stem:[...]+` 或 `+[stem]+` 配合 `pass:[++++]` 块。如果目标文档要求使用后两种 AsciiDoc 惯用写法，就需要额外的预处理或后处理（如占位符替换）来完成转换。
+
+这就引出了两条路：
+
+* 工具方案：确定性规则转换 + 后处理补丁（我的 md2ascii.py）。
+* LLM 方案：把源文本交给大模型，让它理解语义后重新写一遍。
+
+</t>
+<t tx="swot.20261206150340.1">清理和排版优化、还原为 AsciiDoc 的 stem 语法、将 3 个或以上的连续换行符压缩为标准的 2 个，消除多余空行等操作。
+
+</t>
+<t tx="swot.20261206150357.1">[source,python]
+----
+result = subprocess.run(
+    [
+        "pandoc",
+        "-f", "markdown+lists_without_preceding_blankline",
+        "-t", "asciidoc",
+        "--wrap=none",
+    ],
+    input=markdown_text, capture_output=True, text=True, encoding="utf-8", check=True,
+)
+----
+
+`+lists_without_preceding_blankline` 是关键。标准 Markdown 要求列表前留一个空行，但实际上输入的源 Markdown 文本常常是正文敲完回车就直接写 `-` 列表，中间没有空行。 pandoc 默认不认这种写法，会把整个列表当成普通文本吞进上一段（输出变成一坨纯文本）；加上这个扩展后，才能正确识别为列表。
+
+</t>
+<t tx="swot.20261206150408.1">[source,python]
+----
+math_blocks = []
+math_inlines = []
+
+def block_replacer(match):
+    math_blocks.append(match.group(1).strip())
+    return f"\nMATHTOKENBLOCK{len(math_blocks) - 1}XYZ\n"
+
+markdown_text = re.sub(r'\\\[\s*(.*?)\s*\\\]', block_replacer, markdown_text, flags=re.DOTALL)
+
+def inline_replacer(match):
+    math_inlines.append(match.group(1).strip())
+    return f"MATHTOKENINLINE{len(math_inlines) - 1}XYZ"
+
+markdown_text = re.sub(r'\\\(\s*(.*?)\s*\\\)', inline_replacer, markdown_text)
+----
+
+用纯字母数字占位符（MATHTOKENBLOCK0XYZ）替换公式，是为了让 pandoc 把它当普通文本，不转义 `^`、`\{`、`\frac`。等 pandoc 转完再还原。
+
+</t>
+<t tx="swot.20261206150600.1">[arabic]
+. *概率性*：同样的输入，两次输出可能不同。今天 `\stem:[E = mc^2]`，明天可能写成 `\latexmath:[E = mc^2]`。
+. *会幻觉*：可能漏内容、编内容。表格里的数字、代码里的标识符尤其容易出错。
+. *长文档衰减*：超出上下文范围会丢细节；开头和结尾的风格可能不一致。
+. *慢且贵*：pandoc 毫秒级、零成本；LLM 几秒到几十秒，按 token 计费。
+. *不可复现*：工具输出可以 diff、可以回滚；LLM 输出每次都要重新人工校验（也可以用 diff 软件实现对比，但是改的内容多就阅读困难了）。
+
+</t>
+<t tx="swot.20261206150607.1">[arabic]
+. *语义理解*：知道 `stem:[...]` 是公式、知道 `“...”` 是引号、知道一段末尾的总结性文字可能该做小标题——这些工具只能靠规则猜。
+. *未知语法容错*：遇到没见过的标记，工具会报错或静默丢弃，LLM 会按意思猜着写。
+. *格式自然*：训练数据是人类写的文档，输出符合人的排版习惯，没有 `pass:[++**++]` 这类机器痕迹。
+
+</t>
+<t tx="swot.20261206150618.1">[source,text]
+----
+将以下 Markdown 转换为 AsciiDoc，要求：
+1. 标题层级：MD 的 # → AD 的 ==（= 留给文档标题）
+2. 行内公式 \(...\) → stem:[...]
+3. 块级公式 \[...\] → [stem] + ++++
+4. 表格转 |=== 格式，代码块转 [source,lang] + ----
+5. 保留中文标点原样，不要改写
+
+&lt;粘贴 Markdown&gt;
+----</t>
+<t tx="swot.20261206150626.1">LLM 和工具走的是完全不同的路：
+
+....
+工具方案：源文件 → 解析器 → AST → 规则渲染 → 输出（确定性）
+LLM 方案：源文件 → token 序列 → 神经网络逐 token 预测 → 输出（概率性）
+....
+
+LLM *没有解析器、没有 AST、没有渲染规则*。它在预训练阶段读了大量 Markdown 和 AsciiDoc 文档（GitHub README、Antora 文档、技术博客），从中学到了两种标记语言的”隐式语法”。转换时，它把源文本当普通文本读进去，理解语义后**从头写一遍** AsciiDoc。
+
+</t>
+<t tx="swot.20261206152134.1">参考 leo-editor 配置文件： link:../leo-editor/files/myLeoSettings.leo[myLeoSettings.leo]
 </t>
 </tnodes>
 </leo_file>
