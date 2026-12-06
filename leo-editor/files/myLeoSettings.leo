@@ -7,6 +7,7 @@
 <find_panel_settings/>
 <vnodes>
 <v t="swot.20181202012653.205"><vh>Settings README</vh></v>
+<v t="swot.20261205225324.1"><vh>@file md2ascii.py</vh></v>
 <v t="swot.20200908084141.1"><vh>Fonts</vh>
 <v t="swot.20200908084141.2"><vh>Basic Fonts (change these first)</vh>
 <v t="swot.20200908084141.3"><vh>@string font-family = Droid Sans Mono, DejaVu Sans Mono</vh></v>
@@ -2801,7 +2802,12 @@ result = subprocess.run(
 adoc_content = result.stdout
 print(adoc_content)
 
-# 3. 后处理：还原为 AsciiDoc 的 stem 语法
+# 3. 清理和排版优化
+adoc_content = adoc_content.replace("++", "")
+adoc_content = adoc_content.replace("{plus}=", "+=")
+adoc_content = adoc_content.replace("{plus}", "+")
+
+# 4. 后处理：还原为 AsciiDoc 的 stem 语法
 for i, content in enumerate(math_blocks):
     placeholder = f"MATHTOKENBLOCK{i}XYZ"
     adoc_content = adoc_content.replace(placeholder, f"[stem]\n++++\n{content}\n++++")
@@ -2809,11 +2815,6 @@ for i, content in enumerate(math_blocks):
 for i, content in enumerate(math_inlines):
     placeholder = f"MATHTOKENINLINE{i}XYZ"
     adoc_content = adoc_content.replace(placeholder, f"stem:[{content}]")
-
-# 4. 清理和排版优化
-adoc_content = adoc_content.replace("++", "")
-adoc_content = adoc_content.replace("{plus}=", "+=")
-adoc_content = adoc_content.replace("{plus}", "+")
 
 # 5. 核心：将 3 个或以上的连续换行符压缩为标准的 2 个，消除多余空行
 adoc_content = re.sub(r'\n{3,}', '\n\n', adoc_content)
