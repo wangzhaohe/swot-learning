@@ -158,7 +158,18 @@
 <v t="swot.20261206155258.1"><vh>表格与复杂排版</vh></v>
 <v t="swot.20261206155246.1"><vh>总结与适用场景</vh></v>
 </v>
-<v t="swot.20261206091906.1"><vh>asciidoc to markdown</vh></v>
+<v t="swot.20261206185537.1"><vh>@adoc Asciidoctor转Markdown-DocBook中转法.adoc</vh>
+<v t="swot.20261206185751.1"><vh>为什么需要两步</vh></v>
+<v t="swot.20261206185743.1"><vh>命令拆解</vh>
+<v t="swot.20261206185826.1"><vh>第一段：AsciiDoc → DocBook</vh></v>
+<v t="swot.20261206185818.1"><vh>第二段：DocBook → Markdown</vh></v>
+</v>
+<v t="swot.20261206185724.1"><vh>输出特点</vh></v>
+<v t="swot.20261206185713.1"><vh>使用场景</vh></v>
+<v t="swot.20261206185707.1"><vh>批量转换</vh></v>
+<v t="swot.20261206185658.1"><vh>环境要求</vh></v>
+<v t="swot.20261206185633.1"><vh>补充说明</vh></v>
+</v>
 </v>
 <v t="swot.20250906075341.1"><vh>@path docker</vh>
 <v t="swot.20250906075354.1"><vh>@adoc docker.adoc</vh>
@@ -52820,9 +52831,6 @@ export async function registerUser(email, password) {
 *   **热更新**：通过 HMR（Hot Module Replacement）实现修改后的极速更新，无需刷新整个页面。
 
 </t>
-<t tx="swot.20261206091906.1">asciidoctor -b docbook -o - "input.adoc" \
-  | pandoc -f docbook -t gfm --wrap=none --standalone -o "output.md"
-</t>
 <t tx="swot.20261206105632.1">= 工具转换 vs LLM 转换：以 Markdown 转 AsciiDoc 为例
 </t>
 <t tx="swot.20261206124303.1">image::img/screen-md2ascii.webp[]</t>
@@ -53015,6 +53023,144 @@ LLM *没有解析器、没有 AST、没有渲染规则*。它在预训练阶段�
 
 * *AsciiDoc*：使用简单的等号（`=`）层级，输入直观且无需担心长度。例如 `= 一级标题`，`== 二级标题`。
 * *reStructuredText*：必须使用标点符号（如 `=`、`-`、`~`）在标题文字下方（或上下方）画线，且*装饰线的长度必须大于或等于标题文字的长度*。如果标题文字改长了，装饰线也得跟着加长，否则构建时可能会报错或格式异常，这种手工对齐在频繁修改时比较繁琐。
+</t>
+<t tx="swot.20261206185537.1">= Asciidoctor → Markdown：DocBook 中转转换法
+
+一条命令，把 AsciiDoc 文档转换为 GitHub Flavored Markdown：
+
+[source,bash]
+----
+asciidoctor -b docbook -o - "input.adoc" \
+  | pandoc -f docbook -t gfm --wrap=none --standalone -o "output.md"
+----
+
+</t>
+<t tx="swot.20261206185633.1">[upperalpha]
+. 关于 `--standalone`
++
+如果不需要 YAML front matter，去掉 `--standalone` 即可。但这样文档标题不会出现在输出中（它只存在于 DocBook 的 `&lt;info&gt;&lt;title&gt;` 里，非 standalone 模式下 pandoc 不输出）。
+
+. 关于 `date` 字段
++
+Asciidoctor 生成 DocBook 时会写入当前日期，pandoc 的 `--standalone` 会把它放进 YAML front matter。如果需要固定日期（便于版本控制），给 asciidoctor 加 `-a reproducible` 参数：
++
+[source,bash]
+----
+asciidoctor -b docbook -a reproducible -o - "input.adoc" \
+  | pandoc -f docbook -t gfm --wrap=none --standalone -o "output.md"
+----
+
+. 关于离散标题
++
+AsciiDoc 的 `[discrete]` 属性会产生离散标题，在 DocBook 中表现为 `&lt;bridgehead&gt;` 元素。pandoc 的 DocBook reader 不支持该元素，会把它降级为加粗文本。
+
+. 关于复杂语法
++
+属性替换（`{attribute}`）、条件块（`ifdef::[]`）、`include::[]`、admonition（`NOTE:` / `WARNING:`）、脚注、交叉引用等语法，Asciidoctor 在解析阶段就已处理，转换结果正常。描述列表、callout 编号、合并单元格表格等 GFM 不支持的结构会降级为原始 HTML 或简化形式。
+</t>
+<t tx="swot.20261206185658.1">需要同时安装两个工具：
+
+[source,bash]
+----
+# Asciidoctor（Ruby）
+gem install asciidoctor
+
+# pandoc
+# macOS
+brew install pandoc
+# Ubuntu/Debian
+sudo apt install pandoc
+----
+
+</t>
+<t tx="swot.20261206185707.1">配合 shell 循环可以批量处理：
+
+[source,bash]
+----
+for file in *.adoc; do
+  asciidoctor -b docbook -o - "$file" \
+    | pandoc -f docbook -t gfm --wrap=none --standalone \
+      -o "${file%.adoc}.md"
+done
+----
+
+</t>
+<t tx="swot.20261206185713.1">* 把 AsciiDoc 文档发布到 GitHub、 GitLab 等以 Markdown 为主的平台
+* 从 AsciiDoc 迁移到静态站点生成器（如 Hugo、Hexo、Vitepress）
+* 需要 Markdown 格式的文档交付物，但源文档维护在 AsciiDoc 中
+* 批量转换文档库中的 `.adoc` 文件
+
+</t>
+<t tx="swot.20261206185724.1">*1. 标题层级正确*
+
+AsciiDoc 的文档标题 `=` 会写入 YAML front matter，章节标题 `==` 对应 Markdown 的 `#`，`===` 对应 `##`，层级逐级递减。
+
+[source,yaml]
+----
+---
+title: 文档标题
+---
+----
+
+[source,markdown]
+----
+# 一级章节
+
+## 二级章节
+----
+
+*2. 常用语法无损转换*
+
+标题、段落、粗体、斜体、行内代码、列表、有序列表、普通表格、代码块、链接、脚注、交叉引用等都能正确转换。
+
+*3. 段落不硬换行*
+
+`--wrap=none` 让每个段落保持为单行原文，不会因为宽度限制被切断，便于阅读和后续编辑。
+
+</t>
+<t tx="swot.20261206185743.1"></t>
+<t tx="swot.20261206185751.1">Asciidoctor 的内置输出格式（backend）只有 `html5`、`xhtml5`、`docbook5`、`manpage`，*没有 Markdown*。所以不能一步直接得到 `.md`。
+
+解决办法是借道 DocBook：
+
+* Asciidoctor 负责**解析** AsciiDoc 语法，输出结构化的 DocBook XML
+* pandoc 负责把 DocBook **翻译**成 Markdown
+
+DocBook 是语义化的中间格式（`&lt;section&gt;`、`&lt;itemizedlist&gt;`、`&lt;literal&gt;` 等标签），pandoc 对它有原生支持，转换损耗小。
+
+</t>
+<t tx="swot.20261206185818.1">
+[source,bash]
+----
+pandoc -f docbook -t gfm --wrap=none --standalone -o "output.md"
+----
+
+[width="100%",cols="50%,50%",options="header",]
+|===
+|参数 |作用
+|`-f docbook` |输入格式为 DocBook
+|`-t gfm` |输出格式为 GitHub Flavored Markdown（支持表格、脚注、任务列表等扩展）
+|`--wrap=none` |不自动换行，保持每个段落为单行——中文文档尤其需要，避免被硬切断
+|`--standalone` |生成完整文档，包含 YAML front matter（标题、作者、日期等元数据）
+|`-o "output.md"` |输出到文件
+|===
+
+</t>
+<t tx="swot.20261206185826.1">
+[source,bash]
+----
+asciidoctor -b docbook -o - "input.adoc"
+----
+
+[cols=",",options="header",]
+|===
+|参数 |作用
+|`-b docbook` |指定 backend 为 DocBook 5
+|`-o -` |输出到标准输出（stdout），而不是写文件
+|===
+
+用 `-o -` 是为了配合管道，把结果直接传给下一条命令，避免产生中间文件。
+
 </t>
 </tnodes>
 </leo_file>
