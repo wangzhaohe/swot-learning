@@ -3806,10 +3806,11 @@ Offical: https://docs.asciidoctor.org/asciidoctor/latest/[ Asciidoctor Documenta
 
 xref:asciidoctor/asciidoctor.adoc[ Read Asciidoctor learning Notes ]
 
-xref:asciidoctor/工具转换与LLM转换对比-以Markdown转AsciiDoc为例.adoc[工具转换 vs LLM 转换：以 Markdown 转 AsciiDoc 为例]
+xref:asciidoctor/文本写作对比-AsciiDoc-vs-reStructuredText.adoc[reStructuredText（rST）在写作时通常比 AsciiDoc 更麻烦一些 -- 2026-12-06 19:03:32]
 
-xref:asciidoctor/文本写作对比-AsciiDoc-vs-reStructuredText.adoc[reStructuredText（rST）在写作时通常比 AsciiDoc 更麻烦一些]
+xref:asciidoctor/工具转换与LLM转换对比-以Markdown转AsciiDoc为例.adoc[工具转换 vs LLM 转换：以 Markdown 转 AsciiDoc 为例 -- 2026-12-06 19:03:38]
 
+xref:asciidoctor/Asciidoctor转Markdown-DocBook中转法.adoc[Asciidoctor → Markdown：DocBook 中转转换法 -- 2026-12-06 19:04:26]
 </t>
 <t tx="swot.20250508124711.1"></t>
 <t tx="swot.20250508134253.1">1. Clone leo-editor source code
