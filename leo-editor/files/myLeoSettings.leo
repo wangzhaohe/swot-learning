@@ -3011,7 +3011,17 @@ if not o_path:
 </t>
 <t tx="swot.20261206085108.1">adoc_content = re.sub(r'\n{3,}', '\n\n', adoc_content)
 </t>
-<t tx="swot.20261206085126.1">for i, content in enumerate(math_blocks):
+<t tx="swot.20261206085126.1">"""
+一定要放在后面，放在 3 的前面就白干了，3 会用 `replace("++", "")` **无差别全局替换**——它在清理 pandoc 产生的 `++**++` 乱码时，把刚还原的 `++++` 分隔符也一起删了。结果块级公式变成：
+
+```asciidoc
+[stem]
+
+\int_0^1 x^2 dx = \frac{1}{3}      ← 没有 ++++ 包裹
+```
+"""
+
+for i, content in enumerate(math_blocks):
     placeholder = f"MATHTOKENBLOCK{i}XYZ"
     adoc_content = adoc_content.replace(placeholder, f"[stem]\n++++\n{content}\n++++")
 
