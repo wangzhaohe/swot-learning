@@ -185,7 +185,6 @@
 </v>
 <v t="swot.20261127213355.1"><vh>@path full-stack-web-framework</vh>
 <v t="swot.20261126201007.1"><vh>@adoc 初识CASL权限管理.adoc</vh>
-<v t="swot.20261126201018.1"><vh>初识 CASL 权限管理</vh>
 <v t="swot.20261126200747.1"><vh>1. 基本描述</vh></v>
 <v t="swot.20261126201156.1"><vh>2. 理解 CASL</vh></v>
 <v t="swot.20261126201234.1"><vh>3. 记住 3 个词</vh></v>
@@ -203,7 +202,6 @@
 <v t="swot.20261126202126.1"><vh>11. 速查表</vh></v>
 <v t="swot.20261126202141.1"><vh>12. 读代码顺序</vh></v>
 <v t="swot.20261126202200.1"><vh>13. 最后总结</vh></v>
-</v>
 </v>
 <v t="swot.20261127220119.1"><vh>@adoc 产品RAG知识库与AI顾问的设计与实现.adoc</vh>
 <v t="swot.20261127220402.1"><vh>产品RAG知识库与AI顾问的设计与实现</vh>
@@ -49628,79 +49626,9 @@ WorkBuddy 预览面板内置的是 **11.15.0**，差一个小版本，所以这�
 
 NOTE: 业务逻辑的整理来源：《lvheng 账务管理系统》
 </t>
-<t tx="swot.20261126201007.1">@language asciidoc
-:author: https://github.com/wangzhaohe/swot-learning
-:source-highlighter: pygments
-:icons: font
-:font-size: 16px
-:scripts: cjk
-:stem: latexmath
-:experimental:
-:toc:
-:toc: right
-:toc-title: 目录
-:toclevels: 3
-:tip-caption: ⚡
-:note-caption: ❕
-:important-caption: ❗
-:caution-caption: ⚠️
-:warning-caption: ‼️</t>
-<t tx="swot.20261126201018.1">
-// 只有当后端不是 pdf or github 时才包含以下内容
-ifndef::env-github[]
-ifndef::backend-pdf[]
-++++
-&lt;style&gt;
-/* 1. 默认状态：初始就是隐藏的 */
-#toc {
-    max-width: 0 !important;
-    opacity: 0 !important;
-    padding-left: 0 !important;
-    padding-right: 0 !important;
-    border: none !important;
-    overflow: hidden !important; /* 必须在这里，保证收缩时内容不溢出 */
-    white-space: nowrap !important;
-    
-    /* 【关键】：过渡动画必须放在基类里，这样“展开”和“收回”都有动画 */
-    transition: max-width 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-                padding 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-                opacity 0.3s ease;
-}
+<t tx="swot.20261126201007.1">= 初识 CASL 权限管理
 
-/* 2. 展开状态：点击后添加 .active 或 .expanded 类 */
-#toc.active {
-    max-width: 530px !important;
-    opacity: 1 !important;
-    padding: 10px !important; /* 根据需要恢复 padding */
-    overflow-y: auto !important;
-}
-
-/* 3. 列表样式保持不变 */
-#toc ul, #toc li {
-    margin-bottom: 8px !important;
-    line-height: 1.4 !important;
-}
-&lt;/style&gt;
-
-&lt;button id="toggleButton"&gt;Open Toc&lt;/button&gt;
-&lt;div id="toc"&gt;
-    &lt;/div&gt;
-
-&lt;script&gt;
-const toggleButton = document.getElementById('toggleButton');
-const contentDiv = document.getElementById('toc');
-
-toggleButton.addEventListener('click', () =&gt; {
-    // 切换 active 类
-    const isExpanded = contentDiv.classList.toggle('active');
-    
-    // 逻辑：如果现在是 expanded (true)，说明打开了，按钮应该提示“收起”
-    toggleButton.textContent = isExpanded ? 'Close TOC' : 'Open TOC';
-});
-&lt;/script&gt;
-++++
-endif::[]
-endif::[]
+https://github.com/stalniy/casl
 </t>
 <t tx="swot.20261126201156.1">CASL 是一个**门禁系统**，用一张规则表判断：
 
