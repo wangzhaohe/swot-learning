@@ -7,7 +7,6 @@
 <find_panel_settings/>
 <vnodes>
 <v t="swot.20181202012653.205"><vh>Settings README</vh></v>
-<v t="swot.20261205225324.1"><vh>@file md2ascii.py</vh></v>
 <v t="swot.20200908084141.1"><vh>Fonts</vh>
 <v t="swot.20200908084141.2"><vh>Basic Fonts (change these first)</vh>
 <v t="swot.20200908084141.3"><vh>@string font-family = Droid Sans Mono, DejaVu Sans Mono</vh></v>
@@ -122,7 +121,12 @@
 <v t="swot.20260314203832.1"><vh>@button sumSub</vh></v>
 <v t="swot.20260504093708.1"><vh>@button format</vh></v>
 <v t="swot.20261014102803.1"><vh>@button md2ascii</vh>
-<v t="swot.20261020081044.1"><vh>md2ascii</vh></v>
+<v t="swot.20261206085318.1"><vh>&lt;&lt; docs &gt;&gt;</vh></v>
+<v t="swot.20261206085153.1"><vh>1. 预处理：使用纯字母数字占位符</vh></v>
+<v t="swot.20261206085144.1"><vh>2. 传给 Pandoc</vh></v>
+<v t="swot.20261206085135.1"><vh>3. 清理和排版优化</vh></v>
+<v t="swot.20261206085126.1"><vh>4. 后处理：还原为 AsciiDoc 的 stem 语法</vh></v>
+<v t="swot.20261206085108.1"><vh>5. 核心：将 3 个或以上的连续换行符压缩为标准的 2 个，消除多余空行</vh></v>
 </v>
 </v>
 <v t="swot.20181207204040.1"><vh>@commands</vh>
@@ -2736,6 +2740,8 @@ xref_html_filename = os.path.splitext(adoc_file)[0] + ".html"
 &lt;&lt; live-server &gt;&gt;
 </t>
 <t tx="swot.20261014102803.1">@language python
+&lt;&lt; docs &gt;&gt;
+
 import subprocess
 import re
 
@@ -2746,9 +2752,7 @@ markdown_text = p.b
 try:
     math_blocks = []
     math_inlines = []
-
     @others
-
     # 创建子节点存放结果
     new_p = p.insertAfter()
     new_p.h = f"Converted: {p.h}"
@@ -2762,62 +2766,6 @@ except subprocess.CalledProcessError as e:
 
 except Exception as e:
     g.es(f"发生错误: {e}")
-
-@doc
-pandoc 将 markdown 转换为 asciidoctor
-
-- 使用 pandoc 进行转换 https://github.com/jgm/pandoc
-- 安装 pandoc: https://github.com/jgm/pandoc/blob/main/INSTALL.md
-- 卸载 pandoc: https://github.com/jgm/pandoc/blob/main/INSTALL.md
-</t>
-<t tx="swot.20261020081044.1"># 1. 预处理：使用纯字母数字占位符
-def block_replacer(match):
-    math_blocks.append(match.group(1).strip())
-    return f"\nMATHTOKENBLOCK{len(math_blocks) - 1}XYZ\n"
-
-markdown_text = re.sub(r'\\\[\s*(.*?)\s*\\\]', block_replacer, markdown_text, flags=re.DOTALL)
-
-def inline_replacer(match):
-    math_inlines.append(match.group(1).strip())
-    return f"MATHTOKENINLINE{len(math_inlines) - 1}XYZ"
-
-markdown_text = re.sub(r'\\\(\s*(.*?)\s*\\\)', inline_replacer, markdown_text)
-
-# 2. 传给 Pandoc
-result = subprocess.run(
-    [
-        "pandoc",
-        # "-f", "markdown",
-        "-f", "markdown+lists_without_preceding_blankline",
-        "-t", "asciidoc",
-        "--wrap=none",
-    ],
-    input=markdown_text,
-    capture_output=True,
-    text=True,
-    encoding="utf-8",
-    check=True,
-)
-
-adoc_content = result.stdout
-print(adoc_content)
-
-# 3. 清理和排版优化
-adoc_content = adoc_content.replace("++", "")
-adoc_content = adoc_content.replace("{plus}=", "+=")
-adoc_content = adoc_content.replace("{plus}", "+")
-
-# 4. 后处理：还原为 AsciiDoc 的 stem 语法
-for i, content in enumerate(math_blocks):
-    placeholder = f"MATHTOKENBLOCK{i}XYZ"
-    adoc_content = adoc_content.replace(placeholder, f"[stem]\n++++\n{content}\n++++")
-
-for i, content in enumerate(math_inlines):
-    placeholder = f"MATHTOKENINLINE{i}XYZ"
-    adoc_content = adoc_content.replace(placeholder, f"stem:[{content}]")
-
-# 5. 核心：将 3 个或以上的连续换行符压缩为标准的 2 个，消除多余空行
-adoc_content = re.sub(r'\n{3,}', '\n\n', adoc_content)
 </t>
 <t tx="swot.20261027084028.1">mainj;;=@language java
 \:package com.company;
@@ -3060,6 +3008,61 @@ if not o_path:
 \:endif::[]
 \:endif::[]
 \:
+</t>
+<t tx="swot.20261206085108.1">adoc_content = re.sub(r'\n{3,}', '\n\n', adoc_content)
+</t>
+<t tx="swot.20261206085126.1">for i, content in enumerate(math_blocks):
+    placeholder = f"MATHTOKENBLOCK{i}XYZ"
+    adoc_content = adoc_content.replace(placeholder, f"[stem]\n++++\n{content}\n++++")
+
+for i, content in enumerate(math_inlines):
+    placeholder = f"MATHTOKENINLINE{i}XYZ"
+    adoc_content = adoc_content.replace(placeholder, f"stem:[{content}]")
+
+</t>
+<t tx="swot.20261206085135.1">adoc_content = adoc_content.replace("++", "")
+adoc_content = adoc_content.replace("{plus}=", "+=")
+adoc_content = adoc_content.replace("{plus}", "+")
+
+</t>
+<t tx="swot.20261206085144.1">result = subprocess.run(
+    [
+        "pandoc",
+        # "-f", "markdown",
+        "-f", "markdown+lists_without_preceding_blankline",
+        "-t", "asciidoc",
+        "--wrap=none",
+    ],
+    input=markdown_text,
+    capture_output=True,
+    text=True,
+    encoding="utf-8",
+    check=True,
+)
+
+adoc_content = result.stdout
+print(adoc_content)
+
+</t>
+<t tx="swot.20261206085153.1">def block_replacer(match):
+    math_blocks.append(match.group(1).strip())
+    return f"\nMATHTOKENBLOCK{len(math_blocks) - 1}XYZ\n"
+
+markdown_text = re.sub(r'\\\[\s*(.*?)\s*\\\]', block_replacer, markdown_text, flags=re.DOTALL)
+
+def inline_replacer(match):
+    math_inlines.append(match.group(1).strip())
+    return f"MATHTOKENINLINE{len(math_inlines) - 1}XYZ"
+
+markdown_text = re.sub(r'\\\(\s*(.*?)\s*\\\)', inline_replacer, markdown_text)
+
+</t>
+<t tx="swot.20261206085318.1">@doc
+pandoc 将 markdown 转换为 asciidoctor
+
+- 使用 pandoc 进行转换 https://github.com/jgm/pandoc
+- 安装 pandoc: https://github.com/jgm/pandoc/blob/main/INSTALL.md
+- 卸载 pandoc: https://github.com/jgm/pandoc/blob/main/INSTALL.md
 </t>
 </tnodes>
 </leo_file>
