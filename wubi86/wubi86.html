@@ -180,8 +180,8 @@ body.toc2.toc-right{padding-left:0;padding-right:20em}}
 #content #toc{border:1px solid #e0e0dc;margin-bottom:1.25em;padding:1.25em;background:#f8f8f7;border-radius:4px}
 #content #toc>:first-child{margin-top:0}
 #content #toc>:last-child{margin-bottom:0}
-#footer{max-width:none;background:rgba(0,0,0,.8);padding:1.25em}
-#footer-text{color:hsla(0,0%,100%,.8);line-height:1.44}
+#footer{max-width:none;background:#f8f8f7;border-top:1px solid #e7e7e9;padding:1.25em}
+#footer-text{color:rgba(0,0,0,.6);line-height:1.44;font-size:.9em}
 #content{margin-bottom:.625em}
 .sect1{padding-bottom:.625em}
 @media screen and (min-width:768px){#content{margin-bottom:1.25em}
@@ -435,8 +435,8 @@ body.book #toc,body.book #preamble,body.book h1.sect0,body.book .sect1>h2{page-b
 #footer-text{color:rgba(0,0,0,.6);font-size:.9em}}
 @media amzn-kf8{#header,#content,#footnotes,#footer{padding:0}}
 
-/* 自定义输出 HTML 样式 */
-/* 固定按钮在左上角 */
+/* Custom styles for the generated HTML */
+/* Keep the button fixed in the top-left corner */
 #toggleButton {
     position: fixed;
     top: 10px;
@@ -451,18 +451,24 @@ body.book #toc,body.book #preamble,body.book h1.sect0,body.book .sect1>h2{page-b
 /*#toc.toc2{width:40em}*/
 #header,#content,#footnotes,#footer{width:100%;margin:0 auto;max-width:85em;*zoom:1;position:relative;padding-left:.9375em;padding-right:.9375em}
 
+/* Restore the gap between the header rule and the first paragraph.
+   The rule above resets #content's margin to 0; keep this after it. */
+#content {
+    margin-top: 1.25em;
+}
+
 body.toc2.toc-right {
     padding-left: 0;
     padding-right: 0em;
 }
 
-/* 设置整个 HTML 文档的滚动留白 */
+/* Set the scroll offset for the whole HTML document */
 html {
-    scroll-padding-top: 10px; /* 这个数值就是跳转后标题距离屏幕顶部的像素 */
-    scroll-behavior: smooth;  /* 顺便加上平滑滚动效果，跳转不突兀 */
+    scroll-padding-top: 10px; /* distance from the top of the screen to the heading after jumping */
+    scroll-behavior: smooth;  /* smooth scrolling so jumps are not abrupt */
 }
 
-/* 去掉所有链接下划线（含 hover/focus/active 与打印场景） */
+/* Remove underlines from all links (including hover/focus/active and print) */
 a,
 a:hover,
 a:focus,
@@ -479,8 +485,10 @@ a:active {
     }
 }
 
-/* TOC 工具条：由 options.rb 的 postprocessor 全局注入，无需在每个 .adoc 写 dir 指令 */
-/* 固定在视口右上角；z-index 1001 > 原生 #toc.toc2 的 1000，展开时不被遮挡 */
+/* TOC toolbar: injected globally by the postprocessor in options.rb, so no dir
+   directive is needed in every .adoc file */
+/* Fixed to the top-right corner of the viewport; z-index 1001 > the native
+   #toc.toc2 (1000), so it is never covered when expanded */
 #toc-toolbar {
     position: fixed;
     top: 10px;
@@ -490,16 +498,18 @@ a:active {
     align-items: center;
     gap: 8px;
 }
-/* 抵消上方 #toggleButton 的 position:fixed，让它回到工具条内 */
+/* Cancel the position:fixed on #toggleButton above, putting it back inside
+   the toolbar */
 #toc-toolbar #toggleButton {
     position: static !important;
     top: auto !important;
     right: auto !important;
     z-index: auto !important;
-    /* 固定宽度 + 居中，避免 Open/Close TOC 文字长度不同导致切换抖动。
-       注意 box-sizing:border-box，width 含 padding 和 border，110px 才够放 Close TOC。
-       用 width 而非 min-width，文字再长也不会撑开按钮。
-       !important 用于压过旧文档里 body 中的内联 style。 */
+    /* Fixed width + centering: avoids layout jitter when the "Open TOC" / "Close
+       TOC" labels have different lengths. With box-sizing:border-box, width
+       includes padding and border, so 110px is enough to fit "Close TOC". Use
+       width rather than min-width so longer text cannot stretch the button.
+       !important overrides any inline style in the body of older documents. */
     width: 110px !important;
     text-align: center !important;
     overflow: hidden !important;
@@ -520,7 +530,7 @@ a:active {
     background: #f6f8fa;
 }
 
-/* 默认隐藏原生目录，加 .active 后展开 */
+/* Hide the native TOC by default; expand it once .active is added */
 #toc {
     max-width: 0 !important;
     opacity: 0 !important;
@@ -543,7 +553,7 @@ a:active {
     margin-bottom: 8px !important;
     line-height: 1.4 !important;
 }
-/* 打印时不需要交互工具条，目录正常展开 */
+/* No interactive toolbar is needed when printing; keep the TOC fully expanded */
 @media print {
     #toc-toolbar { display: none !important; }
     #toc {
@@ -814,7 +824,7 @@ xfm 贯 -- 都是字根码</code></pre>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-11-28 21:03:25 +0800
+Last updated 2026-12-07 22:45:22
 </div>
 </div>
 <script type="text/x-mathjax-config">
@@ -841,13 +851,15 @@ MathJax.Hub.Register.StartupHook("AsciiMath Jax Ready", function () {
 })
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<!-- toc-toolbar injected by options.rb -->
 <div id="toc-toolbar">
   <a id="homeButton" href="/" title="Back to home">Home</a>
   <button id="toggleButton" type="button">Open TOC</button>
 </div>
 <script>
 (function () {
-  // Home：域名根部署 -> "/"；GitHub Pages 项目站点 -> 自动回到项目根
+  // Home: root-domain deployment -> "/"; GitHub Pages project site
+  //       -> automatically go back to the project root
   var home = document.getElementById('homeButton');
   var segs = location.pathname.split('/').filter(Boolean);
   home.href = (location.hostname.endsWith('github.io') && segs.length)
@@ -855,7 +867,8 @@ MathJax.Hub.Register.StartupHook("AsciiMath Jax Ready", function () {
 
   var toc = document.getElementById('toc');
   var btn = document.getElementById('toggleButton');
-  // 没有原生目录时只保留 Home，不显示无意义的开关
+  // When there is no native TOC, keep only Home and hide the
+  // meaningless toggle button.
   if (!toc) { btn.style.display = 'none'; return; }
   btn.addEventListener('click', function () {
     var open = toc.classList.toggle('active');
