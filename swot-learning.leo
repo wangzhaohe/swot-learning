@@ -248,13 +248,11 @@
 </v>
 <v t="swot.20250508160844.1"><vh>@path git</vh>
 <v t="swot.20250508161005.1"><vh>@adoc git.adoc</vh>
-<v t="swot.20250508161024.1"><vh>Git</vh>
 <v t="swot.20260402093222.1"><vh>git commit message convention</vh></v>
 <v t="swot.20250520181051.1"><vh>git worktree</vh></v>
 <v t="swot.20250520181057.1"><vh>git subtree</vh></v>
 <v t="swot.20260301082550.1"><vh>git rm --cached</vh></v>
 <v t="swot.20250508161032.1"><vh>git-filter-repo -&gt; delete file from all git commit</vh></v>
-</v>
 </v>
 <v t="swot.20260504210834.1"><vh>@adoc github.adoc</vh>
 <v t="swot.20260504210900.1"><vh>Use GitHub</vh>
@@ -3868,44 +3866,7 @@ If these comments in the code could be formatted like an article, the effect wou
 如果代码里的这些注释能够有像文章一样的排版体现，效果就会好很多。
 </t>
 <t tx="swot.20250508160844.1"></t>
-<t tx="swot.20250508161005.1">@language asciidoc
-:author: https://github.com/wangzhaohe/swot-learning
-:source-highlighter: pygments
-:icons: font
-:scripts: cjk
-:stem: latexmath
-:experimental:
-:toc:
-:toc: right
-:toc-title: 目录
-:toclevels: 3
-:tip-caption: ⚡
-:note-caption: ❕
-:important-caption: ❗
-:warning-caption: ‼️
-:caution-caption: ⚠️
-</t>
-<t tx="swot.20250508161024.1">
-++++
-&lt;button id="toggleButton"&gt;目录开关&lt;/button&gt;
-&lt;script&gt;
-    // 获取按钮和 div 元素
-    const toggleButton = document.getElementById('toggleButton');
-    const contentDiv = document.getElementById('toc');
-    contentDiv.style.display = 'block';
-
-    // 添加点击事件监听器
-    toggleButton.addEventListener('click', () =&gt; {
-        // 切换 div 的显示状态
-        // if (contentDiv.style.display === 'none' || contentDiv.style.display === '') {
-        if (contentDiv.style.display === 'none') {
-            contentDiv.style.display = 'block';
-        } else {
-            contentDiv.style.display = 'none';
-        }
-    });
-&lt;/script&gt;
-++++
+<t tx="swot.20250508161005.1">= Git
 </t>
 <t tx="swot.20250508161032.1">https://github.com/newren/git-filter-repo
 
