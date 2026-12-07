@@ -49628,6 +49628,8 @@ NOTE: 业务逻辑的整理来源：《lvheng 账务管理系统》
 </t>
 <t tx="swot.20261126201007.1">= 初识 CASL 权限管理
 
+CASL is an isomorphic authorization JavaScript library which restricts what resources a given user is allowed to access.
+
 https://github.com/stalniy/casl
 </t>
 <t tx="swot.20261126201156.1">CASL 是一个**门禁系统**，用一张规则表判断：
@@ -49713,7 +49715,8 @@ ability.can('delete', 'links')
 
 &gt; 这也是我最头疼的语法，基础不过关呀！
 </t>
-<t tx="swot.20261126201415.1">[mermaid, target=img/mermaid-casl-2026-11-26-201447, format=svg]
+<t tx="swot.20261126201415.1">.总览图
+[mermaid, target=img/mermaid-casl-2026-11-26-201447, format=svg]
 ....
 ---
 config:
@@ -49723,7 +49726,7 @@ config:
         fontSize: 16px
 ---
 flowchart LR
-    A["角色表 roles.permissions&lt;br/&gt;JSON 字符串"] --&gt; B["查用户时替换变量&lt;br/&gt;${user.id} 变成真实 id"]
+    A["角色表 roles.permissions&lt;br/&gt;JSON 字符串"] --&gt; B["查用户时替换&lt;br/&gt;变量 ${user.id}&lt;br/&gt;变成真实 id"]
     B --&gt; C["权限规则数组"]
 
     C --&gt; D["后端 createAbility&lt;br/&gt;得到 event.context.ability"]
@@ -49741,7 +49744,7 @@ flowchart LR
     M --&gt; J["Can 组件&lt;br/&gt;控制菜单和按钮"]
 ....
 
-重点理解：**同一份规则，前端用来控制“看不看得见”，后端用来决定“放不放行”。**
+重点理解：**同一份规则，前端用来控制“看不看得见”，后端用来决定“放不放行”，这就是 isomorphic。**
 
 </t>
 <t tx="swot.20261126201546.1">前端拿到规则后，主要做三件事。
@@ -49786,6 +49789,7 @@ if (!ability.can(required.action, required.subject)) {
 
 前端拉取权限的时序如下（对应总览图节点 "前端拉取权限 ability.update"）：
 
+.前端拉取权限时序图
 [mermaid, target=img/mermaid-casl-2026-11-26-201739, format=svg]
 ....
 sequenceDiagram
@@ -49808,8 +49812,8 @@ sequenceDiagram
     M-&gt;&gt;API: 放行
     API--&gt;&gt;F: { code: 0, data: { user } }
     F--&gt;&gt;L: res
-    L-&gt;&gt;B: $ability.update(user.permissions)
 
+    L-&gt;&gt;B: $ability.update(user.permissions)
     opt 拉取失败（未登录 / 401）
         L-&gt;&gt;B: $ability.update([]) 清空规则
     end

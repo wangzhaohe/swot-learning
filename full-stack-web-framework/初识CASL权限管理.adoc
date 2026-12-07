@@ -96,6 +96,7 @@ ability.can('delete', 'links')
 > 这也是我最头疼的语法，基础不过关呀！
 
 == 6. 一张图看完整流程
+.总览图
 [mermaid, target=img/mermaid-casl-2026-11-26-201447, format=svg]
 ....
 ---
@@ -106,7 +107,7 @@ config:
         fontSize: 16px
 ---
 flowchart LR
-    A["角色表 roles.permissions<br/>JSON 字符串"] --> B["查用户时替换变量<br/>${user.id} 变成真实 id"]
+    A["角色表 roles.permissions<br/>JSON 字符串"] --> B["查用户时替换<br/>变量 ${user.id}<br/>变成真实 id"]
     B --> C["权限规则数组"]
 
     C --> D["后端 createAbility<br/>得到 event.context.ability"]
@@ -124,7 +125,7 @@ flowchart LR
     M --> J["Can 组件<br/>控制菜单和按钮"]
 ....
 
-重点理解：**同一份规则，前端用来控制“看不看得见”，后端用来决定“放不放行”。**
+重点理解：**同一份规则，前端用来控制“看不看得见”，后端用来决定“放不放行”，这就是 isomorphic。**
 
 == 7. 前端：负责体验
 前端拿到规则后，主要做三件事。
@@ -170,6 +171,7 @@ if (!ability.can(required.action, required.subject)) {
 
 前端拉取权限的时序如下（对应总览图节点 "前端拉取权限 ability.update"）：
 
+.前端拉取权限时序图
 [mermaid, target=img/mermaid-casl-2026-11-26-201739, format=svg]
 ....
 sequenceDiagram
@@ -192,8 +194,8 @@ sequenceDiagram
     M->>API: 放行
     API-->>F: { code: 0, data: { user } }
     F-->>L: res
-    L->>B: $ability.update(user.permissions)
 
+    L->>B: $ability.update(user.permissions)
     opt 拉取失败（未登录 / 401）
         L->>B: $ability.update([]) 清空规则
     end
