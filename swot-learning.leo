@@ -3570,13 +3570,11 @@
 </v>
 <v t="swot.20260220145006.1" descendentVnodeUnknownAttributes="7d71005803000000302e3271017d7102285808000000616e6e6f7461746571037d71042858080000007072696f7269747971054b15580a000000707269736574646174657106580a000000323032362d30322d3237710775580500000069636f6e7371085d71097d710a28580400000074797065710b580400000066696c65710c680c58240000002f55736572732f73776f742f2e6c656f2f49636f6e732f636c656f2f78626c6b2e706e67710d580700000072656c50617468710e580d000000636c656f2f78626c6b2e706e67710f580500000077686572657110580e0000006265666f7265486561646c696e6571115807000000796f666673657471124b005807000000786f666673657471134b0258040000007870616471144b0158020000006f6e71155805000000766e6f646571165808000000636c656f49636f6e71175801000000317118756175732e"><vh>@path tools</vh>
 <v t="swot.20261126095013.1"><vh>@adoc 掘金博客命令行自动上传.adoc</vh>
-<v t="swot.20261126095025.1"><vh>掘金博客命令行自动上传</vh>
 <v t="swot.20261126095056.1"><vh>资源</vh></v>
 <v t="swot.20261126094910.1"><vh>操作此步骤</vh></v>
 <v t="swot.20261126102030.1"><vh>自动上传到底做了什么</vh></v>
 <v t="swot.20261126102139.1"><vh>frontmatter 速查</vh></v>
 <v t="swot.20261126102102.1"><vh>几个容易踩的坑</vh></v>
-</v>
 </v>
 <v t="swot.20260220171008.1"><vh>@path key_mouse</vh>
 <v t="swot.20260220165251.1"><vh>@adoc 键皇战况统计系统开发设计.adoc</vh>
@@ -49280,79 +49278,7 @@ juejin article publish --draft &lt;draft-id&gt; --json
 
 这就是命令行自动上传的全部过程：写好带 frontmatter 的 Markdown → 登录 → 预检 → 建草稿 → 发布。
 </t>
-<t tx="swot.20261126095013.1">@language asciidoc
-:author: https://github.com/wangzhaohe/swot-learning
-:source-highlighter: pygments
-:icons: font
-:font-size: 16px
-:scripts: cjk
-:stem: latexmath
-:experimental:
-:toc:
-:toc: right
-:toc-title: 目录
-:toclevels: 3
-:tip-caption: ⚡
-:note-caption: ❕
-:important-caption: ❗
-:caution-caption: ⚠️
-:warning-caption: ‼️</t>
-<t tx="swot.20261126095025.1">
-// 只有当后端不是 pdf or github 时才包含以下内容
-ifndef::env-github[]
-ifndef::backend-pdf[]
-++++
-&lt;style&gt;
-/* 1. 默认状态：初始就是隐藏的 */
-#toc {
-    max-width: 0 !important;
-    opacity: 0 !important;
-    padding-left: 0 !important;
-    padding-right: 0 !important;
-    border: none !important;
-    overflow: hidden !important; /* 必须在这里，保证收缩时内容不溢出 */
-    white-space: nowrap !important;
-    
-    /* 【关键】：过渡动画必须放在基类里，这样“展开”和“收回”都有动画 */
-    transition: max-width 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-                padding 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-                opacity 0.3s ease;
-}
-
-/* 2. 展开状态：点击后添加 .active 或 .expanded 类 */
-#toc.active {
-    max-width: 530px !important;
-    opacity: 1 !important;
-    padding: 10px !important; /* 根据需要恢复 padding */
-    overflow-y: auto !important;
-}
-
-/* 3. 列表样式保持不变 */
-#toc ul, #toc li {
-    margin-bottom: 8px !important;
-    line-height: 1.4 !important;
-}
-&lt;/style&gt;
-
-&lt;button id="toggleButton"&gt;Open Toc&lt;/button&gt;
-&lt;div id="toc"&gt;
-    &lt;/div&gt;
-
-&lt;script&gt;
-const toggleButton = document.getElementById('toggleButton');
-const contentDiv = document.getElementById('toc');
-
-toggleButton.addEventListener('click', () =&gt; {
-    // 切换 active 类
-    const isExpanded = contentDiv.classList.toggle('active');
-    
-    // 逻辑：如果现在是 expanded (true)，说明打开了，按钮应该提示“收起”
-    toggleButton.textContent = isExpanded ? 'Close TOC' : 'Open TOC';
-});
-&lt;/script&gt;
-++++
-endif::[]
-endif::[]
+<t tx="swot.20261126095013.1">= 掘金博客命令行自动上传
 </t>
 <t tx="swot.20261126095056.1">- 相关资源: https://www.npmjs.com/package/@ganzhibin/juejin-cli
 - github: https://github.com/Ganzhib/juejin-cli
