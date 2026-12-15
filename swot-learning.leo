@@ -252,6 +252,7 @@
 <v t="swot.20250520181051.1"><vh>git worktree</vh></v>
 <v t="swot.20250520181057.1"><vh>git subtree</vh></v>
 <v t="swot.20260301082550.1"><vh>git rm --cached</vh></v>
+<v t="swot.20261215145611.1"><vh>git restore</vh></v>
 <v t="swot.20250508161032.1"><vh>git-filter-repo -&gt; delete file from all git commit</vh></v>
 </v>
 <v t="swot.20260504210834.1"><vh>@adoc github.adoc</vh>
@@ -320,6 +321,14 @@
 <v t="swot.20261201114634.1"><vh>flowchart TD</vh></v>
 <v t="swot.20261201123931.1"><vh>flowchart TD only 2 subgraph</vh></v>
 </v>
+</v>
+</v>
+</v>
+<v t="swot.20261214114306.1"><vh>@path leo-web</vh>
+<v t="swot.20261214114317.1"><vh>@adoc Chinese-IME-input.adoc</vh>
+<v t="swot.20261214115029.1"><vh>body-pane Chinese IME input sequence</vh>
+<v t="swot.20261214205612.1"><vh>body-pane Chinese IME input sequenceDiagram</vh></v>
+<v t="swot.20261214150200.1"><vh>source of knowledge</vh></v>
 </v>
 </v>
 </v>
@@ -3716,6 +3725,7 @@
 <v t="swot.20260310142409.1"><vh>open-at-leo-file 打开的 leo 文件，不能执行 myLeoSettings.leo 中的命令 @command adoc-live</vh></v>
 </v>
 </v>
+<v t="swot.20261208083854.1"><vh>@leo ../app/leo-web/leo-web-learning.leojs</vh></v>
 </vnodes>
 <tnodes>
 <t tx="swot.20240101100533.1">@language javascript
@@ -52979,6 +52989,72 @@ asciidoctor -b docbook -o - "input.adoc"
 
 用 `-o -` 是为了配合管道，把结果直接传给下一条命令，避免产生中间文件。
 
+</t>
+<t tx="swot.20261208083854.1"></t>
+<t tx="swot.20261214114306.1"></t>
+<t tx="swot.20261214114317.1"></t>
+<t tx="swot.20261214115029.1"></t>
+<t tx="swot.20261214150200.1">.From MDN
+****
+We can test the IME sequence here: 
+https://developer.mozilla.org/en-US/docs/Web/API/Element/compositionupdate_event
+
+Add the code in JAVASCRIPT: 
+ 
+[source,javascript]
+----
+inputElement.addEventListener('input', handleEvent);
+----
+****
+</t>
+<t tx="swot.20261214205612.1">.src/body-manager.ts -&gt; class BodyManager -&gt; public setEditorTouchedCallback( callback: (isComposing: boolean) =&gt; void ) {}
+[mermaid, target=img/mermaid-ime-2026-12-14-140225, format=svg]
+....
+sequenceDiagram
+    actor U as User (Wubi input「发」)
+    participant D as DOM / body-pane
+    participant BM as BodyManager
+    participant UI as LeoUI
+    participant M as LeoModel
+    U-&gt;&gt;D: ① Press key v
+    D-&gt;&gt;BM: ② event: compositionstart
+    BM-&gt;&gt;BM: _isComposing = true
+    BM-&gt;&gt;D: _sentinel &lt;br/&gt; removeAttribute('contenteditable') &lt;br/&gt; style.color = inherit（display now）
+    D-&gt;&gt;D: ③ compositionupdate (v)
+    D-&gt;&gt;BM: ④ event: input (v, isComposing=true)
+    BM-&gt;&gt;BM: skip _ensureSentinel（not touch DOM）
+    BM-&gt;&gt;UI: callback(true)
+    UI-&gt;&gt;UI: _editorTouched = true → early return&lt;br/&gt;（no save no innerHTML）
+    alt ⑤ A: press space to select「发」（normal commit）
+        U-&gt;&gt;D: ⑤ press space key select（「发」）
+        D-&gt;&gt;D: ⑥ compositionupdate (发)
+        D-&gt;&gt;BM: ⑦ event: input (发, isComposing=true)
+        BM-&gt;&gt;BM: skip _ensureSentinel（not touch DOM）
+        BM-&gt;&gt;UI: callback(true)
+        UI-&gt;&gt;UI: _editorTouched = true → early return&lt;br/&gt;（no save no innerHTML）
+    else ⑤ B: click outside while composing（focus lost）
+        U-&gt;&gt;D: ⑤ click outside body-pane
+        D-&gt;&gt;BM: event: blur
+        BM-&gt;&gt;UI: callback() → triggerBodySave &lt;br/&gt;not necessarily before ⑧
+        Note over D,BM: Chromium still fires compositionend on focus loss&lt;br/&gt;（confirmed: e.data printed in console）&lt;br/&gt;uncommitted intermediate text（e.g. v）may stay as literal text &lt;br/&gt; same in leo-editor (Qt6) → not leo-web-specific, no workaround
+    end
+    D-&gt;&gt;BM: ⑧ event: compositionend
+    BM-&gt;&gt;BM: _isComposing = false（never stuck on focus loss）
+    BM-&gt;&gt;D: get committed from _sentinel&lt;br/&gt;restore _sentinel → &lt;br/&gt;ZWSP + contentEditable=false + transparent
+    BM-&gt;&gt;D: insertBefore(textNode, _sentinel) + collapse caret&lt;br/&gt;guard: parentElement === _bodyPane
+    BM-&gt;&gt;UI: callback(false)
+    UI-&gt;&gt;M: _bodySaveDocument() &lt;br/&gt; → save body to model
+    Note over D,M: No further input event after compositionend&lt;br/&gt;the final save relies solely on this callback(false)
+....
+</t>
+<t tx="swot.20261215145611.1">要丢弃一个文件在工作区中尚未暂存的修改，将其还原为最近一次提交（或暂存区）的版本：
+
+[source,console]
+----
+git restore &lt;文件名&gt;
+----
+
+根据 Git 官方文档，git restore 默认操作的就是工作区，不指定 --staged 时，它会用暂存区的内容覆盖工作区文件。
 </t>
 </tnodes>
 </leo_file>
