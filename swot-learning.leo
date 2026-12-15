@@ -325,11 +325,25 @@
 </v>
 </v>
 <v t="swot.20261214114306.1"><vh>@path leo-web</vh>
-<v t="swot.20261214114317.1"><vh>@adoc Chinese-IME-input.adoc</vh>
-<v t="swot.20261214115029.1"><vh>body-pane Chinese IME input sequence</vh>
-<v t="swot.20261214205612.1"><vh>body-pane Chinese IME input sequenceDiagram</vh></v>
+<v t="swot.20261214114317.1"><vh>@adoc Fix-Chinese-IME-input-in-body-pane.adoc</vh>
+<v t="swot.20261215160510.1"><vh>1. Background</vh></v>
+<v t="swot.20261215161010.1"><vh>2. Symptoms</vh></v>
+<v t="swot.20261215160451.1"><vh>3. Root Cause Analysis</vh>
+<v t="swot.20261215161148.1"><vh>3.1 Debugging Evidence</vh></v>
+<v t="swot.20261215161754.1"><vh>3.2 Causes of the Other Three Symptoms</vh></v>
+<v t="swot.20261215161134.1"><vh>3.3 Ruled-Out Approaches (to Avoid Repeating Mistakes)</vh></v>
+</v>
+<v t="swot.20261215161900.1"><vh>4. The Fix</vh></v>
+<v t="swot.20261215160422.1"><vh>5. Processing Flow</vh>
+<v t="swot.20261215162150.1"><vh>5.1 Full Sequence of the Chinese Input Composition Events</vh>
+<v t="swot.20261215162518.1"><vh>Description</vh></v>
 <v t="swot.20261214150200.1"><vh>source of knowledge</vh></v>
 </v>
+<v t="swot.20261215162145.1"><vh>5.2 `input` Event Branching</vh></v>
+<v t="swot.20261215162142.1"><vh>5.3 Sentinel State Machine</vh></v>
+<v t="swot.20261215162138.1"><vh>5.4 Symptom → Fix Mapping</vh></v>
+</v>
+<v t="swot.20261215160357.1"><vh>6. Verification</vh></v>
 </v>
 </v>
 <v t="swot.20260215211454.1" descendentVnodeUnknownAttributes="7d7100285809000000302e312e302e302e3471017d71025808000000616e6e6f7461746571037d71042858080000007072696f7269747971054d0f27580a000000707269736574646174657106580a000000323032352d30392d303671077573580c000000302e312e302e302e31342e3271087d71095808000000616e6e6f74617465710a7d710b2858080000007072696f72697479710c4d0f27580a00000070726973657464617465710d580a000000323032352d30382d3330710e7573752e"><vh>@path java</vh>
@@ -3726,6 +3740,72 @@
 </v>
 </v>
 <v t="swot.20261208083854.1"><vh>@leo ../app/leo-web/leo-web-learning.leojs</vh></v>
+<v t="swot.20261215155052.1"><vh>diff marked nodes</vh>
+<v t="swot.20261215155052.2"><vh>diff 1</vh>
+<v t="swot.20261215154727.1"><vh>asciidoc</vh></v>
+<v t="swot.20261215154357.1"><vh>markdown</vh></v>
+</v>
+</v>
+<v t="swot.20261215155150.1"><vh>diff marked nodes</vh>
+<v t="swot.20261215155150.2"><vh>diff 1</vh>
+<v t="swot.20261215154727.1"></v>
+<v t="swot.20261215154357.1"></v>
+</v>
+</v>
+<v t="swot.20261215155227.1"><vh>diff marked nodes</vh>
+<v t="swot.20261215155227.2"><vh>diff 1</vh>
+<v t="swot.20261215154727.1"></v>
+<v t="swot.20261215154357.1"></v>
+</v>
+</v>
+<v t="swot.20261215155249.1"><vh>diff marked nodes</vh>
+<v t="swot.20261215155249.2"><vh>diff 1</vh>
+<v t="swot.20261215154727.1"></v>
+<v t="swot.20261215154357.1"></v>
+</v>
+</v>
+<v t="swot.20261215155317.1"><vh>diff marked nodes</vh>
+<v t="swot.20261215155317.2"><vh>diff 1</vh>
+<v t="swot.20261215154727.1"></v>
+<v t="swot.20261215154357.1"></v>
+</v>
+</v>
+<v t="swot.20261215155408.1"><vh>diff marked nodes</vh>
+<v t="swot.20261215155408.2"><vh>diff 1</vh>
+<v t="swot.20261215154727.1"></v>
+<v t="swot.20261215154357.1"></v>
+</v>
+</v>
+<v t="swot.20261215155444.1"><vh>diff marked nodes</vh>
+<v t="swot.20261215155444.2"><vh>diff 1</vh>
+<v t="swot.20261215154727.1"></v>
+<v t="swot.20261215154357.1"></v>
+</v>
+</v>
+<v t="swot.20261215155514.1"><vh>diff marked nodes</vh>
+<v t="swot.20261215155514.2"><vh>diff 1</vh>
+<v t="swot.20261215154727.1"></v>
+<v t="swot.20261215154357.1"></v>
+</v>
+</v>
+<v t="swot.20261215155548.1"><vh>diff marked nodes</vh>
+<v t="swot.20261215155548.2"><vh>diff 1</vh>
+<v t="swot.20261215154727.1"></v>
+<v t="swot.20261215154357.1"></v>
+</v>
+</v>
+<v t="swot.20261215155710.1"><vh>diff marked nodes</vh>
+<v t="swot.20261215155710.2"><vh>diff 1</vh>
+<v t="swot.20261215154727.1"></v>
+<v t="swot.20261215154357.1"></v>
+</v>
+</v>
+<v t="swot.20261215155917.1"><vh>diff marked nodes</vh>
+<v t="swot.20261215155917.2"><vh>diff 1</vh>
+<v t="swot.20261215154727.1"></v>
+<v t="swot.20261215154357.1"></v>
+</v>
+</v>
 </vnodes>
 <tnodes>
 <t tx="swot.20240101100533.1">@language javascript
@@ -52992,8 +53072,13 @@ asciidoctor -b docbook -o - "input.adoc"
 </t>
 <t tx="swot.20261208083854.1"></t>
 <t tx="swot.20261214114306.1"></t>
-<t tx="swot.20261214114317.1"></t>
-<t tx="swot.20261214115029.1"></t>
+<t tx="swot.20261214114317.1">= Fix Chinese IME input in body pane
+
+A note on the Chinese input issues encountered while using leo-web, offered as a technical article for non-English input in web development.
+
+ref: https://github.com/boltex/leo-web/pull/71
+
+</t>
 <t tx="swot.20261214150200.1">.From MDN
 ****
 We can test the IME sequence here: 
@@ -53007,46 +53092,6 @@ inputElement.addEventListener('input', handleEvent);
 ----
 ****
 </t>
-<t tx="swot.20261214205612.1">.src/body-manager.ts -&gt; class BodyManager -&gt; public setEditorTouchedCallback( callback: (isComposing: boolean) =&gt; void ) {}
-[mermaid, target=img/mermaid-ime-2026-12-14-140225, format=svg]
-....
-sequenceDiagram
-    actor U as User (Wubi input「发」)
-    participant D as DOM / body-pane
-    participant BM as BodyManager
-    participant UI as LeoUI
-    participant M as LeoModel
-    U-&gt;&gt;D: ① Press key v
-    D-&gt;&gt;BM: ② event: compositionstart
-    BM-&gt;&gt;BM: _isComposing = true
-    BM-&gt;&gt;D: _sentinel &lt;br/&gt; removeAttribute('contenteditable') &lt;br/&gt; style.color = inherit（display now）
-    D-&gt;&gt;D: ③ compositionupdate (v)
-    D-&gt;&gt;BM: ④ event: input (v, isComposing=true)
-    BM-&gt;&gt;BM: skip _ensureSentinel（not touch DOM）
-    BM-&gt;&gt;UI: callback(true)
-    UI-&gt;&gt;UI: _editorTouched = true → early return&lt;br/&gt;（no save no innerHTML）
-    alt ⑤ A: press space to select「发」（normal commit）
-        U-&gt;&gt;D: ⑤ press space key select（「发」）
-        D-&gt;&gt;D: ⑥ compositionupdate (发)
-        D-&gt;&gt;BM: ⑦ event: input (发, isComposing=true)
-        BM-&gt;&gt;BM: skip _ensureSentinel（not touch DOM）
-        BM-&gt;&gt;UI: callback(true)
-        UI-&gt;&gt;UI: _editorTouched = true → early return&lt;br/&gt;（no save no innerHTML）
-    else ⑤ B: click outside while composing（focus lost）
-        U-&gt;&gt;D: ⑤ click outside body-pane
-        D-&gt;&gt;BM: event: blur
-        BM-&gt;&gt;UI: callback() → triggerBodySave &lt;br/&gt;not necessarily before ⑧
-        Note over D,BM: Chromium still fires compositionend on focus loss&lt;br/&gt;（confirmed: e.data printed in console）&lt;br/&gt;uncommitted intermediate text（e.g. v）may stay as literal text &lt;br/&gt; same in leo-editor (Qt6) → not leo-web-specific, no workaround
-    end
-    D-&gt;&gt;BM: ⑧ event: compositionend
-    BM-&gt;&gt;BM: _isComposing = false（never stuck on focus loss）
-    BM-&gt;&gt;D: get committed from _sentinel&lt;br/&gt;restore _sentinel → &lt;br/&gt;ZWSP + contentEditable=false + transparent
-    BM-&gt;&gt;D: insertBefore(textNode, _sentinel) + collapse caret&lt;br/&gt;guard: parentElement === _bodyPane
-    BM-&gt;&gt;UI: callback(false)
-    UI-&gt;&gt;M: _bodySaveDocument() &lt;br/&gt; → save body to model
-    Note over D,M: No further input event after compositionend&lt;br/&gt;the final save relies solely on this callback(false)
-....
-</t>
 <t tx="swot.20261215145611.1">要丢弃一个文件在工作区中尚未暂存的修改，将其还原为最近一次提交（或暂存区）的版本：
 
 [source,console]
@@ -53055,6 +53100,982 @@ git restore &lt;文件名&gt;
 ----
 
 根据 Git 官方文档，git restore 默认操作的就是工作区，不指定 --staged 时，它会用暂存区的内容覆盖工作区文件。
+</t>
+<t tx="swot.20261215154357.1">sequenceDiagram
+    actor U as User (Wubi input "发")
+    participant D as DOM / body-pane
+    participant BM as BodyManager
+    participant UI as LeoUI
+    participant M as LeoModel
+
+    U-&gt;&gt;D: ① Press key v
+    D-&gt;&gt;BM: ② event: compositionstart
+    BM-&gt;&gt;BM: _isComposing = true
+    BM-&gt;&gt;D: _sentinel &lt;br/&gt; removeAttribute('contenteditable') &lt;br/&gt; style.color = inherit (display now)
+    D-&gt;&gt;D: ③ compositionupdate (v)
+    D-&gt;&gt;BM: ④ event: input (v, isComposing=true)
+    BM-&gt;&gt;BM: skip _ensureSentinel (does not touch DOM)
+    BM-&gt;&gt;UI: callback(true)
+    UI-&gt;&gt;UI: _editorTouched = true → early return&lt;br/&gt;(no save, no innerHTML)
+
+    alt ⑤ A: press space to select "发" (normal commit)
+        U-&gt;&gt;D: ⑤ press space key, select "发"
+        D-&gt;&gt;D: ⑥ compositionupdate (发)
+        D-&gt;&gt;BM: ⑦ event: input (发, isComposing=true)
+        BM-&gt;&gt;BM: skip _ensureSentinel (does not touch DOM)
+        BM-&gt;&gt;UI: callback(true)
+        UI-&gt;&gt;UI: _editorTouched = true → early return&lt;br/&gt;(no save, no innerHTML)
+    else ⑤ B: click outside before selecting (focus lost)
+        U-&gt;&gt;D: ⑤ click outside body-pane
+        D-&gt;&gt;BM: event: blur
+        BM-&gt;&gt;UI: callback() → triggerBodySave&lt;br/&gt;not necessarily before ⑧
+        Note over D,BM: Chromium still fires compositionend on focus loss&lt;br/&gt;(confirmed: e.data printed in console)&lt;br/&gt;uncommitted intermediate text (e.g. v) may stay as literal text&lt;br/&gt;same in leo-editor (Qt6) → not leo-web-specific, no workaround
+    end
+
+    D-&gt;&gt;BM: ⑧ event: compositionend
+    BM-&gt;&gt;BM: _isComposing = false (never stuck on focus loss)
+    BM-&gt;&gt;D: get committed from _sentinel&lt;br/&gt;restore _sentinel → &lt;br/&gt;ZWSP + contentEditable=false + transparent
+    BM-&gt;&gt;D: insertBefore(textNode, _sentinel) + collapse caret&lt;br/&gt;guard: parentElement === _bodyPane
+    BM-&gt;&gt;UI: callback(false)
+    UI-&gt;&gt;M: _bodySaveDocument() &lt;br/&gt; → save body to model
+    Note over D,M: No further input event after compositionend&lt;br/&gt;the final save relies solely on this callback(false)</t>
+<t tx="swot.20261215154727.1">sequenceDiagram
+    actor U as User (Wubi input "发")
+    participant D as DOM / body-pane
+    participant BM as BodyManager
+    participant UI as LeoUI
+    participant M as LeoModel
+
+    U-&gt;&gt;D: ① Press key v
+    D-&gt;&gt;BM: ② event: compositionstart
+    BM-&gt;&gt;BM: _isComposing = true
+    BM-&gt;&gt;D: _sentinel &lt;br/&gt; removeAttribute('contenteditable') &lt;br/&gt; style.color = inherit (display now)
+    D-&gt;&gt;D: ③ compositionupdate (v)
+    D-&gt;&gt;BM: ④ event: input (v, isComposing=true)
+    BM-&gt;&gt;BM: skip _ensureSentinel (does not touch DOM)
+    BM-&gt;&gt;UI: callback(true)
+    UI-&gt;&gt;UI: _editorTouched = true → early return&lt;br/&gt;(no save, no innerHTML)
+
+    alt ⑤ A: press space to select "发" (normal commit)
+        U-&gt;&gt;D: ⑤ press space key, select "发"
+        D-&gt;&gt;D: ⑥ compositionupdate (发)
+        D-&gt;&gt;BM: ⑦ event: input (发, isComposing=true)
+        BM-&gt;&gt;BM: skip _ensureSentinel (does not touch DOM)
+        BM-&gt;&gt;UI: callback(true)
+        UI-&gt;&gt;UI: _editorTouched = true → early return&lt;br/&gt;(no save, no innerHTML)
+    else ⑤ B: click outside while composing (focus lost)
+        U-&gt;&gt;D: ⑤ click outside body-pane
+        D-&gt;&gt;BM: event: blur
+        BM-&gt;&gt;UI: callback() → triggerBodySave &lt;br/&gt;not necessarily before ⑧
+        Note over D,BM: Chromium still fires compositionend on focus loss&lt;br/&gt;（confirmed: e.data printed in console）&lt;br/&gt;uncommitted intermediate text（e.g. v）may stay as literal text &lt;br/&gt; same in leo-editor (Qt6) → not leo-web-specific, no workaround
+    end
+
+    D-&gt;&gt;BM: ⑧ event: compositionend
+    BM-&gt;&gt;BM: _isComposing = false (never stuck on focus loss)
+    BM-&gt;&gt;D: get committed from _sentinel&lt;br/&gt;restore _sentinel → &lt;br/&gt;ZWSP + contentEditable=false + transparent
+    BM-&gt;&gt;D: insertBefore(textNode, _sentinel) + collapse caret&lt;br/&gt;guard: parentElement === _bodyPane
+    BM-&gt;&gt;UI: callback(false)
+    UI-&gt;&gt;M: _bodySaveDocument() &lt;br/&gt; → save body to model
+    Note over D,M: No further input event after compositionend&lt;br/&gt;the final save relies solely on this callback(false)</t>
+<t tx="swot.20261215155052.1">asciidoc
+markdown
+</t>
+<t tx="swot.20261215155052.2">1: asciidoc
+2: markdown
+  sequenceDiagram
+      actor U as User (Wubi input "发")
+      participant D as DOM / body-pane
+      participant BM as BodyManager
+      participant UI as LeoUI
+      participant M as LeoModel
+  
+      U-&gt;&gt;D: ① Press key v
+      D-&gt;&gt;BM: ② event: compositionstart
+      BM-&gt;&gt;BM: _isComposing = true
+      BM-&gt;&gt;D: _sentinel &lt;br/&gt; removeAttribute('contenteditable') &lt;br/&gt; style.color = inherit (display now)
+      D-&gt;&gt;D: ③ compositionupdate (v)
+      D-&gt;&gt;BM: ④ event: input (v, isComposing=true)
+-     BM-&gt;&gt;BM: skip _ensureSentinel（not touch DOM）
+?                                  ^             ^
++     BM-&gt;&gt;BM: skip _ensureSentinel (does not touch DOM)
+?                                  ^^^^^^^             ^
+      BM-&gt;&gt;UI: callback(true)
+-     UI-&gt;&gt;UI: _editorTouched = true → early return&lt;br/&gt;（no save no innerHTML）
+?                                                       ^                    ^
++     UI-&gt;&gt;UI: _editorTouched = true → early return&lt;br/&gt;(no save, no innerHTML)
+?                                                       ^       +             ^
++ 
+-     alt ⑤ A: press space to select「发」（normal commit）
+?                                   ^ ^^             ^
++     alt ⑤ A: press space to select "发" (normal commit)
+?                                   ^^ ^^^             ^
+-         U-&gt;&gt;D: ⑤ press space key select（「发」）
+?                                        ^^ ^^
++         U-&gt;&gt;D: ⑤ press space key, select "发"
+?                                 +       ^^ ^
+          D-&gt;&gt;D: ⑥ compositionupdate (发)
+          D-&gt;&gt;BM: ⑦ event: input (发, isComposing=true)
+-         BM-&gt;&gt;BM: skip _ensureSentinel（not touch DOM）
+?                                      ^             ^
++         BM-&gt;&gt;BM: skip _ensureSentinel (does not touch DOM)
+?                                      ^^^^^^^             ^
+          BM-&gt;&gt;UI: callback(true)
+-         UI-&gt;&gt;UI: _editorTouched = true → early return&lt;br/&gt;（no save no innerHTML）
+?                                                           ^                    ^
++         UI-&gt;&gt;UI: _editorTouched = true → early return&lt;br/&gt;(no save, no innerHTML)
+?                                                           ^       +             ^
+-     else ⑤ B: click outside while composing（focus lost）
+?                             ^^^  - ^^^^^   ^          ^
++     else ⑤ B: click outside before selecting (focus lost)
+?                             ^^^^^^^^^   ^   ^^          ^
+          U-&gt;&gt;D: ⑤ click outside body-pane
+          D-&gt;&gt;BM: event: blur
+-         BM-&gt;&gt;UI: callback() → triggerBodySave &lt;br/&gt;not necessarily before ⑧
+?                                              -
++         BM-&gt;&gt;UI: callback() → triggerBodySave&lt;br/&gt;not necessarily before ⑧
+-         Note over D,BM: Chromium still fires compositionend on focus loss&lt;br/&gt;（confirmed: e.data printed in console）&lt;br/&gt;uncommitted intermediate text（e.g. v）may stay as literal text &lt;br/&gt; same in leo-editor (Qt6) → not leo-web-specific, no workaround
+?                                                                               ^                                    ^                                  ^      ^                        -     -
++         Note over D,BM: Chromium still fires compositionend on focus loss&lt;br/&gt;(confirmed: e.data printed in console)&lt;br/&gt;uncommitted intermediate text (e.g. v) may stay as literal text&lt;br/&gt;same in leo-editor (Qt6) → not leo-web-specific, no workaround
+?                                                                               ^                                    ^                                  ^^      ^^
+      end
++ 
+      D-&gt;&gt;BM: ⑧ event: compositionend
+-     BM-&gt;&gt;BM: _isComposing = false（never stuck on focus loss）
+?                                  ^                         ^
++     BM-&gt;&gt;BM: _isComposing = false (never stuck on focus loss)
+?                                  ^^                         ^
+      BM-&gt;&gt;D: get committed from _sentinel&lt;br/&gt;restore _sentinel → &lt;br/&gt;ZWSP + contentEditable=false + transparent
+      BM-&gt;&gt;D: insertBefore(textNode, _sentinel) + collapse caret&lt;br/&gt;guard: parentElement === _bodyPane
+      BM-&gt;&gt;UI: callback(false)
+      UI-&gt;&gt;M: _bodySaveDocument() &lt;br/&gt; → save body to model
+      Note over D,M: No further input event after compositionend&lt;br/&gt;the final save relies solely on this callback(false)
+</t>
+<t tx="swot.20261215155150.1">asciidoc
+markdown
+</t>
+<t tx="swot.20261215155150.2">1: asciidoc
+2: markdown
+  sequenceDiagram
+      actor U as User (Wubi input "发")
+      participant D as DOM / body-pane
+      participant BM as BodyManager
+      participant UI as LeoUI
+      participant M as LeoModel
+  
+      U-&gt;&gt;D: ① Press key v
+      D-&gt;&gt;BM: ② event: compositionstart
+      BM-&gt;&gt;BM: _isComposing = true
+      BM-&gt;&gt;D: _sentinel &lt;br/&gt; removeAttribute('contenteditable') &lt;br/&gt; style.color = inherit (display now)
+      D-&gt;&gt;D: ③ compositionupdate (v)
+      D-&gt;&gt;BM: ④ event: input (v, isComposing=true)
+      BM-&gt;&gt;BM: skip _ensureSentinel (does not touch DOM)
+      BM-&gt;&gt;UI: callback(true)
+-     UI-&gt;&gt;UI: _editorTouched = true → early return&lt;br/&gt;（no save no innerHTML）
+?                                                       ^                    ^
++     UI-&gt;&gt;UI: _editorTouched = true → early return&lt;br/&gt;(no save, no innerHTML)
+?                                                       ^       +             ^
++ 
+-     alt ⑤ A: press space to select「发」（normal commit）
+?                                   ^ ^^             ^
++     alt ⑤ A: press space to select "发" (normal commit)
+?                                   ^^ ^^^             ^
+-         U-&gt;&gt;D: ⑤ press space key select（「发」）
+?                                        ^^ ^^
++         U-&gt;&gt;D: ⑤ press space key, select "发"
+?                                 +       ^^ ^
+          D-&gt;&gt;D: ⑥ compositionupdate (发)
+          D-&gt;&gt;BM: ⑦ event: input (发, isComposing=true)
+-         BM-&gt;&gt;BM: skip _ensureSentinel（not touch DOM）
+?                                      ^             ^
++         BM-&gt;&gt;BM: skip _ensureSentinel (does not touch DOM)
+?                                      ^^^^^^^             ^
+          BM-&gt;&gt;UI: callback(true)
+-         UI-&gt;&gt;UI: _editorTouched = true → early return&lt;br/&gt;（no save no innerHTML）
+?                                                           ^                    ^
++         UI-&gt;&gt;UI: _editorTouched = true → early return&lt;br/&gt;(no save, no innerHTML)
+?                                                           ^       +             ^
+-     else ⑤ B: click outside while composing（focus lost）
+?                             ^^^  - ^^^^^   ^          ^
++     else ⑤ B: click outside before selecting (focus lost)
+?                             ^^^^^^^^^   ^   ^^          ^
+          U-&gt;&gt;D: ⑤ click outside body-pane
+          D-&gt;&gt;BM: event: blur
+-         BM-&gt;&gt;UI: callback() → triggerBodySave &lt;br/&gt;not necessarily before ⑧
+?                                              -
++         BM-&gt;&gt;UI: callback() → triggerBodySave&lt;br/&gt;not necessarily before ⑧
+-         Note over D,BM: Chromium still fires compositionend on focus loss&lt;br/&gt;（confirmed: e.data printed in console）&lt;br/&gt;uncommitted intermediate text（e.g. v）may stay as literal text &lt;br/&gt; same in leo-editor (Qt6) → not leo-web-specific, no workaround
+?                                                                               ^                                    ^                                  ^      ^                        -     -
++         Note over D,BM: Chromium still fires compositionend on focus loss&lt;br/&gt;(confirmed: e.data printed in console)&lt;br/&gt;uncommitted intermediate text (e.g. v) may stay as literal text&lt;br/&gt;same in leo-editor (Qt6) → not leo-web-specific, no workaround
+?                                                                               ^                                    ^                                  ^^      ^^
+      end
++ 
+      D-&gt;&gt;BM: ⑧ event: compositionend
+-     BM-&gt;&gt;BM: _isComposing = false（never stuck on focus loss）
+?                                  ^                         ^
++     BM-&gt;&gt;BM: _isComposing = false (never stuck on focus loss)
+?                                  ^^                         ^
+      BM-&gt;&gt;D: get committed from _sentinel&lt;br/&gt;restore _sentinel → &lt;br/&gt;ZWSP + contentEditable=false + transparent
+      BM-&gt;&gt;D: insertBefore(textNode, _sentinel) + collapse caret&lt;br/&gt;guard: parentElement === _bodyPane
+      BM-&gt;&gt;UI: callback(false)
+      UI-&gt;&gt;M: _bodySaveDocument() &lt;br/&gt; → save body to model
+      Note over D,M: No further input event after compositionend&lt;br/&gt;the final save relies solely on this callback(false)
+</t>
+<t tx="swot.20261215155227.1">asciidoc
+markdown
+</t>
+<t tx="swot.20261215155227.2">1: asciidoc
+2: markdown
+  sequenceDiagram
+      actor U as User (Wubi input "发")
+      participant D as DOM / body-pane
+      participant BM as BodyManager
+      participant UI as LeoUI
+      participant M as LeoModel
+  
+      U-&gt;&gt;D: ① Press key v
+      D-&gt;&gt;BM: ② event: compositionstart
+      BM-&gt;&gt;BM: _isComposing = true
+      BM-&gt;&gt;D: _sentinel &lt;br/&gt; removeAttribute('contenteditable') &lt;br/&gt; style.color = inherit (display now)
+      D-&gt;&gt;D: ③ compositionupdate (v)
+      D-&gt;&gt;BM: ④ event: input (v, isComposing=true)
+      BM-&gt;&gt;BM: skip _ensureSentinel (does not touch DOM)
+      BM-&gt;&gt;UI: callback(true)
+-     UI-&gt;&gt;UI: _editorTouched = true → early return&lt;br/&gt;(no save no innerHTML)
++     UI-&gt;&gt;UI: _editorTouched = true → early return&lt;br/&gt;(no save, no innerHTML)
+?                                                               +
++ 
+-     alt ⑤ A: press space to select「发」（normal commit）
+?                                   ^ ^^             ^
++     alt ⑤ A: press space to select "发" (normal commit)
+?                                   ^^ ^^^             ^
+-         U-&gt;&gt;D: ⑤ press space key select（「发」）
+?                                        ^^ ^^
++         U-&gt;&gt;D: ⑤ press space key, select "发"
+?                                 +       ^^ ^
+          D-&gt;&gt;D: ⑥ compositionupdate (发)
+          D-&gt;&gt;BM: ⑦ event: input (发, isComposing=true)
+-         BM-&gt;&gt;BM: skip _ensureSentinel（not touch DOM）
+?                                      ^             ^
++         BM-&gt;&gt;BM: skip _ensureSentinel (does not touch DOM)
+?                                      ^^^^^^^             ^
+          BM-&gt;&gt;UI: callback(true)
+-         UI-&gt;&gt;UI: _editorTouched = true → early return&lt;br/&gt;（no save no innerHTML）
+?                                                           ^                    ^
++         UI-&gt;&gt;UI: _editorTouched = true → early return&lt;br/&gt;(no save, no innerHTML)
+?                                                           ^       +             ^
+-     else ⑤ B: click outside while composing（focus lost）
+?                             ^^^  - ^^^^^   ^          ^
++     else ⑤ B: click outside before selecting (focus lost)
+?                             ^^^^^^^^^   ^   ^^          ^
+          U-&gt;&gt;D: ⑤ click outside body-pane
+          D-&gt;&gt;BM: event: blur
+-         BM-&gt;&gt;UI: callback() → triggerBodySave &lt;br/&gt;not necessarily before ⑧
+?                                              -
++         BM-&gt;&gt;UI: callback() → triggerBodySave&lt;br/&gt;not necessarily before ⑧
+-         Note over D,BM: Chromium still fires compositionend on focus loss&lt;br/&gt;（confirmed: e.data printed in console）&lt;br/&gt;uncommitted intermediate text（e.g. v）may stay as literal text &lt;br/&gt; same in leo-editor (Qt6) → not leo-web-specific, no workaround
+?                                                                               ^                                    ^                                  ^      ^                        -     -
++         Note over D,BM: Chromium still fires compositionend on focus loss&lt;br/&gt;(confirmed: e.data printed in console)&lt;br/&gt;uncommitted intermediate text (e.g. v) may stay as literal text&lt;br/&gt;same in leo-editor (Qt6) → not leo-web-specific, no workaround
+?                                                                               ^                                    ^                                  ^^      ^^
+      end
++ 
+      D-&gt;&gt;BM: ⑧ event: compositionend
+-     BM-&gt;&gt;BM: _isComposing = false（never stuck on focus loss）
+?                                  ^                         ^
++     BM-&gt;&gt;BM: _isComposing = false (never stuck on focus loss)
+?                                  ^^                         ^
+      BM-&gt;&gt;D: get committed from _sentinel&lt;br/&gt;restore _sentinel → &lt;br/&gt;ZWSP + contentEditable=false + transparent
+      BM-&gt;&gt;D: insertBefore(textNode, _sentinel) + collapse caret&lt;br/&gt;guard: parentElement === _bodyPane
+      BM-&gt;&gt;UI: callback(false)
+      UI-&gt;&gt;M: _bodySaveDocument() &lt;br/&gt; → save body to model
+      Note over D,M: No further input event after compositionend&lt;br/&gt;the final save relies solely on this callback(false)
+</t>
+<t tx="swot.20261215155249.1">asciidoc
+markdown
+</t>
+<t tx="swot.20261215155249.2">1: asciidoc
+2: markdown
+  sequenceDiagram
+      actor U as User (Wubi input "发")
+      participant D as DOM / body-pane
+      participant BM as BodyManager
+      participant UI as LeoUI
+      participant M as LeoModel
+  
+      U-&gt;&gt;D: ① Press key v
+      D-&gt;&gt;BM: ② event: compositionstart
+      BM-&gt;&gt;BM: _isComposing = true
+      BM-&gt;&gt;D: _sentinel &lt;br/&gt; removeAttribute('contenteditable') &lt;br/&gt; style.color = inherit (display now)
+      D-&gt;&gt;D: ③ compositionupdate (v)
+      D-&gt;&gt;BM: ④ event: input (v, isComposing=true)
+      BM-&gt;&gt;BM: skip _ensureSentinel (does not touch DOM)
+      BM-&gt;&gt;UI: callback(true)
+      UI-&gt;&gt;UI: _editorTouched = true → early return&lt;br/&gt;(no save, no innerHTML)
++ 
+-     alt ⑤ A: press space to select「发」（normal commit）
+?                                   ^ ^^             ^
++     alt ⑤ A: press space to select "发" (normal commit)
+?                                   ^^ ^^^             ^
+-         U-&gt;&gt;D: ⑤ press space key select（「发」）
+?                                        ^^ ^^
++         U-&gt;&gt;D: ⑤ press space key, select "发"
+?                                 +       ^^ ^
+          D-&gt;&gt;D: ⑥ compositionupdate (发)
+          D-&gt;&gt;BM: ⑦ event: input (发, isComposing=true)
+-         BM-&gt;&gt;BM: skip _ensureSentinel（not touch DOM）
+?                                      ^             ^
++         BM-&gt;&gt;BM: skip _ensureSentinel (does not touch DOM)
+?                                      ^^^^^^^             ^
+          BM-&gt;&gt;UI: callback(true)
+-         UI-&gt;&gt;UI: _editorTouched = true → early return&lt;br/&gt;（no save no innerHTML）
+?                                                           ^                    ^
++         UI-&gt;&gt;UI: _editorTouched = true → early return&lt;br/&gt;(no save, no innerHTML)
+?                                                           ^       +             ^
+-     else ⑤ B: click outside while composing（focus lost）
+?                             ^^^  - ^^^^^   ^          ^
++     else ⑤ B: click outside before selecting (focus lost)
+?                             ^^^^^^^^^   ^   ^^          ^
+          U-&gt;&gt;D: ⑤ click outside body-pane
+          D-&gt;&gt;BM: event: blur
+-         BM-&gt;&gt;UI: callback() → triggerBodySave &lt;br/&gt;not necessarily before ⑧
+?                                              -
++         BM-&gt;&gt;UI: callback() → triggerBodySave&lt;br/&gt;not necessarily before ⑧
+-         Note over D,BM: Chromium still fires compositionend on focus loss&lt;br/&gt;（confirmed: e.data printed in console）&lt;br/&gt;uncommitted intermediate text（e.g. v）may stay as literal text &lt;br/&gt; same in leo-editor (Qt6) → not leo-web-specific, no workaround
+?                                                                               ^                                    ^                                  ^      ^                        -     -
++         Note over D,BM: Chromium still fires compositionend on focus loss&lt;br/&gt;(confirmed: e.data printed in console)&lt;br/&gt;uncommitted intermediate text (e.g. v) may stay as literal text&lt;br/&gt;same in leo-editor (Qt6) → not leo-web-specific, no workaround
+?                                                                               ^                                    ^                                  ^^      ^^
+      end
++ 
+      D-&gt;&gt;BM: ⑧ event: compositionend
+-     BM-&gt;&gt;BM: _isComposing = false（never stuck on focus loss）
+?                                  ^                         ^
++     BM-&gt;&gt;BM: _isComposing = false (never stuck on focus loss)
+?                                  ^^                         ^
+      BM-&gt;&gt;D: get committed from _sentinel&lt;br/&gt;restore _sentinel → &lt;br/&gt;ZWSP + contentEditable=false + transparent
+      BM-&gt;&gt;D: insertBefore(textNode, _sentinel) + collapse caret&lt;br/&gt;guard: parentElement === _bodyPane
+      BM-&gt;&gt;UI: callback(false)
+      UI-&gt;&gt;M: _bodySaveDocument() &lt;br/&gt; → save body to model
+      Note over D,M: No further input event after compositionend&lt;br/&gt;the final save relies solely on this callback(false)
+</t>
+<t tx="swot.20261215155317.1">asciidoc
+markdown
+</t>
+<t tx="swot.20261215155317.2">1: asciidoc
+2: markdown
+  sequenceDiagram
+      actor U as User (Wubi input "发")
+      participant D as DOM / body-pane
+      participant BM as BodyManager
+      participant UI as LeoUI
+      participant M as LeoModel
+  
+      U-&gt;&gt;D: ① Press key v
+      D-&gt;&gt;BM: ② event: compositionstart
+      BM-&gt;&gt;BM: _isComposing = true
+      BM-&gt;&gt;D: _sentinel &lt;br/&gt; removeAttribute('contenteditable') &lt;br/&gt; style.color = inherit (display now)
+      D-&gt;&gt;D: ③ compositionupdate (v)
+      D-&gt;&gt;BM: ④ event: input (v, isComposing=true)
+      BM-&gt;&gt;BM: skip _ensureSentinel (does not touch DOM)
+      BM-&gt;&gt;UI: callback(true)
+      UI-&gt;&gt;UI: _editorTouched = true → early return&lt;br/&gt;(no save, no innerHTML)
+  
+-     alt ⑤ A: press space to select「发」（normal commit）
+?                                   ^ ^^             ^
++     alt ⑤ A: press space to select "发" (normal commit)
+?                                   ^^ ^^^             ^
+-         U-&gt;&gt;D: ⑤ press space key select（「发」）
+?                                        ^^ ^^
++         U-&gt;&gt;D: ⑤ press space key, select "发"
+?                                 +       ^^ ^
+          D-&gt;&gt;D: ⑥ compositionupdate (发)
+          D-&gt;&gt;BM: ⑦ event: input (发, isComposing=true)
+-         BM-&gt;&gt;BM: skip _ensureSentinel（not touch DOM）
+?                                      ^             ^
++         BM-&gt;&gt;BM: skip _ensureSentinel (does not touch DOM)
+?                                      ^^^^^^^             ^
+          BM-&gt;&gt;UI: callback(true)
+-         UI-&gt;&gt;UI: _editorTouched = true → early return&lt;br/&gt;（no save no innerHTML）
+?                                                           ^                    ^
++         UI-&gt;&gt;UI: _editorTouched = true → early return&lt;br/&gt;(no save, no innerHTML)
+?                                                           ^       +             ^
+-     else ⑤ B: click outside while composing（focus lost）
+?                             ^^^  - ^^^^^   ^          ^
++     else ⑤ B: click outside before selecting (focus lost)
+?                             ^^^^^^^^^   ^   ^^          ^
+          U-&gt;&gt;D: ⑤ click outside body-pane
+          D-&gt;&gt;BM: event: blur
+-         BM-&gt;&gt;UI: callback() → triggerBodySave &lt;br/&gt;not necessarily before ⑧
+?                                              -
++         BM-&gt;&gt;UI: callback() → triggerBodySave&lt;br/&gt;not necessarily before ⑧
+-         Note over D,BM: Chromium still fires compositionend on focus loss&lt;br/&gt;（confirmed: e.data printed in console）&lt;br/&gt;uncommitted intermediate text（e.g. v）may stay as literal text &lt;br/&gt; same in leo-editor (Qt6) → not leo-web-specific, no workaround
+?                                                                               ^                                    ^                                  ^      ^                        -     -
++         Note over D,BM: Chromium still fires compositionend on focus loss&lt;br/&gt;(confirmed: e.data printed in console)&lt;br/&gt;uncommitted intermediate text (e.g. v) may stay as literal text&lt;br/&gt;same in leo-editor (Qt6) → not leo-web-specific, no workaround
+?                                                                               ^                                    ^                                  ^^      ^^
+      end
++ 
+      D-&gt;&gt;BM: ⑧ event: compositionend
+-     BM-&gt;&gt;BM: _isComposing = false（never stuck on focus loss）
+?                                  ^                         ^
++     BM-&gt;&gt;BM: _isComposing = false (never stuck on focus loss)
+?                                  ^^                         ^
+      BM-&gt;&gt;D: get committed from _sentinel&lt;br/&gt;restore _sentinel → &lt;br/&gt;ZWSP + contentEditable=false + transparent
+      BM-&gt;&gt;D: insertBefore(textNode, _sentinel) + collapse caret&lt;br/&gt;guard: parentElement === _bodyPane
+      BM-&gt;&gt;UI: callback(false)
+      UI-&gt;&gt;M: _bodySaveDocument() &lt;br/&gt; → save body to model
+      Note over D,M: No further input event after compositionend&lt;br/&gt;the final save relies solely on this callback(false)
+</t>
+<t tx="swot.20261215155408.1">asciidoc
+markdown
+</t>
+<t tx="swot.20261215155408.2">1: asciidoc
+2: markdown
+  sequenceDiagram
+      actor U as User (Wubi input "发")
+      participant D as DOM / body-pane
+      participant BM as BodyManager
+      participant UI as LeoUI
+      participant M as LeoModel
+  
+      U-&gt;&gt;D: ① Press key v
+      D-&gt;&gt;BM: ② event: compositionstart
+      BM-&gt;&gt;BM: _isComposing = true
+      BM-&gt;&gt;D: _sentinel &lt;br/&gt; removeAttribute('contenteditable') &lt;br/&gt; style.color = inherit (display now)
+      D-&gt;&gt;D: ③ compositionupdate (v)
+      D-&gt;&gt;BM: ④ event: input (v, isComposing=true)
+      BM-&gt;&gt;BM: skip _ensureSentinel (does not touch DOM)
+      BM-&gt;&gt;UI: callback(true)
+      UI-&gt;&gt;UI: _editorTouched = true → early return&lt;br/&gt;(no save, no innerHTML)
+  
+      alt ⑤ A: press space to select "发" (normal commit)
+-         U-&gt;&gt;D: ⑤ press space key select（「发」）
+?                                        ^^ ^^
++         U-&gt;&gt;D: ⑤ press space key, select "发"
+?                                 +       ^^ ^
+          D-&gt;&gt;D: ⑥ compositionupdate (发)
+          D-&gt;&gt;BM: ⑦ event: input (发, isComposing=true)
+-         BM-&gt;&gt;BM: skip _ensureSentinel（not touch DOM）
+?                                      ^             ^
++         BM-&gt;&gt;BM: skip _ensureSentinel (does not touch DOM)
+?                                      ^^^^^^^             ^
+          BM-&gt;&gt;UI: callback(true)
+-         UI-&gt;&gt;UI: _editorTouched = true → early return&lt;br/&gt;（no save no innerHTML）
+?                                                           ^                    ^
++         UI-&gt;&gt;UI: _editorTouched = true → early return&lt;br/&gt;(no save, no innerHTML)
+?                                                           ^       +             ^
+-     else ⑤ B: click outside while composing（focus lost）
+?                             ^^^  - ^^^^^   ^          ^
++     else ⑤ B: click outside before selecting (focus lost)
+?                             ^^^^^^^^^   ^   ^^          ^
+          U-&gt;&gt;D: ⑤ click outside body-pane
+          D-&gt;&gt;BM: event: blur
+-         BM-&gt;&gt;UI: callback() → triggerBodySave &lt;br/&gt;not necessarily before ⑧
+?                                              -
++         BM-&gt;&gt;UI: callback() → triggerBodySave&lt;br/&gt;not necessarily before ⑧
+-         Note over D,BM: Chromium still fires compositionend on focus loss&lt;br/&gt;（confirmed: e.data printed in console）&lt;br/&gt;uncommitted intermediate text（e.g. v）may stay as literal text &lt;br/&gt; same in leo-editor (Qt6) → not leo-web-specific, no workaround
+?                                                                               ^                                    ^                                  ^      ^                        -     -
++         Note over D,BM: Chromium still fires compositionend on focus loss&lt;br/&gt;(confirmed: e.data printed in console)&lt;br/&gt;uncommitted intermediate text (e.g. v) may stay as literal text&lt;br/&gt;same in leo-editor (Qt6) → not leo-web-specific, no workaround
+?                                                                               ^                                    ^                                  ^^      ^^
+      end
++ 
+      D-&gt;&gt;BM: ⑧ event: compositionend
+-     BM-&gt;&gt;BM: _isComposing = false（never stuck on focus loss）
+?                                  ^                         ^
++     BM-&gt;&gt;BM: _isComposing = false (never stuck on focus loss)
+?                                  ^^                         ^
+      BM-&gt;&gt;D: get committed from _sentinel&lt;br/&gt;restore _sentinel → &lt;br/&gt;ZWSP + contentEditable=false + transparent
+      BM-&gt;&gt;D: insertBefore(textNode, _sentinel) + collapse caret&lt;br/&gt;guard: parentElement === _bodyPane
+      BM-&gt;&gt;UI: callback(false)
+      UI-&gt;&gt;M: _bodySaveDocument() &lt;br/&gt; → save body to model
+      Note over D,M: No further input event after compositionend&lt;br/&gt;the final save relies solely on this callback(false)
+</t>
+<t tx="swot.20261215155444.1">asciidoc
+markdown
+</t>
+<t tx="swot.20261215155444.2">1: asciidoc
+2: markdown
+  sequenceDiagram
+      actor U as User (Wubi input "发")
+      participant D as DOM / body-pane
+      participant BM as BodyManager
+      participant UI as LeoUI
+      participant M as LeoModel
+  
+      U-&gt;&gt;D: ① Press key v
+      D-&gt;&gt;BM: ② event: compositionstart
+      BM-&gt;&gt;BM: _isComposing = true
+      BM-&gt;&gt;D: _sentinel &lt;br/&gt; removeAttribute('contenteditable') &lt;br/&gt; style.color = inherit (display now)
+      D-&gt;&gt;D: ③ compositionupdate (v)
+      D-&gt;&gt;BM: ④ event: input (v, isComposing=true)
+      BM-&gt;&gt;BM: skip _ensureSentinel (does not touch DOM)
+      BM-&gt;&gt;UI: callback(true)
+      UI-&gt;&gt;UI: _editorTouched = true → early return&lt;br/&gt;(no save, no innerHTML)
+  
+      alt ⑤ A: press space to select "发" (normal commit)
+          U-&gt;&gt;D: ⑤ press space key, select "发"
+          D-&gt;&gt;D: ⑥ compositionupdate (发)
+          D-&gt;&gt;BM: ⑦ event: input (发, isComposing=true)
+-         BM-&gt;&gt;BM: skip _ensureSentinel（not touch DOM）
+?                                      ^             ^
++         BM-&gt;&gt;BM: skip _ensureSentinel (does not touch DOM)
+?                                      ^^^^^^^             ^
+          BM-&gt;&gt;UI: callback(true)
+-         UI-&gt;&gt;UI: _editorTouched = true → early return&lt;br/&gt;（no save no innerHTML）
+?                                                           ^                    ^
++         UI-&gt;&gt;UI: _editorTouched = true → early return&lt;br/&gt;(no save, no innerHTML)
+?                                                           ^       +             ^
+-     else ⑤ B: click outside while composing（focus lost）
+?                             ^^^  - ^^^^^   ^          ^
++     else ⑤ B: click outside before selecting (focus lost)
+?                             ^^^^^^^^^   ^   ^^          ^
+          U-&gt;&gt;D: ⑤ click outside body-pane
+          D-&gt;&gt;BM: event: blur
+-         BM-&gt;&gt;UI: callback() → triggerBodySave &lt;br/&gt;not necessarily before ⑧
+?                                              -
++         BM-&gt;&gt;UI: callback() → triggerBodySave&lt;br/&gt;not necessarily before ⑧
+-         Note over D,BM: Chromium still fires compositionend on focus loss&lt;br/&gt;（confirmed: e.data printed in console）&lt;br/&gt;uncommitted intermediate text（e.g. v）may stay as literal text &lt;br/&gt; same in leo-editor (Qt6) → not leo-web-specific, no workaround
+?                                                                               ^                                    ^                                  ^      ^                        -     -
++         Note over D,BM: Chromium still fires compositionend on focus loss&lt;br/&gt;(confirmed: e.data printed in console)&lt;br/&gt;uncommitted intermediate text (e.g. v) may stay as literal text&lt;br/&gt;same in leo-editor (Qt6) → not leo-web-specific, no workaround
+?                                                                               ^                                    ^                                  ^^      ^^
+      end
++ 
+      D-&gt;&gt;BM: ⑧ event: compositionend
+-     BM-&gt;&gt;BM: _isComposing = false（never stuck on focus loss）
+?                                  ^                         ^
++     BM-&gt;&gt;BM: _isComposing = false (never stuck on focus loss)
+?                                  ^^                         ^
+      BM-&gt;&gt;D: get committed from _sentinel&lt;br/&gt;restore _sentinel → &lt;br/&gt;ZWSP + contentEditable=false + transparent
+      BM-&gt;&gt;D: insertBefore(textNode, _sentinel) + collapse caret&lt;br/&gt;guard: parentElement === _bodyPane
+      BM-&gt;&gt;UI: callback(false)
+      UI-&gt;&gt;M: _bodySaveDocument() &lt;br/&gt; → save body to model
+      Note over D,M: No further input event after compositionend&lt;br/&gt;the final save relies solely on this callback(false)
+</t>
+<t tx="swot.20261215155514.1">asciidoc
+markdown
+</t>
+<t tx="swot.20261215155514.2">1: asciidoc
+2: markdown
+  sequenceDiagram
+      actor U as User (Wubi input "发")
+      participant D as DOM / body-pane
+      participant BM as BodyManager
+      participant UI as LeoUI
+      participant M as LeoModel
+  
+      U-&gt;&gt;D: ① Press key v
+      D-&gt;&gt;BM: ② event: compositionstart
+      BM-&gt;&gt;BM: _isComposing = true
+      BM-&gt;&gt;D: _sentinel &lt;br/&gt; removeAttribute('contenteditable') &lt;br/&gt; style.color = inherit (display now)
+      D-&gt;&gt;D: ③ compositionupdate (v)
+      D-&gt;&gt;BM: ④ event: input (v, isComposing=true)
+      BM-&gt;&gt;BM: skip _ensureSentinel (does not touch DOM)
+      BM-&gt;&gt;UI: callback(true)
+      UI-&gt;&gt;UI: _editorTouched = true → early return&lt;br/&gt;(no save, no innerHTML)
+  
+      alt ⑤ A: press space to select "发" (normal commit)
+          U-&gt;&gt;D: ⑤ press space key, select "发"
+          D-&gt;&gt;D: ⑥ compositionupdate (发)
+          D-&gt;&gt;BM: ⑦ event: input (发, isComposing=true)
+          BM-&gt;&gt;BM: skip _ensureSentinel (does not touch DOM)
+          BM-&gt;&gt;UI: callback(true)
+-         UI-&gt;&gt;UI: _editorTouched = true → early return&lt;br/&gt;（no save no innerHTML）
+?                                                           ^                    ^
++         UI-&gt;&gt;UI: _editorTouched = true → early return&lt;br/&gt;(no save, no innerHTML)
+?                                                           ^       +             ^
+-     else ⑤ B: click outside while composing（focus lost）
+?                             ^^^  - ^^^^^   ^          ^
++     else ⑤ B: click outside before selecting (focus lost)
+?                             ^^^^^^^^^   ^   ^^          ^
+          U-&gt;&gt;D: ⑤ click outside body-pane
+          D-&gt;&gt;BM: event: blur
+-         BM-&gt;&gt;UI: callback() → triggerBodySave &lt;br/&gt;not necessarily before ⑧
+?                                              -
++         BM-&gt;&gt;UI: callback() → triggerBodySave&lt;br/&gt;not necessarily before ⑧
+-         Note over D,BM: Chromium still fires compositionend on focus loss&lt;br/&gt;（confirmed: e.data printed in console）&lt;br/&gt;uncommitted intermediate text（e.g. v）may stay as literal text &lt;br/&gt; same in leo-editor (Qt6) → not leo-web-specific, no workaround
+?                                                                               ^                                    ^                                  ^      ^                        -     -
++         Note over D,BM: Chromium still fires compositionend on focus loss&lt;br/&gt;(confirmed: e.data printed in console)&lt;br/&gt;uncommitted intermediate text (e.g. v) may stay as literal text&lt;br/&gt;same in leo-editor (Qt6) → not leo-web-specific, no workaround
+?                                                                               ^                                    ^                                  ^^      ^^
+      end
++ 
+      D-&gt;&gt;BM: ⑧ event: compositionend
+-     BM-&gt;&gt;BM: _isComposing = false（never stuck on focus loss）
+?                                  ^                         ^
++     BM-&gt;&gt;BM: _isComposing = false (never stuck on focus loss)
+?                                  ^^                         ^
+      BM-&gt;&gt;D: get committed from _sentinel&lt;br/&gt;restore _sentinel → &lt;br/&gt;ZWSP + contentEditable=false + transparent
+      BM-&gt;&gt;D: insertBefore(textNode, _sentinel) + collapse caret&lt;br/&gt;guard: parentElement === _bodyPane
+      BM-&gt;&gt;UI: callback(false)
+      UI-&gt;&gt;M: _bodySaveDocument() &lt;br/&gt; → save body to model
+      Note over D,M: No further input event after compositionend&lt;br/&gt;the final save relies solely on this callback(false)
+</t>
+<t tx="swot.20261215155548.1">asciidoc
+markdown
+</t>
+<t tx="swot.20261215155548.2">1: asciidoc
+2: markdown
+  sequenceDiagram
+      actor U as User (Wubi input "发")
+      participant D as DOM / body-pane
+      participant BM as BodyManager
+      participant UI as LeoUI
+      participant M as LeoModel
+  
+      U-&gt;&gt;D: ① Press key v
+      D-&gt;&gt;BM: ② event: compositionstart
+      BM-&gt;&gt;BM: _isComposing = true
+      BM-&gt;&gt;D: _sentinel &lt;br/&gt; removeAttribute('contenteditable') &lt;br/&gt; style.color = inherit (display now)
+      D-&gt;&gt;D: ③ compositionupdate (v)
+      D-&gt;&gt;BM: ④ event: input (v, isComposing=true)
+      BM-&gt;&gt;BM: skip _ensureSentinel (does not touch DOM)
+      BM-&gt;&gt;UI: callback(true)
+      UI-&gt;&gt;UI: _editorTouched = true → early return&lt;br/&gt;(no save, no innerHTML)
+  
+      alt ⑤ A: press space to select "发" (normal commit)
+          U-&gt;&gt;D: ⑤ press space key, select "发"
+          D-&gt;&gt;D: ⑥ compositionupdate (发)
+          D-&gt;&gt;BM: ⑦ event: input (发, isComposing=true)
+          BM-&gt;&gt;BM: skip _ensureSentinel (does not touch DOM)
+          BM-&gt;&gt;UI: callback(true)
+          UI-&gt;&gt;UI: _editorTouched = true → early return&lt;br/&gt;(no save, no innerHTML)
+-     else ⑤ B: click outside while composing（focus lost）
+?                             ^^^  - ^^^^^   ^          ^
++     else ⑤ B: click outside before selecting (focus lost)
+?                             ^^^^^^^^^   ^   ^^          ^
+          U-&gt;&gt;D: ⑤ click outside body-pane
+          D-&gt;&gt;BM: event: blur
+-         BM-&gt;&gt;UI: callback() → triggerBodySave &lt;br/&gt;not necessarily before ⑧
+?                                              -
++         BM-&gt;&gt;UI: callback() → triggerBodySave&lt;br/&gt;not necessarily before ⑧
+-         Note over D,BM: Chromium still fires compositionend on focus loss&lt;br/&gt;（confirmed: e.data printed in console）&lt;br/&gt;uncommitted intermediate text（e.g. v）may stay as literal text &lt;br/&gt; same in leo-editor (Qt6) → not leo-web-specific, no workaround
+?                                                                               ^                                    ^                                  ^      ^                        -     -
++         Note over D,BM: Chromium still fires compositionend on focus loss&lt;br/&gt;(confirmed: e.data printed in console)&lt;br/&gt;uncommitted intermediate text (e.g. v) may stay as literal text&lt;br/&gt;same in leo-editor (Qt6) → not leo-web-specific, no workaround
+?                                                                               ^                                    ^                                  ^^      ^^
+      end
++ 
+      D-&gt;&gt;BM: ⑧ event: compositionend
+-     BM-&gt;&gt;BM: _isComposing = false（never stuck on focus loss）
+?                                  ^                         ^
++     BM-&gt;&gt;BM: _isComposing = false (never stuck on focus loss)
+?                                  ^^                         ^
+      BM-&gt;&gt;D: get committed from _sentinel&lt;br/&gt;restore _sentinel → &lt;br/&gt;ZWSP + contentEditable=false + transparent
+      BM-&gt;&gt;D: insertBefore(textNode, _sentinel) + collapse caret&lt;br/&gt;guard: parentElement === _bodyPane
+      BM-&gt;&gt;UI: callback(false)
+      UI-&gt;&gt;M: _bodySaveDocument() &lt;br/&gt; → save body to model
+      Note over D,M: No further input event after compositionend&lt;br/&gt;the final save relies solely on this callback(false)
+</t>
+<t tx="swot.20261215155710.1">asciidoc
+markdown
+</t>
+<t tx="swot.20261215155710.2">1: asciidoc
+2: markdown
+  sequenceDiagram
+      actor U as User (Wubi input "发")
+      participant D as DOM / body-pane
+      participant BM as BodyManager
+      participant UI as LeoUI
+      participant M as LeoModel
+  
+      U-&gt;&gt;D: ① Press key v
+      D-&gt;&gt;BM: ② event: compositionstart
+      BM-&gt;&gt;BM: _isComposing = true
+      BM-&gt;&gt;D: _sentinel &lt;br/&gt; removeAttribute('contenteditable') &lt;br/&gt; style.color = inherit (display now)
+      D-&gt;&gt;D: ③ compositionupdate (v)
+      D-&gt;&gt;BM: ④ event: input (v, isComposing=true)
+      BM-&gt;&gt;BM: skip _ensureSentinel (does not touch DOM)
+      BM-&gt;&gt;UI: callback(true)
+      UI-&gt;&gt;UI: _editorTouched = true → early return&lt;br/&gt;(no save, no innerHTML)
+  
+      alt ⑤ A: press space to select "发" (normal commit)
+          U-&gt;&gt;D: ⑤ press space key, select "发"
+          D-&gt;&gt;D: ⑥ compositionupdate (发)
+          D-&gt;&gt;BM: ⑦ event: input (发, isComposing=true)
+          BM-&gt;&gt;BM: skip _ensureSentinel (does not touch DOM)
+          BM-&gt;&gt;UI: callback(true)
+          UI-&gt;&gt;UI: _editorTouched = true → early return&lt;br/&gt;(no save, no innerHTML)
+-     else ⑤ B: click outside while composing (focus lost)
+?                             ^^^  - ^^^^^
++     else ⑤ B: click outside before selecting (focus lost)
+?                             ^^^^^^^^^   ^
+          U-&gt;&gt;D: ⑤ click outside body-pane
+          D-&gt;&gt;BM: event: blur
+-         BM-&gt;&gt;UI: callback() → triggerBodySave &lt;br/&gt;not necessarily before ⑧
+?                                              -
++         BM-&gt;&gt;UI: callback() → triggerBodySave&lt;br/&gt;not necessarily before ⑧
+-         Note over D,BM: Chromium still fires compositionend on focus loss&lt;br/&gt;（confirmed: e.data printed in console）&lt;br/&gt;uncommitted intermediate text（e.g. v）may stay as literal text &lt;br/&gt; same in leo-editor (Qt6) → not leo-web-specific, no workaround
+?                                                                               ^                                    ^                                  ^      ^                        -     -
++         Note over D,BM: Chromium still fires compositionend on focus loss&lt;br/&gt;(confirmed: e.data printed in console)&lt;br/&gt;uncommitted intermediate text (e.g. v) may stay as literal text&lt;br/&gt;same in leo-editor (Qt6) → not leo-web-specific, no workaround
+?                                                                               ^                                    ^                                  ^^      ^^
+      end
++ 
+      D-&gt;&gt;BM: ⑧ event: compositionend
+-     BM-&gt;&gt;BM: _isComposing = false（never stuck on focus loss）
+?                                  ^                         ^
++     BM-&gt;&gt;BM: _isComposing = false (never stuck on focus loss)
+?                                  ^^                         ^
+      BM-&gt;&gt;D: get committed from _sentinel&lt;br/&gt;restore _sentinel → &lt;br/&gt;ZWSP + contentEditable=false + transparent
+      BM-&gt;&gt;D: insertBefore(textNode, _sentinel) + collapse caret&lt;br/&gt;guard: parentElement === _bodyPane
+      BM-&gt;&gt;UI: callback(false)
+      UI-&gt;&gt;M: _bodySaveDocument() &lt;br/&gt; → save body to model
+      Note over D,M: No further input event after compositionend&lt;br/&gt;the final save relies solely on this callback(false)
+</t>
+<t tx="swot.20261215155917.1">asciidoc
+markdown
+</t>
+<t tx="swot.20261215155917.2">1: asciidoc
+2: markdown
+  sequenceDiagram
+      actor U as User (Wubi input "发")
+      participant D as DOM / body-pane
+      participant BM as BodyManager
+      participant UI as LeoUI
+      participant M as LeoModel
+  
+      U-&gt;&gt;D: ① Press key v
+      D-&gt;&gt;BM: ② event: compositionstart
+      BM-&gt;&gt;BM: _isComposing = true
+      BM-&gt;&gt;D: _sentinel &lt;br/&gt; removeAttribute('contenteditable') &lt;br/&gt; style.color = inherit (display now)
+      D-&gt;&gt;D: ③ compositionupdate (v)
+      D-&gt;&gt;BM: ④ event: input (v, isComposing=true)
+      BM-&gt;&gt;BM: skip _ensureSentinel (does not touch DOM)
+      BM-&gt;&gt;UI: callback(true)
+      UI-&gt;&gt;UI: _editorTouched = true → early return&lt;br/&gt;(no save, no innerHTML)
+  
+      alt ⑤ A: press space to select "发" (normal commit)
+          U-&gt;&gt;D: ⑤ press space key, select "发"
+          D-&gt;&gt;D: ⑥ compositionupdate (发)
+          D-&gt;&gt;BM: ⑦ event: input (发, isComposing=true)
+          BM-&gt;&gt;BM: skip _ensureSentinel (does not touch DOM)
+          BM-&gt;&gt;UI: callback(true)
+          UI-&gt;&gt;UI: _editorTouched = true → early return&lt;br/&gt;(no save, no innerHTML)
+-     else ⑤ B: click outside while composing (focus lost)
+?                             ^^^  - ^^^^^
++     else ⑤ B: click outside before selecting (focus lost)
+?                             ^^^^^^^^^   ^
+          U-&gt;&gt;D: ⑤ click outside body-pane
+          D-&gt;&gt;BM: event: blur
+-         BM-&gt;&gt;UI: callback() → triggerBodySave &lt;br/&gt;not necessarily before ⑧
+?                                              -
++         BM-&gt;&gt;UI: callback() → triggerBodySave&lt;br/&gt;not necessarily before ⑧
+-         Note over D,BM: Chromium still fires compositionend on focus loss&lt;br/&gt;（confirmed: e.data printed in console）&lt;br/&gt;uncommitted intermediate text（e.g. v）may stay as literal text &lt;br/&gt; same in leo-editor (Qt6) → not leo-web-specific, no workaround
+?                                                                               ^                                    ^                                  ^      ^                        -     -
++         Note over D,BM: Chromium still fires compositionend on focus loss&lt;br/&gt;(confirmed: e.data printed in console)&lt;br/&gt;uncommitted intermediate text (e.g. v) may stay as literal text&lt;br/&gt;same in leo-editor (Qt6) → not leo-web-specific, no workaround
+?                                                                               ^                                    ^                                  ^^      ^^
+      end
+  
+      D-&gt;&gt;BM: ⑧ event: compositionend
+      BM-&gt;&gt;BM: _isComposing = false (never stuck on focus loss)
+      BM-&gt;&gt;D: get committed from _sentinel&lt;br/&gt;restore _sentinel → &lt;br/&gt;ZWSP + contentEditable=false + transparent
+      BM-&gt;&gt;D: insertBefore(textNode, _sentinel) + collapse caret&lt;br/&gt;guard: parentElement === _bodyPane
+      BM-&gt;&gt;UI: callback(false)
+      UI-&gt;&gt;M: _bodySaveDocument() &lt;br/&gt; → save body to model
+      Note over D,M: No further input event after compositionend&lt;br/&gt;the final save relies solely on this callback(false)
+</t>
+<t tx="swot.20261215160357.1">
+- `npm run type-check` passes.
+
+- Verified manually in the browser (macOS Chrome + Wubi):
+** Entering "发" in an empty document/line yields only "发", with no `v` leftover;
+** The pre-edit text and caret are visible during composition of the first character of each line;
+** On the last line, the caret is to the right of a single character; multiple characters work normally;
+** Pressing Enter after Chinese input does not lose the character.
+</t>
+<t tx="swot.20261215160422.1"></t>
+<t tx="swot.20261215160451.1"></t>
+<t tx="swot.20261215160510.1">
+The body-pane is a `contenteditable` region through which all of the user's body text input enters. To allow the caret to land in an empty document or empty line, a **sentinel** is permanently attached at the end of the body:
+
+```html
+&lt;span class="leo-sentinel" contenteditable="false"&gt;&amp;#8203;&lt;/span&gt;
+```
+
+Here `&amp;#8203;` is a zero-width space (`U+200B`), and the CSS sets `.leo-sentinel { color: transparent; }`, so the sentinel is invisible but still occupies a position.
+
+The devel branch this fix targets (PR #71) performs highlighting via `setBodyLanguage → _renderHighlightedBody → innerHTML = Prism.highlight(...)`, meaning **every highlight refresh rebuilds the entire DOM**. This leads to the following problem:
+
+&gt; During composition, any `innerHTML` / `appendChild` / `insertNode` can interrupt the IME, causing the pre-edit characters to be committed as literal text and the selection to be lost.
+
+</t>
+<t tx="swot.20261215161010.1">The following Chinese input problems were observed in the body text:
+
+[width="100%",cols="3%,62%,35%",options="header",]
+|===
+|# |Scenario |Symptom
+|1 |Entering "`发`" with Wubi (code `v`) on the first line of an empty document / an empty (also last) line |Becomes `v发`, with the pre-edit letter left behind
+|2 |Pressing Enter during or after composition |The previous line is cleared and the input is lost
+|3 |Entering a *single* character on the last line |The caret stops to the *left* of the character (right)
+|4 |*During composition* of the first character of a line |Both the pre-edit letter and the caret are invisible
+|===
+</t>
+<t tx="swot.20261215161134.1">
+- **Unconditional `appendChild` vs `lastChild` early return**: A/B tests showed both leave `v发` behind, so the early return is not to blame.
+
+- **Removing the sentinel during composition (`remove()`)**: the selection was reset and `v` jumped to the first line.
+
+- **Toggling the `contenteditable` attribute during composition**: selection reset / the character was written into the sentinel, requiring a window switch to redraw.
+
+- **Wrapping the save path in an explicit `isComposing` check**: this breaks the original code's implicit mechanism of skipping redundant saves via `leoChanged`, introducing regressions instead.
+
+- **Commenting out `debouncedRefreshBodyStates(750)`**: ineffective and should not be changed. Now that `_onDocumentChanged` returns early during composition, the debounce is never triggered, so leave it as is.
+
+</t>
+<t tx="swot.20261215161148.1">
+Debug logs printing the actual DOM at the `input` event:
+
+```
+input isComposing=true   body="\nv"    html="\n&lt;span class="leo-sentinel" contenteditable="false"&gt;&lt;/span&gt;v"
+input isComposing=false  body="\nv发"  html="\nv发&lt;span class="leo-sentinel" contenteditable="false"&gt;&lt;/span&gt;"
+```
+
+Key observations:
+
+- The pre-edit letter `v` lands **after** the `contenteditable="false"` sentinel instead of at the caret;
+- The zero-width space `&amp;#8203;` inside the sentinel is swallowed (`&lt;span&gt;&lt;/span&gt;` becomes empty);
+- On commit, Chromium / Chrome **cannot replace `v` with "发"** and instead appends "发" after `v`.
+
+
+This is a known Chromium behavior (issue 41319069):  +
+https://issues.chromium.org/issues/41319069
+
+- when the caret sits immediately next to a `contenteditable=false` element, the IME cannot replace the pre-edit text with the committed character and can only append it (`v发`). 
+
+- When the document has a single empty line, the caret is at `(BODY_PANE, 0)`; with a trailing empty line, it is right after `\n`. In both cases the caret is adjacent to the sentinel, so the bug triggers. 
+
+- When the first line is followed by other lines, the caret is followed by a normal text node instead of the sentinel, so the problem does not occur.
+
+</t>
+<t tx="swot.20261215161754.1">[width="100%",cols="21%,79%",options="header",]
+|===
+|Symptom |Root Cause
+|Enter loses the input |An early fix skipped `callback()` along with everything else during composition → `_editorTouched` was never set → `triggerBodySave()` did not save → `insert-newline` rebuilt from the stale model + `REFRESH_NODE_BODY`, losing the just-typed character.
+|Caret to the left of a single last-line character |Re-attaching the sentinel via `_ensureSentinel()` (`appendChild`) flips the caret’s affinity to upstream (drawn to the left of the character). The original author already documented this side effect in a code comment.
+|First character invisible during composition |On an empty line the caret falls inside the sentinel, and the sentinel’s `color: transparent` hides both the pre-edit text and the caret.
+|===
+</t>
+<t tx="swot.20261215161900.1">Core idea: *eliminate the `contenteditable=false` boundary during composition and freeze all paths that touch the DOM; once composition ends, save once and re-attach the sentinel.*
+
+[width="100%",cols="18%,9%,74%",options="header",]
+|===
+|File |Location |Change
+|`src/body-manager.ts` |`:137` |Added the `_isComposing` flag
+|`src/body-manager.ts` |`:453-469` |`compositionstart`: set the flag; temporarily remove `contenteditable` from the sentinel and set `color: inherit`
+|`src/body-manager.ts` |`:471-496` |`compositionend`: reset the flag; move the text committed into the sentinel back out, restore the sentinel, place the caret; `callback(false)` performs the full save
+|`src/body-manager.ts` |`:480` |`compositionend`: guard `parentElement === _bodyPane` before `insertBefore` — a focus-out DOM rebuild detaches the sentinel, so skip the text move instead of throwing `NotFoundError`
+|`src/body-manager.ts` |`:498-506` |`input`: skip `_ensureSentinel()` during composition; pass the composing state to `callback`
+|`src/body-manager.ts` |`:226-254` |`_ensureSentinel`: early return during composition + `lastChild` early return + restore caret with `collapse` after re-attaching
+|`src/body-manager.ts` |`:317-320` |`_correctCaretScroll`: early return during composition (no probe span inserted)
+|`src/leo-ui.ts` |`:199-201` |Callback signature includes `isComposing`
+|`src/leo-ui.ts` |`:615-626` |`_onDocumentChanged`: during composition only set `_editorTouched` and return
+|===
+
+Key constraint: `callback()` (that is, setting `_editorTouched`) *must still run during composition*, otherwise Enter loses the input; but the actual save/rebuild must be deferred to `compositionend`.
+</t>
+<t tx="swot.20261215162138.1">[mermaid, target=img/mermaid-ime-2026-12-15-163043, format=svg]
+....
+flowchart LR
+    subgraph P1["Symptom 1: v发 leftover"]
+        A1["contentEditable=false boundary&lt;br/&gt;Chromium replacement fails"] --&gt; F1["make sentinel editable during composition"]
+    end
+    subgraph P2["Symptom 2: Enter loses input"]
+        A2["_editorTouched not set&lt;br/&gt;rebuild from stale model"] --&gt; F2["callback still runs during composition"]
+    end
+    subgraph P3["Symptom 3: caret left of a single last-line character"]
+        A3["re-attaching sentinel flips affinity"] --&gt; F3["restore with collapse after re-attach"]
+    end
+    subgraph P4["Symptom 4: first character invisible during composition"]
+        A4["transparent hides pre-edit text and caret"] --&gt; F4["sentinel color = inherit during composition"]
+    end
+    F1 --&gt; R[Chinese IME input works]
+    F2 --&gt; R
+    F3 --&gt; R
+    F4 --&gt; R
+....
+
+</t>
+<t tx="swot.20261215162142.1">[mermaid, target=img/mermaid-ime-2026-12-15-163011, format=svg]
+....
+stateDiagram-v2
+    state "Idle State: _isComposing=false&lt;br/&gt;contentEditable=false, transparent" as Idle
+    state "Composing: _isComposing=true&lt;br/&gt;sentinel editable and visible" as Composing
+
+    [*] --&gt; Idle
+    Idle --&gt; Composing : compositionstart
+    Composing --&gt; Idle : compositionend
+
+    note left of Composing
+    	Note:
+        _ensureSentinel: early return
+        _correctCaretScroll: early return
+        _onDocumentChanged: touched
+    end note
+....
+
+</t>
+<t tx="swot.20261215162145.1">[mermaid, target=img/mermaid-ime-2026-12-15-162925, format=svg]
+....
+flowchart TD
+    A[input event] --&gt; B{_probingRect?}
+    B -- yes --&gt; Z[ignore: probe in progress]
+    B -- no --&gt; C[_lineStartsDirty = true]
+    C --&gt; D{_isComposing or&lt;br/&gt;e.isComposing?}
+    D -- yes --&gt; E[skip _ensureSentinel&lt;br/&gt;do not touch DOM]
+    D -- no --&gt; F[_ensureSentinel&lt;br/&gt;lastChild early return + caret collapse]
+    E --&gt; G[callback true]
+    F --&gt; H[callback false]
+    G --&gt; I[_onDocumentChanged&lt;br/&gt;set _editorTouched then return]
+    H --&gt; J[_onDocumentChanged&lt;br/&gt;save + refresh highlighting]
+....
+
+</t>
+<t tx="swot.20261215162150.1">.src/body-manager.ts -&gt; class BodyManager -&gt; public setEditorTouchedCallback( callback: (isComposing: boolean) =&gt; void ) {}
+[mermaid, target=img/mermaid-ime-2026-12-15-163921, format=svg]
+....
+sequenceDiagram
+    actor U as User (Wubi input "发")
+    participant D as DOM / body-pane
+    participant BM as BodyManager
+    participant UI as LeoUI
+    participant M as LeoModel
+
+    U-&gt;&gt;D: ① Press key v
+    D-&gt;&gt;BM: ② event: compositionstart
+    BM-&gt;&gt;BM: _isComposing = true
+    BM-&gt;&gt;D: _sentinel &lt;br/&gt; removeAttribute('contenteditable') &lt;br/&gt; style.color = inherit (display now)
+    D-&gt;&gt;D: ③ compositionupdate (v)
+    D-&gt;&gt;BM: ④ event: input (v, isComposing=true)
+    BM-&gt;&gt;BM: skip _ensureSentinel (does not touch DOM)
+    BM-&gt;&gt;UI: callback(true)
+    UI-&gt;&gt;UI: _editorTouched = true → early return&lt;br/&gt;(no save, no innerHTML)
+
+    alt ⑤ A: press space to select "发" (normal commit)
+        U-&gt;&gt;D: ⑤ press space key, select "发"
+        D-&gt;&gt;D: ⑥ compositionupdate (发)
+        D-&gt;&gt;BM: ⑦ event: input (发, isComposing=true)
+        BM-&gt;&gt;BM: skip _ensureSentinel (does not touch DOM)
+        BM-&gt;&gt;UI: callback(true)
+        UI-&gt;&gt;UI: _editorTouched = true → early return&lt;br/&gt;(no save, no innerHTML)
+    else ⑤ B: click outside while composing (focus lost)
+        U-&gt;&gt;D: ⑤ click outside body-pane
+        D-&gt;&gt;BM: event: blur
+        BM-&gt;&gt;UI: callback() → triggerBodySave &lt;br/&gt;not necessarily before ⑧
+        Note over D,BM: Chromium still fires compositionend on focus loss&lt;br/&gt;（confirmed: e.data printed in console）&lt;br/&gt;uncommitted intermediate text（e.g. v）may stay as literal text &lt;br/&gt; same in leo-editor (Qt6) → not leo-web-specific, no workaround
+    end
+
+    D-&gt;&gt;BM: ⑧ event: compositionend
+    BM-&gt;&gt;BM: _isComposing = false (never stuck on focus loss)
+    BM-&gt;&gt;D: get committed from _sentinel&lt;br/&gt;restore _sentinel → &lt;br/&gt;ZWSP + contentEditable=false + transparent
+    BM-&gt;&gt;D: insertBefore(textNode, _sentinel) + collapse caret&lt;br/&gt;guard: parentElement === _bodyPane
+    BM-&gt;&gt;UI: callback(false)
+    UI-&gt;&gt;M: _bodySaveDocument() &lt;br/&gt; → save body to model
+    Note over D,M: No further input event after compositionend&lt;br/&gt;the final save relies solely on this callback(false)
+....
+
+</t>
+<t tx="swot.20261215162518.1">The two `alt` branches above converge at `compositionend`: on focus loss Chrome still dispatches `compositionend` (verified: `e.data` is printed in the console), so `_isComposing` never stays stuck at true. The `blur` side does not reset any state; it only runs the existing save callback. Uncommitted pre-edit text (such as `v`) being left as literal text occurs on both Qt6 (leo-editor) and Chromium, so it is a general behavior of the input-method framework layer, not something introduced by leo-web; this project applies no workaround for it. The `parentElement === _bodyPane` guard (commit `d271bb3`, the focus-out fix) prevents an error when the sentinel has been replaced by a redraw: `blur` fires `triggerBodySave` → `_bodySaveDocument` → `setAllText`, rebuilding the DOM. If that happens before `compositionend`, the stored `_sentinel` is a detached node; calling `insertBefore(textNode, _sentinel)` on it throws `NotFoundError: The node before which the new node is to be inserted is not a child of this node`. The guard skips moving the text in that case — `compositionend` still resets `_isComposing` and calls `callback(false)`.
+
+
+To work around Chromium's `contenteditable=false` boundary bug during composition, `compositionstart` (:453-469) temporarily makes the sentinel editable and visible. The cost is that Chromium writes the committed character inside the sentinel. So the job of `compositionend` is to move the character hiding inside the sentinel back into the body, restore the sentinel, place the caret, and finally save.
+
+
+:495 `callback(false);` calls the callback with false → `_onDocumentChanged(false)` (`@src/leo-ui.ts:615`) → `_bodySaveDocument()` → writes the final text into the Leo model and syncs the DOM. This is the only save point on the normal-commit path (branch A in Figure 5.1): every `input` during composition passes true, only sets `_editorTouched` and returns early without saving. On focus loss (branch B) there is a separate `blur → triggerBodySave` save path, and the spec does not guarantee which one arrives first.
+
 </t>
 </tnodes>
 </leo_file>
