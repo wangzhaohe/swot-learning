@@ -12,6 +12,7 @@
 <v t="swot.20261127214338.1"><vh>full-stack-web-framework</vh></v>
 <v t="swot.20250508161823.1"><vh>Git</vh></v>
 <v t="swot.20250508123546.1"><vh>LEO-Editor</vh></v>
+<v t="swot.20261215165140.1"><vh>Leo-Web</vh></v>
 <v t="swot.20261125115825.1"><vh>mermaid</vh></v>
 <v t="swot.20250521144332.1"><vh>Nuxt3</vh></v>
 <v t="swot.20260215181304.1"><vh>postgresql</vh></v>
@@ -3740,6 +3741,7 @@
 </v>
 </v>
 <v t="swot.20261208083854.1"><vh>@leo ../app/leo-web/leo-web-learning.leojs</vh></v>
+<v t="swot.20261215165246.1"><vh>newHeadline</vh>
 <v t="swot.20261215155052.1"><vh>diff marked nodes</vh>
 <v t="swot.20261215155052.2"><vh>diff 1</vh>
 <v t="swot.20261215154727.1"><vh>asciidoc</vh></v>
@@ -3804,6 +3806,7 @@
 <v t="swot.20261215155917.2"><vh>diff 1</vh>
 <v t="swot.20261215154727.1"></v>
 <v t="swot.20261215154357.1"></v>
+</v>
 </v>
 </v>
 </vnodes>
@@ -54077,5 +54080,8 @@ To work around Chromium's `contenteditable=false` boundary bug during compositio
 :495 `callback(false);` calls the callback with false → `_onDocumentChanged(false)` (`@src/leo-ui.ts:615`) → `_bodySaveDocument()` → writes the final text into the Leo model and syncs the DOM. This is the only save point on the normal-commit path (branch A in Figure 5.1): every `input` during composition passes true, only sets `_editorTouched` and returns early without saving. On focus loss (branch B) there is a separate `blur → triggerBodySave` save path, and the spec does not guarantee which one arrives first.
 
 </t>
+<t tx="swot.20261215165140.1">xref:leo-web/Fix-Chinese-IME-input-in-body-pane.adoc[ Fix Chinese IME input in body pane ]
+</t>
+<t tx="swot.20261215165246.1"></t>
 </tnodes>
 </leo_file>
