@@ -53079,8 +53079,8 @@ asciidoctor -b docbook -o - "input.adoc"
 
 A note on the Chinese input issues encountered while using leo-web, offered as a technical article for non-English input in web development.
 
-ref: https://github.com/boltex/leo-web/pull/71
-
+- ref: https://github.com/boltex/leo-web/pull/71
+- ref: https://github.com/boltex/leo-web/pull/75
 </t>
 <t tx="swot.20261214150200.1">.From MDN
 ****
