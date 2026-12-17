@@ -463,8 +463,9 @@ l;;=@language
 la;;=@language asciidoc
 \:
 
-lad;;=@language asciidoc
-\:@doc
+laf;;=@language asciidoc
+\:@tabwidth -4
+\:@others
 \:
 
 ld;;=@language dart
@@ -1346,11 +1347,15 @@ pop;;=Navigator.pop(context);
 <t tx="swot.20221029071117.1">c;;=@clean 
 f;;=@file 
 d;;=@doc
+
 o;;=@others
+\:
+
 s;;=&lt;&lt; &lt;||&gt; &gt;&gt;
 
 t2;;=@tabwidth -2
 t4;;=@tabwidth -4
+\:
 
 in;;=@ignore-node 
 it;;=@ignore-tree 
