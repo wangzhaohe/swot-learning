@@ -670,6 +670,23 @@ pre.pygments .tok-il { color: #666666 } /* Literal.Number.Integer.Long */
 </ul>
 </li>
 <li><a href="#_6_verification">6. Verification</a></li>
+<li><a href="#_7_work_flow">7. Work Flow</a>
+<ul class="sectlevel2">
+<li><a href="#_7_1_boot_flow">7.1 Boot Flow</a>
+<ul class="sectlevel3">
+<li><a href="#_7_1_1_index_ts">7.1.1 index.ts</a></li>
+<li><a href="#_7_1_2_srccoreleoapp_ts">7.1.2 src/core/leoApp.ts</a></li>
+<li><a href="#_7_1_3_srcleo_ui_ts">7.1.3 src/leo-ui.ts</a></li>
+<li><a href="#_7_1_4_srcbody_manager_ts">7.1.4 src/body-manager.ts</a></li>
+</ul>
+</li>
+<li><a href="#_7_2_call_flowchart">7.2 Call Flowchart</a>
+<ul class="sectlevel3">
+<li><a href="#_chinese_explanation_回调解释">Chinese Explanation‌ 回调解释</a></li>
+</ul>
+</li>
+</ul>
+</li>
 </ul>
 </div>
 </div>
@@ -1035,10 +1052,258 @@ input isComposing=false  body=&quot;\nv发&quot;  html=&quot;\nv发&lt;span clas
 </div>
 </div>
 </div>
+<div class="sect1">
+<h2 id="_7_work_flow">7. Work Flow</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_7_1_boot_flow">7.1 Boot Flow</h3>
+<div class="sect3">
+<h4 id="_7_1_1_index_ts">7.1.1 index.ts</h4>
+<div class="sect4">
+<h5 id="_new_leowebapp">new LeoWebApp();</h5>
+<div class="sect5">
+<h6 id="_private_async_setupapp">private async setupApp()</h6>
+<div class="listingblock">
+<div class="content">
+<pre class="pygments highlight"><code data-lang="javascript"><span></span><span class="tok-k">await</span><span class="tok-w"> </span><span class="tok-nx">g</span><span class="tok-p">.</span><span class="tok-nx">app</span><span class="tok-p">.</span><span class="tok-nx">loadManager</span><span class="tok-p">.</span><span class="tok-nx">load</span><span class="tok-p">();</span></code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_7_1_2_srccoreleoapp_ts">7.1.2 src/core/leoApp.ts</h4>
+<div class="sect4">
+<h5 id="_class_loadmanager">class LoadManager</h5>
+<div class="sect5">
+<h6 id="_public_async_load_promiseunknown">public async load(): Promise&lt;unknown&gt; {}</h6>
+<div class="listingblock">
+<div class="content">
+<pre class="pygments highlight"><code data-lang="javascript"><span></span><span class="tok-nx">g</span><span class="tok-p">.</span><span class="tok-nx">app</span><span class="tok-p">.</span><span class="tok-nx">gui</span><span class="tok-p">.</span><span class="tok-nx">runMainLoop</span><span class="tok-p">()</span></code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_7_1_3_srcleo_ui_ts">7.1.3 src/leo-ui.ts</h4>
+<div class="sect4">
+<h5 id="_public_runmainloop">public runMainLoop()</h5>
+<div class="paragraph">
+<p>Pass an arrow function that will be called back later.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="pygments highlight"><code data-lang="javascript"><span></span><span class="tok-nx">workspace</span><span class="tok-p">.</span><span class="tok-nx">body</span><span class="tok-p">.</span><span class="tok-nx">setEditorTouchedCallback</span><span class="tok-p">((</span><span class="tok-nx">isComposing</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">=&gt;</span>
+<span class="tok-w">    </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">_onDocumentChanged</span><span class="tok-p">(</span><span class="tok-nx">isComposing</span><span class="tok-p">)</span>
+<span class="tok-p">);</span></code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_7_1_4_srcbody_manager_ts">7.1.4 src/body-manager.ts</h4>
+<div class="sect4">
+<h5 id="_export_class_bodymanager">export class BodyManager</h5>
+<div class="ulist">
+<ul>
+<li>
+<p><code>callback</code> is thes arrow function which is _onDocumentChanged(isComposing)</p>
+</li>
+<li>
+<p>Bind some addEventListeners in setEditorTouchedCallback method.</p>
+</li>
+</ul>
+</div>
+<details>
+<summary class="title">Code setEditorTouchedCallback(callback)</summary>
+<div class="content">
+<div class="listingblock">
+<div class="content">
+<pre class="pygments highlight"><code data-lang="javascript"><span></span><span class="tok-kr">public</span><span class="tok-w"> </span><span class="tok-nx">setEditorTouchedCallback</span><span class="tok-p">(</span><span class="tok-nx">callback</span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-nx">isComposing</span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-kr">boolean</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">=&gt;</span><span class="tok-w"> </span><span class="tok-ow">void</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">    </span><span class="tok-kd">const</span><span class="tok-w"> </span><span class="tok-nx">BODY_PANE</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">_bodyPane</span><span class="tok-p">;</span>
+
+<span class="tok-w">    </span><span class="tok-nx">BODY_PANE</span><span class="tok-p">.</span><span class="tok-nx">addEventListener</span><span class="tok-p">(</span><span class="tok-s1">&#39;compositionstart&#39;</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-p">()</span><span class="tok-w"> </span><span class="tok-p">=&gt;</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">_isComposing</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-kc">true</span><span class="tok-p">;</span>
+
+<span class="tok-w">        </span><span class="tok-c1">// Callback to _onDocumentChanged with isComposing true only to clear _bodyStatesTimer so</span>
+<span class="tok-w">        </span><span class="tok-c1">// any pending body state refresh is canceled during IME composition.</span>
+<span class="tok-w">        </span><span class="tok-nx">callback</span><span class="tok-p">(</span><span class="tok-kc">true</span><span class="tok-p">);</span>
+
+<span class="tok-w">        </span><span class="tok-c1">// Temporarily make the sentinel editable: with the caret right before a</span>
+<span class="tok-w">        </span><span class="tok-c1">// contenteditable=false element, Chromium places the composition text</span>
+<span class="tok-w">        </span><span class="tok-c1">// after it and fails to replace the raw code with the committed char</span>
+<span class="tok-w">        </span><span class="tok-c1">// (e.g. the Wubi &#39;v&#39; stays as literal text). Making it editable lets the</span>
+<span class="tok-w">        </span><span class="tok-c1">// composition replace the sentinel&#39;s zero-width space normally.</span>
+<span class="tok-w">        </span><span class="tok-c1">// compositionend restores it.</span>
+<span class="tok-w">        </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">_sentinel</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">            </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">_sentinel</span><span class="tok-p">.</span><span class="tok-nx">removeAttribute</span><span class="tok-p">(</span><span class="tok-s1">&#39;contenteditable&#39;</span><span class="tok-p">);</span>
+<span class="tok-w">            </span><span class="tok-c1">// Also reveal the sentinel&#39;s text while composing: on an empty</span>
+<span class="tok-w">            </span><span class="tok-c1">// document or empty line the caret lands inside the sentinel, whose</span>
+<span class="tok-w">            </span><span class="tok-c1">// `color: transparent` would otherwise hide both the composition</span>
+<span class="tok-w">            </span><span class="tok-c1">// text and the caret. compositionend restores it.</span>
+<span class="tok-w">            </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">_sentinel</span><span class="tok-p">.</span><span class="tok-nx">style</span><span class="tok-p">.</span><span class="tok-nx">color</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-s1">&#39;inherit&#39;</span><span class="tok-p">;</span>
+<span class="tok-w">        </span><span class="tok-p">}</span>
+<span class="tok-w">    </span><span class="tok-p">});</span>
+
+<span class="tok-w">    </span><span class="tok-nx">BODY_PANE</span><span class="tok-p">.</span><span class="tok-nx">addEventListener</span><span class="tok-p">(</span><span class="tok-s1">&#39;compositionend&#39;</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-p">()</span><span class="tok-w"> </span><span class="tok-p">=&gt;</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">_isComposing</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-kc">false</span><span class="tok-p">;</span>
+<span class="tok-w">        </span><span class="tok-c1">// Move any text committed into the sentinel back out before it, then</span>
+<span class="tok-w">        </span><span class="tok-c1">// restore the sentinel to its placeholder state.</span>
+<span class="tok-w">        </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">_sentinel</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">            </span><span class="tok-kd">const</span><span class="tok-w"> </span><span class="tok-nx">content</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">_sentinel</span><span class="tok-p">.</span><span class="tok-nx">textContent</span><span class="tok-w"> </span><span class="tok-o">??</span><span class="tok-w"> </span><span class="tok-s2">&quot;&quot;</span><span class="tok-p">;</span>
+<span class="tok-w">            </span><span class="tok-kd">const</span><span class="tok-w"> </span><span class="tok-nx">committed</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-nx">content</span><span class="tok-p">.</span><span class="tok-nx">split</span><span class="tok-p">(</span><span class="tok-nx">SENTINEL_CHAR</span><span class="tok-p">).</span><span class="tok-nx">join</span><span class="tok-p">(</span><span class="tok-s2">&quot;&quot;</span><span class="tok-p">);</span>
+<span class="tok-w">            </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">_sentinel</span><span class="tok-p">.</span><span class="tok-nx">textContent</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-nx">SENTINEL_CHAR</span><span class="tok-p">;</span>
+<span class="tok-w">            </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">_sentinel</span><span class="tok-p">.</span><span class="tok-nx">contentEditable</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-s2">&quot;false&quot;</span><span class="tok-p">;</span>
+<span class="tok-w">            </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">_sentinel</span><span class="tok-p">.</span><span class="tok-nx">style</span><span class="tok-p">.</span><span class="tok-nx">color</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-s1">&#39;&#39;</span><span class="tok-p">;</span><span class="tok-w">  </span><span class="tok-c1">// restore `color: transparent` from CSS</span>
+<span class="tok-w">            </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-nx">committed</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">                </span><span class="tok-kd">const</span><span class="tok-w"> </span><span class="tok-nx">textNode</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-nb">document</span><span class="tok-p">.</span><span class="tok-nx">createTextNode</span><span class="tok-p">(</span><span class="tok-nx">committed</span><span class="tok-p">);</span>
+<span class="tok-w">                </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">_bodyPane</span><span class="tok-p">.</span><span class="tok-nx">insertBefore</span><span class="tok-p">(</span><span class="tok-nx">textNode</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">_sentinel</span><span class="tok-p">);</span>
+<span class="tok-w">                </span><span class="tok-kd">const</span><span class="tok-w"> </span><span class="tok-nx">sel</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-nb">window</span><span class="tok-p">.</span><span class="tok-nx">getSelection</span><span class="tok-p">();</span>
+<span class="tok-w">                </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-nx">sel</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">                    </span><span class="tok-kd">const</span><span class="tok-w"> </span><span class="tok-nx">range</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-nb">document</span><span class="tok-p">.</span><span class="tok-nx">createRange</span><span class="tok-p">();</span>
+<span class="tok-w">                    </span><span class="tok-nx">range</span><span class="tok-p">.</span><span class="tok-nx">setStart</span><span class="tok-p">(</span><span class="tok-nx">textNode</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-nx">committed</span><span class="tok-p">.</span><span class="tok-nx">length</span><span class="tok-p">);</span>
+<span class="tok-w">                    </span><span class="tok-nx">range</span><span class="tok-p">.</span><span class="tok-nx">collapse</span><span class="tok-p">(</span><span class="tok-kc">true</span><span class="tok-p">);</span>
+<span class="tok-w">                    </span><span class="tok-nx">sel</span><span class="tok-p">.</span><span class="tok-nx">removeAllRanges</span><span class="tok-p">();</span>
+<span class="tok-w">                    </span><span class="tok-nx">sel</span><span class="tok-p">.</span><span class="tok-nx">addRange</span><span class="tok-p">(</span><span class="tok-nx">range</span><span class="tok-p">);</span>
+<span class="tok-w">                </span><span class="tok-p">}</span>
+<span class="tok-w">            </span><span class="tok-p">}</span>
+<span class="tok-w">        </span><span class="tok-p">}</span>
+<span class="tok-w">        </span><span class="tok-c1">// Save the final, already-committed text.</span>
+<span class="tok-w">        </span><span class="tok-nx">callback</span><span class="tok-p">(</span><span class="tok-kc">false</span><span class="tok-p">);</span>
+<span class="tok-w">    </span><span class="tok-p">});</span>
+
+<span class="tok-w">    </span><span class="tok-nx">BODY_PANE</span><span class="tok-p">.</span><span class="tok-nx">addEventListener</span><span class="tok-p">(</span><span class="tok-s1">&#39;input&#39;</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-nx">e</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">=&gt;</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">_probingRect</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-k">return</span><span class="tok-p">;</span>
+<span class="tok-w">        </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">_lineStartsDirty</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-kc">true</span><span class="tok-p">;</span>
+<span class="tok-w">        </span><span class="tok-kd">const</span><span class="tok-w"> </span><span class="tok-nx">isComposing</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">_isComposing</span><span class="tok-w"> </span><span class="tok-o">||</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-nx">e</span><span class="tok-w"> </span><span class="tok-kr">as</span><span class="tok-w"> </span><span class="tok-nx">InputEvent</span><span class="tok-p">).</span><span class="tok-nx">isComposing</span><span class="tok-p">;</span>
+<span class="tok-w">        </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-o">!</span><span class="tok-nx">isComposing</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">            </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">_ensureSentinel</span><span class="tok-p">();</span>
+<span class="tok-w">        </span><span class="tok-p">}</span>
+<span class="tok-w">        </span><span class="tok-nx">callback</span><span class="tok-p">(</span><span class="tok-nx">isComposing</span><span class="tok-p">);</span>
+<span class="tok-w">    </span><span class="tok-p">});</span>
+
+<span class="tok-w">    </span><span class="tok-nx">BODY_PANE</span><span class="tok-p">.</span><span class="tok-nx">addEventListener</span><span class="tok-p">(</span><span class="tok-s1">&#39;paste&#39;</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-nx">e</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">=&gt;</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-nx">BODY_PANE</span><span class="tok-p">.</span><span class="tok-nx">contentEditable</span><span class="tok-w"> </span><span class="tok-o">!==</span><span class="tok-w"> </span><span class="tok-s2">&quot;true&quot;</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">            </span><span class="tok-k">return</span><span class="tok-p">;</span>
+<span class="tok-w">        </span><span class="tok-p">}</span>
+
+<span class="tok-w">        </span><span class="tok-kd">const</span><span class="tok-w"> </span><span class="tok-nx">clipboardEvent</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-nx">e</span><span class="tok-w"> </span><span class="tok-kr">as</span><span class="tok-w"> </span><span class="tok-nx">ClipboardEvent</span><span class="tok-p">;</span>
+<span class="tok-w">        </span><span class="tok-kd">const</span><span class="tok-w"> </span><span class="tok-nx">plainText</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-nx">clipboardEvent</span><span class="tok-p">.</span><span class="tok-nx">clipboardData</span><span class="tok-o">?</span><span class="tok-p">.</span><span class="tok-nx">getData</span><span class="tok-p">(</span><span class="tok-s1">&#39;text/plain&#39;</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-o">??</span><span class="tok-w"> </span><span class="tok-s2">&quot;&quot;</span><span class="tok-p">;</span>
+
+<span class="tok-w">        </span><span class="tok-nx">e</span><span class="tok-p">.</span><span class="tok-nx">preventDefault</span><span class="tok-p">();</span>
+<span class="tok-w">        </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-nx">plainText</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">            </span><span class="tok-nb">document</span><span class="tok-p">.</span><span class="tok-nx">execCommand</span><span class="tok-p">(</span><span class="tok-s1">&#39;insertText&#39;</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-kc">false</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-nx">plainText</span><span class="tok-p">);</span>
+<span class="tok-w">        </span><span class="tok-p">}</span>
+<span class="tok-w">    </span><span class="tok-p">});</span>
+
+<span class="tok-p">}</span></code></pre>
+</div>
+</div>
+</div>
+</details>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_7_2_call_flowchart">7.2 Call Flowchart</h3>
+<div class="imageblock">
+<div class="content">
+<img src="img/mermaid-test-2026-12-16-103707.svg" alt="mermaid test 2026 12 16 103707" width="657" height="1508">
+</div>
+</div>
+<div class="sect3">
+<h4 id="_chinese_explanation_回调解释">Chinese Explanation‌ 回调解释</h4>
+<div class="paragraph">
+<p>核心一句话：<strong><code>callback</code> 不是”自己会触发的东西”，它只是被当作参数传进去的一个函数。真正触发它的，是 <code>body-manager.ts</code> 里挂在 <code>BODY_PANE</code> 上的那些 DOM 事件监听器。</strong> 事件来临时，监听器内部调用了 <code>callback(&#8230;&#8203;)</code>，这才间接执行了你传进来的箭头函数，进而调用 <code>_onDocumentChanged</code>。</p>
+</div>
+<div class="paragraph">
+<p>我先画个图把”注册”和”触发”这两个阶段分开看，这是理解它的关键。 关键在于：<strong>这段代码把”什么时候调用”和”调用后做什么”拆到了两个文件里。</strong> 分两步看就通了。</p>
+</div>
+<div class="paragraph">
+<p><strong>第一步：注册（启动时执行一次）</strong></p>
+</div>
+<div class="paragraph">
+<p><code>runMainLoop()</code> 里那句 <code>setEditorTouchedCallback(箭头函数)</code> 只是把箭头函数<strong>当作参数传进去</strong>，并没有立刻执行它。它对应的实现在 <code>body-manager.ts:450</code>，收到这个参数后：</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>存成局部变量 <code>callback</code>；</p>
+</li>
+<li>
+<p>给 <code>BODY_PANE</code> 挂上 <code>compositionstart</code>、<code>compositionend</code>、<code>input</code> 三个 DOM 监听器。
+因为监听器写在同一个函数作用域里，它们<strong>闭包捕获</strong>了 <code>callback</code> 这个变量，所以以后随时能调用它。</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p><strong>第二步：触发（每次打字时）</strong></p>
+</div>
+<div class="paragraph">
+<p>用户一敲键盘，浏览器就派发 DOM 事件 → 对应的监听器执行 → 监听器内部调用 <code>callback(true/false)</code> → 这个 <code>callback</code> 正是当初传进来的箭头函数 → 于是 <code>this._onDocumentChanged(isComposing)</code> 被调用。
+所以不是”事件直接回调了你”，而是<strong>事件先调用了监听器，监听器再调用了你存进去的函数</strong>——中间隔了一层。
+三个监听器分别在不同时机传不同参数，这就是 <code>isComposing</code> 的来历：</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">事件</th>
+<th class="tableblock halign-left valign-top">触发时机</th>
+<th class="tableblock halign-left valign-top">传给 callback</th>
+<th class="tableblock halign-left valign-top"><code>_onDocumentChanged</code> 的反应</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>compositionstart</code> <code>:453</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">开始输入法组字</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">只标记 touched、<strong>清掉待执行的刷新定时器就返回</strong>，绝不保存/重建 DOM</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>input</code>（组字中）<code>:503</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">组字过程的每次输入</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code>（<code>_isComposing {vbar}{vbar} e.isComposing</code>）</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">同上，不落盘</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>compositionend</code> <code>:476</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">候选上屏、组字结束</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">走完整流程：保存正文、刷新大纲/文档面板、延迟刷新着色</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>input</code>（普通输入）<code>:503</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">英文/粘贴等非组字输入</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">走完整流程</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p><strong>为什么这么绕？</strong> 因为 DOM 事件只有 <code>body-manager</code> 能监听（它持有 <code>BODY_PANE</code> 节点），而”保存文档、刷新大纲”的业务逻辑在 <code>leo-ui</code>。用回调相当于 <code>body-manager</code> 说”我盯着输入框，有事通知你”，<code>leo-ui</code> 说”这是我的电话号码，到时打这个号”。两边不用互相 import，避免循环依赖，职责也干净。你回想一下 <code>setChangeTextEditorSelectionCallback</code>、<code>setBodyFocusOutCallback</code>（<code>:192</code>、<code>:203</code>）都是同一套路子。</p>
+</div>
+<div class="paragraph">
+<p>一个容易忽略的细节：传进去的是<strong>箭头函数</strong> <code>(isCompose) &#8658; this._onDocumentChanged(&#8230;&#8203;)</code>，所以里面的 <code>this</code> 在定义时（也就是 <code>runMainLoop</code> 里）就绑定到了 <code>LeoUI</code> 实例；哪怕将来是 DOM 事件间接调用它，<code>this</code> 也不会丢。如果换成 <code>function(isComposing) { this._onDocumentChanged(&#8230;&#8203;) }</code>，<code>this</code> 就会指向 <code>BODY_PANE</code> 而报错。</p>
+</div>
+<div class="paragraph">
+<p>一句话串起来：<strong>你传的不是”结果”，是”电话号码”；事件不是直接找你，是找 <code>body-manager</code>，再由它拨打你留下的号码。</strong></p>
+</div>
+</div>
+</div>
+</div>
+</div>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-15 16:58:09
+Last updated 2026-12-18 00:55:34
 </div>
 </div>
 <script type="text/x-mathjax-config">
