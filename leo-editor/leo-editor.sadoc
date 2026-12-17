@@ -1,0 +1,223 @@
+//@+leo-ver=5-thin
+//@+node:swot.20261216181156.1: * @file leo-editor.sadoc
+//@@language asciidoc
+//@@tabwidth -4
+//@+others
+//@+node:swot.20250508134307.1: ** @adoc leo-editor.adoc
+= Learning Leo
+//@+node:swot.20250508134253.1: *3* Install leo-editor from source
+1. Clone leo-editor source code
+
+    git clone https://github.com/leo-editor/leo-editor.git
+
+2. Install python3
+
+    https://www.python.org/downloads/
+
+3. Create a Python virtual environment
+
+    python3 -m venv your_environment_name
+    source your_environment_name/bin/activate
+
+4. Install some packages
++
+[source,console]
+----
+pip config set global.index-url https://pypi.tuna.tsinghua.edu.cn/simple  # <1>
+pip install pyqt6
+pip install PyQtWebEngine
+pip install "PyQt6-QScintilla>=2.14.1"
+pip install docutils markdown nbformat numpy matplotlib nbconvert pygments
+pip install jupyter-client==6.1.12 qtconsole  # <2>
+----
++
+<1> Change pip source in China.
+<2> for python debug in shell +
+NOTE: jupyter-client-7.3.4 has bug, and can't run `qtconsole`
+
+5. launch leo-editor
+
+    python launchLeo.py
+//@+node:swot.20260218100311.1: *3* Config leo-editor
+//@+node:swot.20260218100553.1: *4* open myLeoSettings.leo
+[source,console]
+----
+Alt + x
+my-leo-settings
+----
+//@+node:swot.20260314212831.1: *4* @leo ~/.leo/themes/SwotMoknokai.leo
+My favorite dark theme written by wangzhaohe.
+
+[source,console]
+----
+cp leo/themes/SwotMoknokai.leo ~/.leo/themes/
+----
+//@+node:swot.20261130150838.1: *3* Leo Nav 正则搜索（QuickSearch 插件）
+QuickSearch 插件在 Leo 中默认启用；若被关闭，在 `myLeoSettings.leo` 的 `@settings` → `@enabled-plugins` 节点中加入 `quicksearch.py` 即可。
+
+切换到 *Nav* 标签页（通常在 Log 窗口）。
+
+TIP: 完整说明见 `leo/plugins/quicksearch.py` 文件开头的 docstring。
+//@+node:swot.20261130151025.1: *4* 搜索语法
+[cols="1,2,3",options="header"]
+|===
+| 方式 | 写法 | 说明
+
+| 普通搜索
+| pass:[todo*]
+| `*` 为通配符，默认不区分大小写；实时搜索时空格等价于 `*`。
+
+| 正则搜索
+| pass:[r:^def\s+\w+]
+| `r:` 前缀表示后面是 Python 正则，默认*区分大小写*。
+
+| 忽略大小写
+| `r:(?i)pattern`
+| 内联标志 `(?i)` 放在模式开头。
+
+| 按行匹配
+| pass:[r:(?m)^def\s+\w+]
+| `^` / `$` 按行生效；建议显式写。
+
+| 两者同时
+| pass:[r:(?mi)^def\s+\w+]
+| 按行 + 忽略大小写。
+|===
+//@+node:swot.20261130151229.1: *4* 搜索范围
+下拉框可选：`All` / `Subtree` / `File` / `Chapter` / `Node`。
+//@+node:swot.20261130151240.1: *4* 执行时机
+* 输入 *≥3 个字符*：后台实时搜索*标题*。
+* 按 *Enter*：完整搜索*标题 + 正文*，列表顶部显示命中数。
+* 点击结果：跳转到对应节点/行；`↑` / `↓` 切换结果。
+
+//@+node:swot.20261130151252.1: *4* 小技巧
+* 在 Nav 输入框输入 `m`：列出已标记节点（执行了命令 mark 进行标记），*无需按 Enter*。先按 `Ctrl+M` 标记节点，否则列表为空。
+* 在 Nav 输入框输入 `h` *后按 Enter*：查看本次 Leo 启动以来的搜索历史（最多 30 条，不写盘）。
+* 勾选 *Show parents*：按父节点分组显示。
+* 结果列表最多显示 300 条。
+* 按 Enter 后实时搜索会暂停；清空输入框即可恢复。
+//@+node:swot.20250508154257.1: *3* Teaching by leo-editor
+//@+node:swot.20250508154257.3: *4* write code
+//@@language asciidoc
+When writing code, it is often necessary to add a lot of explanatory text. The commonly adopted approach is to directly write single-line comments or a large number of block comments in the code.
+
+If these comments in the code could be formatted like an article, the effect would be much better.
+
+
+在编写代码时，往往需要加入很多说明文字，经常采用的方式是直接在代码里写单行注释或者大量块注释。
+
+如果代码里的这些注释能够有像文章一样的排版体现，效果就会好很多。
+//@+node:swot.20250508154257.2: *4* write document
+//@@language asciidoc
+Teaching documents are typically presented in the form of PowerPoint (PPT) files. However, PPTs are generally used for summarizing and presenting information during live sessions and should be complemented by detailed Word or Markdown files to serve as practical operational aids. 
+
+In programming-related teaching materials, the primary source code of demonstration programs is usually included. Typically, the relevant portions of the source code are copied into the documentation. This practice introduces the challenge of ensuring that the documentation is promptly updated whenever changes are made to the source code.
+
+Therefore, if a method could be devised to write the source code concurrently with the documentation, a significant amount of repetitive labor and time could be saved.
+
+
+教学文档通常为 ppt 文件，但是 ppt 一般做为临场提纲挈领的演示，需要再配合详尽的 word 或者 markdown 文件来作为实操辅助。
+
+在编程的教学文档里，会包含演示程序的主要源代码。通常会把需要的部分源代码复制到文档里。这样就存在源代码更改后需要再及时更改文档的问题。
+
+所以如果能够在编写文档的同时编写源代码，将会节省大量重复劳动的时间。
+//@+node:swot.20250831095539.1: *3* 基于 x86 的库如何在 macos arm 架构下运行
+//@@language asciidoc
+如果在 arm64 的 MacOS 下不能运行 leo-editor，可以试试下面的方法。
+
+怎么样在 M1|M2 Mac终端中快速切换 arm64 或 x86 架构
+https://aibi8.com/news/3140.html
+
+在 M1|M2|M3 Mac上，可以使用 arch 命令在终端中快速切换架构。
+
+要从 ARM64 切换到 x86 架构，请在终端中输入以下命令：
+
+    arch -x86_64 zsh
+
+此命令将在当前终端会话中切换到 x86_64 架构，以便可以在 M1|M2|M3 MacOS 上运行只适用于 x86 架构的应用程序。
+
+要从 x86 切换回 ARM64 架构，请在终端中输入以下命令：
+
+    arch -arm64 zsh
+
+这将在当前终端会话中切换回 ARM64 架构。请注意，只有 M1|M2|M# MacOS 支持 ARM64 架构。
+
+//@+node:swot.20250831100251.1: *3* 列操作模式 rectangle
+The following is from LeoDocs.leo. Selecting some text with mouse or keyboard arrow key, then between the first cursor and the end cursor is the columns that being selected.
+
+---
+
+.. _`Emacs rectangle commands`: http://www.gnu.org/software/emacs/manual/html_node/emacs/Rectangles.html
+
+The following commands emulate the `Emacs rectangle commands`_::
+
+```
+rectangle-clear
+rectangle-delete
+
+rectangle-open
+rectangle-close
+
+rectangle-kill
+rectangle-yank
+
+rectangle-string
+```
+
+Given::
+
+```
+I'm really glad the docs are being updated. I know that's a
+monumental task. I only use a fraction of Leo's commands, mostly
+because I don't even know what they're supposed to accomplish. A few
+examples:
+```
+
+Placing the cursor immediately before the first "I", holding shift and moving it to immediately before the word`examples` selects a zero width rectangle from the beginning to the end of the selection (zero width because the selection starts and ends in the same column. Then running `rectangle-string [largo]<space><enter>` yields::
+
+....
+[largo] I'm really glad the docs are being updated. I know that's a
+[largo] monumental task. I only use a fraction of Leo's commands, mostly
+[largo] because I don't even know what they're supposed to accomplish. A few
+[largo] examples:
+....
+
+//@+node:swot.20260222103905.1: *3* 找出右键菜单 open with nvim 与命令 open with nvim 不一样的原因
+1. 系统导出 EDITOR 方式
++
+.~/.zshrc 中导出了 EDITOR 后，leo 右键菜单中就有「open with nvim」
+[source,python]
+----
+export EDITOR=/Users/swot/app/nvim-macos-x86_64/bin/nvim
+----
+
+
+2. 配置快捷键方式
++
+.unl://myLeoSettings.leo#@settings-->openwith-->@openwith nvim = Alt+Shift+N
+[source,text]
+----
+ext:    
+kind:   subprocess.Popen
+arg: "/Users/swot/app/nvim-macos-x86_64/bin/nvim"
+----
+
+//@+node:swot.20260307200504.1: *3* `@adoc` 节点下的 @file 不能保存问题
+这个是 leo-editor 源代码不允许，对于简单的文件，可以使用 @clean 来操作吧。
+
+如果后面真的必须要用 @file，再来评估一下更改 leo-editor 源代码会产生什么样的后果吧。
+
+我想 edreamleo 这样设计肯定是有原因的，先不去分析这个复杂的问题了。
+
+//@+node:swot.20260323105723.1: *3* 常用命令
+cfa
+
+cfam
+
+cff
+
+cffm
+
+cft
+//@-others
+//@-leo

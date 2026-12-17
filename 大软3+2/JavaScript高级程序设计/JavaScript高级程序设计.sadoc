@@ -1,0 +1,5717 @@
+//@+leo-ver=5-thin
+//@+node:swot.20261216192955.1: * @file JavaScript高级程序设计.sadoc
+//@@language asciidoc
+//@@tabwidth -4
+//@+others
+//@+node:swot.20260313114356.1: ** @adoc JavaScript高级程序设计.adoc
+= JavaScript高级程序设计
+//@+node:swot.20260313114540.2: *3* Ch 1：初识 JavaScript 与变量世界
+**今日目标**：
+
+1.  搭建开发环境，消除对代码的恐惧。
+    ** 安装 vscode 编辑器
+    ** 直接在浏览器写 js 代码并运行
+
+2.  掌握变量的本质，理解“存储数据”的概念。
+
+3.  弄懂基本数据类型，特别是字符串与数字的区别。
+
+4.  完成项目初始化，输出第一行项目信息。
+//@+node:swot.20260313114540.3: *4* S1：核心精讲（4课时）
+
+//@+node:swot.20260313114540.4: *5* 一：Hello World 与 开发环境
+
+//@+node:swot.20260313114540.5: *6* 1. 什么是 JavaScript？（生活化讲解）
+同学们，如果把网页比作一个人：
+
+*   **HTML** 是人的骨架（身体结构）。
+
+*   **CSS** 是人的皮肤和衣服（外观打扮）。
+
+*   **JavaScript** 是人的灵魂和肌肉（动作、逻辑、交互）。
+
+*   *例子*：你点击一个按钮，弹出一个窗口，这就是 JavaScript 在工作。
+//@+node:swot.20260313114540.6: *6* 2. 开发环境搭建
+* **工具**：安装 VS Code（主流前端编辑器）。
+
+* **插件**：安装 "Chinese Language Pack"（汉化）和 "Live Server"（必须安装，用于实时刷新网页）。
+
+* **浏览器**：推荐 Chrome 浏览器、Firfox 浏览器。
+//@+node:swot.20260313114540.7: *6* 3. 你的第一行代码
+//@@language html
+我们在 VS Code 中新建一个 `hello-world.html`，快捷键 `! + Tab` 生成骨架。
+
+.code/exampls/hello-world.html
+[source,html]
+----
+//@+others
+//@+node:swot.20260316143919.1: *7* @clean code/examples/hello-world.html
+//@@language javascript
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>我的第一个网页</title>
+</head>
+<body>
+<!-- 内部脚本方式 -->
+<script>
+    // 1. 控制台输出：这是程序员最爱用的调试方式
+    console.log("Hello World!");
+    console.log("欢迎来到JavaScript世界，我是你们的导师");
+
+
+    // 2. 弹窗输出：这是给用户看的（慎用，很烦人）
+    alert("程序启动！");
+</script>
+</body>
+</html>
+//@-others
+----
+
+**实操演示**：
+
+1.  右键 `hello-world.html` -> "Open with Live Server"。
+2.  按 `F12` 打开开发者工具，点击 "Console"（控制台）面板。
+3.  **重点**：学会看控制台，这是 JS 开发者的“眼睛”。以后代码写错了，不要瞎猜，先看控制台报什么红字。
+
+TIP: 如果是使用内联方式写 js，建议将 <script> 放在 </body> 的上面，这样可以避免网页 DOM 未加载而产生 js 报错问题。
+//@+node:swot.20260313114540.8: *5* 二：变量——数据的“盒子”
+
+//@+node:swot.20260313114540.9: *6* 1. 变量的本质
+变量就是一个**带标签的盒子**，用来装数据。
+
+*   盒子里的东西 = 数据。
+
+*   盒子上的标签 = 变量名。
+//@+node:swot.20260313114540.10: *6* 2. 变量的声明与赋值
+**旧时代（不推荐）**：`var`
+**新时代（ES6标准，必须遵守）**：`let`（可变），`const`（不可变）。
+
+**代码演示**：
+
+[source,javascript]
+----
+//@@language javascript
+// 场景：存钱罐
+// let 声明的变量，以后可以改
+let money = 100;
+console.log("现在的存款是：", money); // 100
+
+// 我花了20块买奶茶
+money = money - 20; 
+console.log("花了20后，存款是：", money); // 80
+
+// const 声明的变量，一旦赋值，打死不能改（常量）
+const MY_NAME = "张三";
+console.log("我的名字是：", MY_NAME);
+
+// 错误演示：尝试修改常量（打开注释会报错）
+MY_NAME = "李四"; // 报错：Assignment to constant variable.
+----
+
+**教学重点**：
+
+* 以后定义变量，先用 `const`，如果发现这个值后面需要改动（比如计数器、金额），再改成 `let`。坚决不用 `var`。
+
+* **命名规范**：
+  ** 见名知意：`age` 比 `a` 好，`userName` 比 `x` 好。
+  ** 驼峰命名法：第一个单词首字母小写，后面单词首字母大写，如 `studentScore`。
+//@+node:swot.20260313114540.11: *5* 三：数据类型——数据的“物种”
+JavaScript 是弱类型语言，变量没有类型，**值**才有类型。
+
+//@+node:swot.20260313114540.12: *6* 1. 基本数据类型
+* **Number（数字）**：整数、小数。
+
+* **String（字符串）**：被引号包裹的内容。
+
+* **Boolean（布尔值）**：真/假。
+
+//@+node:swot.20260313114540.13: *6* 2. typeof 操作符
+用来检测数据的类型。
+
+**代码演示**：
+
+[source,javascript]
+----
+//@@language javascript
+// 1. Number 类型
+let price = 99.9;
+console.log(typeof price); // 输出: number
+
+// 2. String 类型
+let goodsName = "华为手机";
+console.log(typeof goodsName); // 输出: string
+
+// 重点陷阱：数字字符串
+let fakeNumber = "100"; 
+console.log(typeof fakeNumber); // 输出: string (它是披着数字皮的字符串！)
+
+// 3. Boolean 类型
+let isLogin = true; // true 表示真，false 表示假
+console.log(typeof isLogin); // 输出: boolean
+----
+//@+node:swot.20260313114540.14: *6* 3. Undefined 与 Null
+* `Undefined`：变量声明了但没赋值（盒子是空的，连空气都没有）。
++
+[source,javascript]
+----
+//@@language javascript
+let name;
+console.log(typeof name); // 输出: undefined
+----
+
+
+* `Null`：变量赋值为空（盒子是空的，但是人为清空的）。
++
+[source,javascript]
+----
+let name = null;
+console.log(typeof name); // 输出类型: object
+console.log('name:', name);  // null
+----
+//@+node:swot.20260313114540.15: *5* 四：字符串详解与模板字符串
+
+//@+node:swot.20260313114540.16: *6* 1. 字符串拼接的痛点
+以前我们要把变量放进字符串，很麻烦：
+
+[source,javascript]
+----
+//@@language javascript
+let name = "王五";
+let age = 20;
+
+// 以前的方式：用 + 号拼接，容易写错
+let info = "我叫" + name + "，今年" + age + "岁。";
+console.log(info);
+----
+
+//@+node:swot.20260313114540.17: *6* 2. 模板字符串（ES6神器）
+使用反引号 `` ` `` （键盘左上角ESC下面那个键）和 `${}`。
+
+**代码演示**
+
+[source,javascript]
+----
+//@@language javascript
+let name = "赵六";
+let skill = "JavaScript";
+
+// 模板字符串：保留格式，变量直接嵌入
+let intro = `大家好，我是 ${name}。
+我正在学习 ${skill}。
+这节课真的"太充实了"！`;
+
+console.log(intro);
+----
+
+**教学重点**：强调反引号的便捷性，以后项目里全都要用这个，告别 `+` 号拼接字符串。
+//@+node:swot.20260919200557.1: *5* 五：Undefined 与 Null
+* `Undefined`：变量声明了但没赋值（盒子是空的，连空气都没有）。
++
+[source,javascript]
+----
+let name;
+console.log(typeof name); // 输出: undefined
+----
+
+
+* `Null`：变量赋值为空（盒子是空的，但是人为清空的）。
++
+[source,javascript]
+----
+let name = null;
+console.log(typeof name); // 输出类型: object
+console.log('name:', name);  // null
+----
+//@+node:swot.20260313114540.18: *4* S2：实战演练与项目推进（4课时）
+//@+node:swot.20260313114540.19: *5* 一：随堂实战案例
+
+//@+node:swot.20260313114540.20: *6* 案例 1：个人信息卡片生成器
+**需求**：定义变量存储姓名、年龄、性别、邮箱，最后在控制台打印出一张格式美观的名片。
+
+**参考代码**：
+
+[source,javascript]
+----
+//@@language javascript
+// 1. 定义变量
+const NAME = "李小明";
+const GENDER = "男";
+const AGE = 22;
+const EMAIL = "lixiaoming@school.com";
+
+// 2. 拼接字符串（使用模板字符串）
+const CARD = `
+================================
+        学 生 信 息 卡
+--------------------------------
+姓名：${NAME}
+性别：${GENDER}
+年龄：${AGE} 岁
+邮箱：${EMAIL}
+================================
+`;
+
+// 3. 输出
+console.log(CARD);
+----
+
+**练习要求**：学生修改自己的真实信息，观察输出结果。
+//@+node:swot.20260313114540.21: *6* 案例 2：变量值交换的魔术
+**需求**：有两个变量 `a = 10`, `b = 20`，如何交换它们的值，让 `a` 变成 20，`b` 变成 10？
+
+
+**方法一：空杯子法（传统）**
+
+[source,javascript]
+----
+//@@language javascript
+let a = 10;
+let b = 20;
+console.log(`a 现在是: ${a}, b 现在是: ${b}`);
+
+let temp; // 临时空杯子
+
+temp = a; // 把 a 的水倒入 temp (temp=10, a空了)
+a = b;    // 把 b 的水倒入 a (a=20, b空了)
+b = temp; // 把 temp 的水倒入 b (b=10)
+
+console.log(`a 现在是: ${a}, b 现在是: ${b}`);
+----
+
+
+**方法二：数组解构法（更现代）**
+
+[source,javascript]
+----
+let a = 10;
+let b = 20;
+console.log(`现代写法 -> a: ${a}, b: ${b}`);
+
+[a, b] = [b, a]; // 一行代码搞定交换
+console.log(`现代写法 -> a: ${a}, b: ${b}`);
+----
+//@+node:swot.20260313114540.22: *5* 二：贯穿项目推进——《易校园》初始化
+**场景**：我们要开始搭建《易校园》二手交易平台的项目了。首先需要把平台的基础信息定义好。
+//@+node:swot.20260314102325.1: *6* 步骤 1：创建项目结构
+.在电脑新建文件夹 `easy-campus`，内部结构如下：
+....
+easy-campus/
+├── index.html
+├── css/
+│   └── style.css (暂时为空)
+└── js/
+    └── main.js (我们今天的战场)
+....
+
+//@+node:swot.20260314102343.1: *6* 步骤 2：编写 main.js
+.在这个文件中，我们将定义平台的全局配置
+[source,javascript]
+----
+//@+others
+//@+node:swot.20260314094048.1: *7* BB JSDoc
+/**
+ * 文件名：main.js
+ * 描述：易校园项目核心逻辑入口
+ * 作者：[Swot]
+ * 日期：2026-03-14 07:53:17
+ */
+
+//@+node:swot.20260314094057.1: *7* BB 平台基础配置
+// 这些值通常不会变，用 const
+const PLATFORM_NAME = "易校园";
+const VERSION = "0.0.1";
+const AUTHOR = "JavaScript 训练营学员";
+//@+node:swot.20260314094109.1: *7* BB 当前登录用户信息（模拟）
+// 这些值后续可能会变，用 let
+let currentUser = "游客";
+let currentMoney = 0;
+
+//@+node:swot.20260314094114.1: *7* BB 控制台输出欢迎信息
+console.log(`======================`);
+console.log(`欢迎进入【${PLATFORM_NAME}】二手交易平台`);
+console.log(`当前版本：v${VERSION}`);
+console.log(`开发者：${AUTHOR}`);
+console.log(`当前用户：${currentUser}`);
+console.log(`钱包余额：${currentMoney} 元`);
+console.log(`======================`);
+
+//@+node:swot.20260314094119.1: *7* BB 模拟用户充值
+console.log("正在充值 100 元...");
+// 这里演示算术运算符
+currentMoney = currentMoney + 100; 
+
+//@+node:swot.20260314094123.1: *7* BB 再次输出信息
+console.log(`充值成功！当前余额：${currentMoney} 元`);
+//@-others
+----
+
+//@+node:swot.20260314102453.1: *6* 步骤 3：HTML 引入 main.js
+.在 `index.html` 中引入这个脚本。
+[source,html]
+----
+//@+others
+//@+node:swot.20260314093438.1: *7* import main.js
+//@@language html
+<!-- 引入JS文件，注意放在 body 结束标签前 -->
+<script src="./js/main.js"></script>
+//@-others
+----
+//@+node:swot.20260314102601.1: *6* 步骤 4：运行与调试
+1.  使用 Live Server 打开。
+
+2.  打开控制台，查看输出是否符合预期。
+
+3.  **尝试错误**：故意修改 `const PLATFORM_NAME = "新名字"`，看看报错效果，加深对常量的理解。
+//@+node:swot.20260313114540.23: *5* 作业
+1. **概念题**：`let` 和 `const` 的最大区别是什么？什么情况下用 `const`？
+
+2. **代码题**：定义变量分别存储圆的半径、圆周率，计算圆的周长和面积，并在控制台输出结果（保留两位小数）。
+   ** 提示：周长 = 2 * π * r，面积 = π * r * r。
+
+3. **项目扩展**：在 `main.js` 中添加一个新的变量 `isShopOpen`（布尔值），判断店铺是否营业。
+   ** 如果是 `true`，在控制台输出“店铺营业中”；
+   ** 如果是 `false`，输出“店铺打烊了”。
+
+
+TIP: 可能会遇到文件路径错误（`src="./js/main.js"` 写错）、中英文符号切换（特别是分号 `;` 和引号 `"`）、控制台找不到位置等问题。
+**解决这些细小的报错，是建立学习信心的关键**。
+//@+node:swot.20260313114540.24: *3* Ch 2：运算符与流程控制——让程序学会判断
+**今日目标**：
+
+1.  掌握运算符，特别是“赋值”与“比较”的区别。
+
+2.  理解逻辑运算符中的“短路”现象。
+
+3.  彻底掌握 `if-else` 分支结构，写出有逻辑的代码。
+
+4.  在项目中实现“会员折扣计算”和“用户身份验证”功能。
+//@+node:swot.20260313114540.26: *4* 一：运算符基础——不只是加减乘除
+
+//@+node:swot.20260313114540.27: *5* 1. 算术运算符
+* 基础：`+` (加)、`-` (减)、`*` (乘)、`/` (除)。
+
+* 重点：`%` (取模/取余数)。
+  * 应用场景：判断奇偶数、判断倍数、获取数字的最后一位。
+
+
+**代码演示**：
+
+[source,javascript]
+----
+//@@language javascript
+let num = 10;
+console.log(num % 2); // 余数 0 -> 偶数
+console.log(9 % 2);   // 余数 1 -> 奇数
+
+// 经典面试题：如何获取一个三位数 123 的个位数？
+let number = 123;
+console.log(number % 10); // 余数 3
+----
+//@+node:swot.20260314064938.1: *5* 2. 赋值运算符
+* `=`：把右边的值给左边（不是相等！）。
+* 复合赋值：`+=`, `-=`, `*=`, `/=`。
+
+*代码演示*：
+
+[source,javascript]
+----
+//@@language javascript
+let money = 100;
+// 我想存50块进去
+// money = money + 50; // 传统写法最好理解
+money += 50; // 简写，推荐！
+console.log(money); // 150
+----
+//@+node:swot.20260314065303.1: *5* 3. 自增自减运算符（难点）
+* `++`：自增 1
+* 前置（`++i`）与后置（`i++`）的区别：
+  ** *单独使用*：效果一样，都是 `i = i + 1`。
+  ** *是否参与表达式运算*：
+    *** *后置*：先用后加。（先输出当前的值，再加 1）。
+    *** *前置*：先加后用。（先加 1，再输出新值）。
+
+*代码演示*：
+
+[source,javascript]
+----
+//@@language javascript
+let a = 10;
+console.log( a++ ); // 输出 10。因为先用了10，a 变成了11
+console.log( a );   // 输出 11
+
+let b = 10;
+console.log(++b); // 输出 11。b 直接加 1 变成 11，再输出 b 的值
+----
+
+*教学提示*：如果不确定，就分开写，不要为了省事写复杂代码导致 Bug。
+//@+node:swot.20260313114540.30: *4* 二：比较运算符——真与假的较量
+结果只有两个：`true` (真) 或 `false` (假)。
+
+* `>` , `<` , `>=` , `<=` ：数字比较。
+* *雷区*：`==` 与 `===` 的区别。
+    ** `==` (双等)： 只比较**值**，会自动进行类型转换（默认行为，容易出 Bug）。
+    ** `===` (三等)：比较**值**和**数据类型**（全等，*强烈推荐*）。
+
+*代码演示*：
+
+[source,javascript]
+----
+//@@language javascript
+let a = 10;
+let b = "10";
+
+// 雷区演示
+console.log( a == b );  // true  -> JS 把字符串 "10" 转成了数字 10 进行比较
+console.log( a === b ); // false -> 数字 10 不全等于 字符串 "10"
+
+// 结论：以后判断相等，无脑使用三个等号 `===`
+console.log(1 === 1); // true
+console.log(1 === 2); // false
+----
+
+//@+node:swot.20260313114540.32: *4* 三：逻辑运算符——组合条件
+
+//@+node:swot.20260314070244.1: *5* 1. 逻辑与 (AND) `&&`
+* *口诀*：一假则假。即整个表达式结果为假。
+
+* 只有两边都为真，整个表达式结果才为真。
+
+* *应用*：比如“必须同时满足有 _身份证且年满18岁_ 才能办卡”。
+
+*代码演示*：
+
+[source,javascript]
+----
+//@@language javascript
+let hasID = true;
+let isAdult = false;
+
+// 办卡条件
+let canApply = hasID && isAdult;
+console.log(canApply); // false，因为未成年
+----
+//@+node:swot.20260314070803.1: *5* 2. 逻辑或 (OR) `||`
+* *口诀*：一真则真。
+
+* 只要有一边为真，结果就为真。
+
+* *应用*：比如 “有优惠券或者会员卡 都可以打折”。
+
+*代码演示*：
+
+[source,javascript]
+----
+//@@language javascript
+let hasCoupon‌ = true;
+let isVip = false;
+
+// 打折条件
+let canDiscount = hasCoupon‌ || isVip;
+console.log(canDiscount); // true
+----
+//@+node:swot.20260314070807.1: *5* 3. 逻辑非 `!`
+* 取反。`!true` 变 `false`。
+
+*代码演示*：
+
+[source,javascript]
+----
+//@@language javascript
+let hasCoupon‌ = true;
+
+// 优惠券取反
+console.log(!hasCoupon‌); // false
+----
+//@+node:swot.20260314070810.1: *5* 4. 短路运算（进阶重点）
+* *`&&` 短路*：如果左边为假，右边不再执行（因为结果注定是假）。
+
+* *`||` 短路*：如果左边为真，右边不再执行（因为结果注定是真）。
+
+*代码演示*：
+
+[source,javascript]
+----
+//@@language javascript
+let num = 0;
+// false && (右边代码不执行)
+console.log('false && num++:', false && num++);
+console.log(num); // 0，num++ 根本没运行
+
+// true || (右边代码不执行)
+console.log('true || num++:', true || num++);
+console.log(num); // 0，num++ 根本没运行
+----
+//@+node:swot.20260313114540.37: *4* 四：流程控制——If 分支结构
+
+//@+node:swot.20260314071053.1: *5* 1. if 语句
+如果条件为真，执行大括号里的代码块。
+
+*语法*：
+
+[source,javascript]
+----
+if (条件) {
+    // 执行代码
+}
+----
+//@+node:swot.20260314071109.1: *5* 2. if-else 语句
+二选一。
+
+*场景*：如果下雨带伞，否则带墨镜。
+
+[source,javascript]
+----
+//@@language javascript
+let weather = "下雨";
+
+if (weather === "下雨") {
+    console.log("带伞");
+} else {
+    console.log("带墨镜");
+}
+----
+//@+node:swot.20260314071136.1: *5* 3. if-else if-else 语句
+多选一。
+
+*场景*：成绩评价系统。
+
+[source,javascript]
+----
+//@@language javascript
+let score = 75;
+
+if (score >= 90) {
+    console.log("优秀");
+} else if (score >= 60) {
+    console.log("及格");
+} else {
+    console.log("不及格，补考！");
+}
+// 输出：及格
+----
+//@+node:swot.20260313114540.41: *4* 实战演练与项目推进
+
+//@+node:swot.20260314072459.1: *5* 案例 1：闰年判断器
+*需求*：用户输入一个年份，判断是否是闰年。 
+
+*逻辑*：
+
+1. 能被 4 整除且不能被 100 整除。
+2. 或者能被 400 整除。
+
+_(这两个条件是 “或” 的关系)_
+
+*参考代码*：
+
+[source,javascript]
+----
+//@@language javascript
+let year = 2024;
+
+// 逻辑：(能被 4 整除 且 不能被 100 整除) 或者 (能被400整除)
+// % 是取余，余数为 0 就是整除
+let isLeap = (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0);
+
+if (isLeap) {
+    console.log(`${year} 是闰年`);
+} else {
+    console.log(`${year} 是平年`);
+}
+----
+//@+node:swot.20260314072653.1: *5* 案例 2：简易 ATM 取款机
+*需求*：模拟 ATM 操作。余额 1000 元。输入取款金额。 
+
+1. 如果取款金额 `>` 余额，提示“余额不足”。
+2. 如果取款金额 `<=` 0，提示“输入错误”。 
+3. 否则，取款成功，扣除余额并显示最新余额。
+
+*参考代码*：
+
+[source,javascript]
+----
+//@@language javascript
+let balance = 1000;
+let withdrawMoney = 500; // 试着改成 2000 或 -50 测试
+// let withdrawMoney = 2000; // 试着改成 2000 或 -50 测试
+// let withdrawMoney = -50; // 试着改成 2000 或 -50 测试
+
+if (withdrawMoney <= 0) {
+    console.log("取款金额必须大于0");
+}
+else if (withdrawMoney > balance) {
+    console.log("余额不足！您的余额为：" + balance);
+}
+else {
+    // 取款成功
+    balance = balance - withdrawMoney; // 余额扣除
+    console.log(`取款成功！您取了 ${withdrawMoney} 元`);
+    console.log(`当前余额：${balance} 元`);
+}
+----
+//@+node:swot.20260314072942.1: *5* 二：贯穿项目推进——《易校园》业务逻辑
+*场景*：现在我们要为《易校园》平台增加两个核心业务模块
+
+* 会员折扣
+
+* 登录验证
+//@+node:swot.20260314075724.1: *6* 步骤 1：完善项目配置
+打开 `js/main.js`，增加会员等级变量。
+
+[source,javascript]
+----
+// ... 之前的代码 ...
+//@+others
+//@+node:swot.20260314142703.1: *7* BB 增加用户级别
+//@@language javascript
+let isVIP = true;      // 是否是VIP会员
+
+let vipLevel = 1;      // VIP等级 1:普通会员 2:超级会员
+//@-others
+----
+//@+node:swot.20260314075748.1: *6* 步骤 2：实现“商品折扣计算器”*
+业务规则
+
+1. 如果是 *超级会员 (vipLevel === 2)*，打 8 折。
+
+2. 如果是 *普通会员 (vipLevel === 1)*，打 9 折。
+
+3. 如果不是会员，原价。
+
+
+.代码编写 main.js
+[source,javascript]
+----
+//@+others
+//@+node:swot.20260314142957.1: *7* BB 商品折扣计算器
+//@@language javascript
+// 定义商品原价
+let price = 100;
+
+// 计算逻辑
+let finalPrice = price; // 默认原价
+
+if (vipLevel === 2) {
+    finalPrice = price * 0.8; // 8折
+    console.log("尊贵的超级会员，您享受8折优惠！");
+}
+else if (vipLevel === 1) {
+    finalPrice = price * 0.9; // 9折
+    console.log("尊敬的会员，您享受9折优惠！");
+}
+else {
+    console.log("您暂无折扣，建议开通会员省钱哦~");
+}
+
+console.log(`原价：${price}元，折后价：${finalPrice}元`);
+//@-others
+----
+//@+node:swot.20260314075801.1: *6* 步骤 3：实现“登录身份验证”
+业务规则：
+
+* 用户必须是会员 (`isVIP === true`)
+* 并且账户余额必须大于 0 才能进入“会员专区”。
+
+
+*代码编写*：
+
+[source,javascript]
+----
+//@+others
+//@+node:swot.20260314143438.1: *7* BB 登录身份验证
+//@@language javascript
+// 利用逻辑运算符 &&
+if (isVIP && currentMoney > 0) {
+    console.log("验证通过！欢迎进入会员专属区！");
+    // 这里后续会跳转页面，现在只打印日志
+}
+else {
+    console.log("您不是会员或余额不足，无法访问该板块！");
+}
+//@-others
+----
+//@+node:swot.20260314075818.1: *6* 步骤 4：断点调试实战
+* *强制要求*：所有学生必须在浏览器中，在 `if (vipLevel === 2)` 这一行打上断点。
+
+* *操作*：
+
+1. 刷新页面。
+2. 程序暂停。
+3. 在控制台手动修改变量：`vipLevel = 1`。
+4. 点击“下一步”，观察代码走了哪个分支。
+
+_目的：让学生明白，代码是“活”的，可以通过调试改变运行轨迹。_
+//@+node:swot.20260314074703.1: *5* 作业
+[arabic]
+. *概念题*：请解释 `=`、`==`、`===` 三者的区别。为什么我们推荐使用 `===`？
+
+
+. *代码题*：编写一个程序，输入一个数字 `num`。
+  * 如果是 3 的倍数，输出“Fizz”。
+  * 如果是 5 的倍数，输出“Buzz”。
+  * 如果既是 3 的倍数又是 5 的倍数，输出“FizzBuzz”。
+  * 都不是，输出原数字。
+
+
+. *项目扩展*：在 `main.js` 中，增加一个“运费计算”逻辑。
+  * 规则：如果商品总价 (`finalPrice`) 大于 99 元，免运费；
+  * 否则收 10 元运费。
+  * 最后输出“实付金额”。
+
+
+NOTE: “断点调试” 环节至关重要，能理解“代码执行顺序”，通过断点一步一步看，能直观地展示
+`if-else` 是如何跳转的。务必亲手操作一遍断点。
+//@+node:swot.20260313114540.47: *3* Ch 3：循环结构与算法入门——让代码跑起来
+**今日目标**：
+
+1.  理解循环的意义：解决重复性工作。
+
+2.  掌握 `for` 循环的三要素，并通过断点调试看清执行轨迹。
+
+3.  学会使用 `while` 循环处理不确定次数的重复。
+
+4.  在项目中利用循环批量生成测试数据，告别手动敲数据。
+//@+node:swot.20260313114540.49: *4* 一：循环初探——为什么要循环？
+
+//@+node:swot.20260314104324.1: *5* 1. 生活中的循环
+* *场景*：操场跑圈，跑5圈。
+
+* *如果不写循环*：
+
+[source,javascript]
+----
+console.log("跑第1圈");
+console.log("跑第2圈");
+console.log("跑第3圈");
+console.log("跑第4圈");
+console.log("跑第5圈");
+----
+
+_问题_：如果要跑 100 圈或者 10000 圈呢？复制粘贴会累死人，而且代码极其丑陋。
+//@+node:swot.20260314104400.1: *5* 2. for 循环语法
+*语法结构*：
+
+[source,javascript]
+----
+for (初始化变量; 条件表达式; 操作表达式) {
+    // 循环体（重复执行的代码）
+}
+----
+
+
+**生活化解读**：
+
+*   **初始化变量**：起跑线准备（比如：圈数计数器 `i = 1`）。
+*   **条件表达式**：判断是否跑完（比如：`i <= 5` 吗？如果是，继续跑）。
+*   **操作表达式**：跑完一圈后的动作（比如：圈数加1，`i++`）。
+*   **循环体**：跑步的动作本身。
+
+
+*代码演示*：跑 5 圈
+
+[source,javascript]
+----
+//@@language javascript
+for (let i = 1; i <= 5; i++) {
+    console.log(`正在跑第 ${i} 圈`);
+}
+console.log("跑完了，累死我了！");
+----
+//@+node:swot.20260314104829.1: *4* 二：断点调试——看清循环的“心跳”
+*重点*：初学者最晕循环，不知道代码执行顺序。必须用断点调试！
+
+*实操演示*
+
+1.  在代码行号 `for (let i = 1; ...)` 处点击，打上断点。
+2.  刷新页面，代码暂停。
+3.  点击“下一步”按钮，观察：
+    * 第1次：`i` 被创建，值为1 -> 判断条件 `1<=5` (真) -> 执行循环体 -> `i` 变成 2。
+    * 第2次：判断条件 `2<=5` (真) -> 执行循环体 -> `i` 变成3。
+    * ...
+    * 最后：当 `i` 变成6 -> 判断条件 `6<=5` (假) -> **跳出循环**。
+
+
+*常见死循环（千万别写）*：
+
+[source,javascript]
+----
+// 条件永远为真，浏览器会卡死
+for (let i = 1; i > 0; i++) {
+    console.log("我停不下来啦！");
+}
+----
+
+_提示_：如果浏览器卡死，赶紧关掉标签页重开。
+//@+node:swot.20260313114540.53: *4* 三：循环实战之累加求和
+
+//@+node:swot.20260314105330.1: *5* 1. 循环的常见应用
+* *累加求和*：计算 1 到 100 的总和。
+
+*案例：1 到 100 求和*
+
+*思路*：
+
+* 需要一个“存钱罐”变量 `sum`，初始为0。
+* 每循环一次，把数字加到存钱罐里。
+
+[source,javascript]
+----
+//@@language javascript
+let sum = 0; // 存钱罐，必须放在循环外面！
+
+for (let i = 1; i <= 100; i++) {
+    // sum = sum + i;
+    sum += i; // 简写
+}
+
+console.log(`1 加到 100 的和是：${sum}`);  // 5050
+----
+//@+node:swot.20260314105441.1: *5* 2. 循环中的 continue 和 break
+* *continue*：跳过本次循环，不执行后面的代码，直接进入下一次。
+  ** _场景_：吃苹果，发现第 3 个烂了，扔掉，继续吃第 4 个。
+
+* *break*：直接结束整个循环。
+  ** _场景_：吃苹果，吃到第 3 个发现里面有半条虫子，恶心得剩下的全不吃了。
+
+
+*代码演示*：
+
+[source,javascript]
+----
+//@@language javascript
+// 吃 5 个苹果
+for (let i = 1; i <= 5; i++) {
+    if (i === 3) {
+        console.log(`第 ${i} 个苹果烂了，扔掉！`);
+        // continue; // 跳过第3次循环，不执行后面的“吃苹果”
+        // 如果是 break，整个循环就结束了，4和5都不吃了
+        break;
+    }
+    console.log(`正在吃第 ${i} 个苹果，真香~`);
+}
+----
+//@+node:swot.20260313114540.56: *4* 四：双重循环——循环里的循环
+//@+node:swot.20260314105913.1: *5* 1. 概念理解
+* 外层循环动一次，内层循环要跑完一圈。
+
+* *类比*：
+** 外层循环 = 时针（走一格）。
+** 内层循环 = 分针（走一圈）。
+//@+node:swot.20260314110006.1: *5* 2. 经典案例：九九乘法表
+逻辑
+
+* 外层 `i` 控制行数 (1 到 9)。
+* 内层 `j` 控制列数 (每行有几个公式)。
+* 规律：第 `i` 行，有 `i` 个公式。
+
+
+*代码演示*：
+
+[source,javascript]
+----
+//@@language javascript
+for (let i = 1; i <= 9; i++) {      // 控制行
+    let rowStr = "";                // 拼接一行的字符串
+    for (let j = 1; j <= i; j++) {  // 控制列
+        rowStr += `${j} x ${i} = ${i * j}\t`; // \t 是制表符，对齐用
+    }
+    console.log(rowStr);
+}
+----
+
+.运行结果
+....
+1 x 1 = 1 
+1 x 2 = 2 2 x 2 = 4 
+1 x 3 = 3 2 x 3 = 6 3 x 3 = 9 
+1 x 4 = 4 2 x 4 = 8 3 x 4 = 12 4 x 4 = 16 
+1 x 5 = 5 2 x 5 = 10 3 x 5 = 15 4 x 5 = 20 5 x 5 = 25 
+1 x 6 = 6 2 x 6 = 12 3 x 6 = 18 4 x 6 = 24 5 x 6 = 30 6 x 6 = 36 
+1 x 7 = 7 2 x 7 = 14 3 x 7 = 21 4 x 7 = 28 5 x 7 = 35 6 x 7 = 42 7 x 7 = 49 
+1 x 8 = 8 2 x 8 = 16 3 x 8 = 24 4 x 8 = 32 5 x 8 = 40 6 x 8 = 48 7 x 8 = 56 8 x 8 = 64 
+1 x 9 = 9 2 x 9 = 18 3 x 9 = 27 4 x 9 = 36 5 x 9 = 45 6 x 9 = 54 7 x 9 = 63 8 x 9 = 72 9 x 9 = 81
+....
+
+
+_教学提示_：这个代码有点难，第一次听可能晕。重点是画图解释“时针分针”关系，不强求所有人立刻能自己写出来，但必须理解执行过程。
+//@+node:swot.20260314111006.1: *5* 3. 仔细研究与理解
+//@+node:swot.20260314112706.1: *6* 代码执行逻辑流程图 (双层循环透视)
+这张图通过颜色区分了外层循环（暖色系）和内层循环（冷色系），清晰展示了代码是一步步如何运转的。
+
+[mermaid, target=img/mermaid-2026-03-14-111035, format=svg]
+....
+flowchart TD
+    classDef outer fill:#ffe4e1,stroke:#cd5c5c,stroke-width:2px;
+    classDef inner fill:#e0ffff,stroke:#4682b4,stroke-width:2px;
+    classDef action fill:#f5f5f5,stroke:#333,stroke-width:1px;
+
+    Start([开始执行]) --> OuterInit["外层（时针）: let i = 1"]:::outer
+    
+    OuterInit --> OuterCond{"外层条件判定<br> i <= 9 ?"}:::outer
+    OuterCond -- "否 (结束打印)" --> End([程序结束])
+    
+    OuterCond -- "是 (进入第 i 行)" --> RowInit["准备新的一行容器<br>let rowStr = ''"]:::action
+    RowInit --> InnerInit["内层（分针）: let j = 1"]:::inner
+    
+    InnerInit --> InnerCond{"内层条件判定<br>j <= i ?"}:::inner
+    
+    InnerCond -- "是 (拼接当前列)" --> AppendStr["公式拼装: <br>rowStr += 'j x i = ...'"]:::inner
+    AppendStr --> InnerInc["内层步进: j++"]:::inner
+    InnerInc --> InnerCond
+    
+    InnerCond -- "否 (本行拼完)" --> PrintRow["打印整行结果: <br>console.log(rowStr)"]:::action
+    PrintRow --> OuterInc["外层步进: i++"]:::outer
+    OuterInc --> OuterCond
+....
+//@+node:swot.20260314113125.1: *6* “时针与分针”运行规律图解
+这张图直观地展示了随着外层 i（时针）的变化，内层 j（分针）是如何“转圈”的。
+
+[mermaid, target=img/mermaid-2026-03-14-113311, format=svg]
+....
+flowchart LR
+    subgraph i_1 ["第 1 行 (i = 1)"]
+        direction TB
+        j1_1(("j = 1"))
+    end
+
+    subgraph i_2 ["第 2 行 (i = 2)"]
+        direction TB
+        j2_1(("j = 1")) --> j2_2(("j = 2"))
+    end
+
+    subgraph i_3 ["第 3 行 (i = 3)"]
+        direction TB
+        j3_1(("j = 1")) --> j3_2(("j = 2")) --> j3_3(("j = 3"))
+    end
+
+    subgraph i_ellipsis ["......"]
+        direction TB
+        dots("规律：外层 i 是几，<br>内层 j 就循环几次")
+    end
+
+    i_1 --> i_2 --> i_3 --> i_ellipsis
+    
+    style i_1 fill:#fff5e6,stroke:#ffb347
+    style i_2 fill:#fff5e6,stroke:#ffb347
+    style i_3 fill:#fff5e6,stroke:#ffb347
+    style i_ellipsis fill:#f9f9f9,stroke:#ccc,stroke-dasharray: 5 5
+....
+
+在配合图表讲课时，按照这个逻辑来理解：
+
+1. **引出时针分针**：“大家回想一下手表，时针（大圈）走 1 个小时，分针（小圈）是不是要转满 60 下？我们的代码也是一样的。”
+2. **对应外层 `i`**：“代码里的 `i` 就是**时针**，它走得很慢，只负责控制现在是第几行。它从 1 走到 9。”
+3. **对应内层 `j`**：“代码里的 `j` 就是**分针**，它是个劳碌命。只要时针 `i` 进了一格，分针 `j` 就要从 1 开始跑，一直跑到和 `i` 相等为止。”
+4. **实况转播**：
+  - “当 `i=1` 时，内层一看，哦，我只要跑到 1 就行了。所以第一行只有一个公式。”
+  - “当 `i=4` 时，内层叹了口气，说：‘行吧，我要从 1 跑到 4。’于是第四行就拼出了 4 个公式。”
+//@+node:swot.20260314114304.1: *6* 序列图（Sequence Diagram）展示内外层循环
+
+[plantuml, target=img/diagram-2026-03-17-145532, format=svg]
+....
+@startuml
+skinparam maxMessageSize 0
+skinparam ParticipantPadding 20
+skinparam BoxPadding 10
+
+actor "程序开始" as Start
+participant "外层循环\n(时针 i : 1 到 9)" as Outer #ffe4e1
+participant "内层循环\n(分针 j : 1 到 i)" as Inner #e0ffff
+participant "控制台\n(屏幕输出)" as Console #f5f5f5
+
+Start -> Outer: 开始执行 (i = 1)
+activate Outer
+
+== 第 1 行 (i = 1) ==
+Outer -> Inner: 启动内层 (j = 1 to 1)
+activate Inner
+Inner --> Outer: 拼接公式: "1 x 1 = 1\\t"
+deactivate Inner
+Outer -> Console: 打印第 1 行\nconsole.log()
+
+== 第 2 行 (i = 2) ==
+Outer -> Outer: i 步进 (i = 2)
+Outer -> Inner: 启动内层 (j = 1 to 2)
+activate Inner
+Inner --> Outer: 拼接公式: "1 x 2 = 2\\t"
+Inner --> Outer: 拼接公式: "2 x 2 = 4\\t"
+deactivate Inner
+Outer -> Console: 打印第 2 行\nconsole.log()
+
+== 第 3 行 (i = 3) ==
+Outer -> Outer: i 步进 (i = 3)
+Outer -> Inner: 启动内层 (j = 1 to 3)
+activate Inner
+Inner --> Outer: 拼接公式: "1 x 3 = 3\\t"
+Inner --> Outer: 拼接公式: "2 x 3 = 6\\t"
+Inner --> Outer: 拼接公式: "3 x 3 = 9\\t"
+deactivate Inner
+Outer -> Console: 打印第 3 行\nconsole.log()
+
+== 规律省略... ==
+note over Outer, Inner
+  注意观察：外层 i 每增加 1，
+  内层 j 返回公式的次数就会多 1 次。
+  这就是“外层走一格，内层转一圈”的体现。
+end note
+
+== 第 9 行 (i = 9) ==
+Outer -> Outer: i 步进 (i = 9)
+Outer -> Inner: 启动内层 (j = 1 to 9)
+activate Inner
+note right of Inner: 疯狂运转 9 次\n拼接 9 个乘法公式
+Inner --> Outer: 返回拼接好的长字符串
+deactivate Inner
+Outer -> Console: 打印最后一行\nconsole.log()
+
+deactivate Outer
+note over Start, Console: 九九乘法表打印结束
+@enduml
+....
+
+
+序列图图解亮点说明：
+
+- **生命周期块（Activate/Deactivate）：**
+图中长长的色块代表了变量的存活时间。
+观察：`i` 的色块一直贯穿全场，而 `j` 的色块是断断续续的——说明内层循环每次都会**重新启动、用完销毁**。
+  
+- **交互箭头：**
+箭头清晰地展示了字符串是如何在内层一步步拼接，最后交由外层一次性“发射”给控制台打印的。
+//@+node:swot.20260313114540.59: *4* 实战演练与项目推进（4课时）
+
+//@+node:swot.20260313114540.60: *5* 一：随堂实战案例
+
+//@+node:swot.20260314123730.1: *6* 案例 1：求偶数和
+*需求*：计算 1 到 100 之间所有偶数的和。
+
+*思路*：在循环内部加一个 `if` 判断。
+
+
+[source,javascript]
+----
+//@@language javascript
+let evenSum = 0;
+
+for (let i = 1; i <= 100; i++) {
+    if (i % 2 === 0) { // 判断是否是偶数
+        evenSum += i;
+    }
+}
+console.log(`偶数和是：${evenSum}`);
+----
+//@+node:swot.20260314123955.1: *6* 案例 2：简易 ATM 取款机（循环版）
+*需求*：之前的 ATM 只能操作一次，现在要让它一直运行，直到用户选择 “退出”。
+
+*关键技术*：`while (true)` 配合 `break`。
+
+
+[source,html]
+----
+//@+others
+//@+node:swot.20260314134143.1: *7* @clean code/examples/atm.html
+//@@language html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>简易 ATM 取款机（循环版）</title>
+    <script>
+        //@+others
+        //@+node:swot.20260314134808.1: *8* 简易 ATM 取款机（循环版）js
+        //@@language javascript
+        let balance = 1000;
+
+        while (true) {  // 死循环，一直运行
+            let choice = prompt("请选择操作：\n1. 查询余额\n2. 存款\n3. 取款\n4. 退出");
+
+            if (choice === "1") {
+                alert(`您的余额为：${balance}元`);
+            }
+            else if (choice === "2") {
+                let money = parseFloat(prompt("请输入存款金额："));
+                balance += money;
+                alert(`存款成功！余额：${balance}`);
+            }
+            else if (choice === "3") {
+                let money = parseFloat(prompt("请输入取款金额："));
+                if (money > balance) {
+                    alert("余额不足！");
+                } else {
+                    balance -= money;
+                    alert(`取款成功！余额：${balance}`);
+                }
+            }
+            else if (choice === "4") {
+                alert("感谢使用，再见！");
+                break; // 退出 while 死循环
+            }
+            else {
+                alert("输入错误，请重试！");  // 不是 1,2,3,4 选项
+            }
+        }
+        //@-others
+    </script>
+</head>
+<body>
+    <h1>简易 ATM 取款机（循环版）运行中...</h1>
+</body>
+</html>
+//@-others
+----
+
+因为使用了浏览器的内置函数 `prompt` 和 `alert`，所以例子放在网页里。
+
+_注意_：`prompt` 返回的是字符串，如果是数字操作建议用 `parseFloat` 转换。
+//@+node:swot.20260314140629.1: *5* 二：贯穿项目推进——《易校园》数据模拟
+*场景*：在真实开发中，后台接口还没写好，前端开发者需要自己模拟一些假数据来测试页面效果。
+今天我们用循环批量生成商品数据。
+
+//@+node:swot.20260314152020.1: *6* 步骤 1：定义数据结构
+.打开 `js/main.js`，定义一个空数组用来装商品。
+[source,javascript]
+----
+//@+others
+//@+node:swot.20260314150831.1: *7* BB 定义商品仓库 -> 可能会把商品实例放在此处 goodsList
+//@@language javascript
+let goodsList = [];  // 定义商品仓库
+//@-others
+----
+
+//@+node:swot.20260314152047.1: *6* 步骤 2：编写数据生成器
+.创建一个函数，用来生成指定数量的商品。
+[source,javascript]
+----
+//@+others
+//@+node:swot.20260314151306.1: *7* BB 定义生成测试商品数据函数 generateGoods(count)
+//@@language javascript
+/**
+ * 函数：生成测试商品数据
+ * 参数：count (生成多少个)
+ */
+function generateGoods(count) {
+    // 清空原数组
+    goodsList = [];
+
+    // 商品名称模板
+    const names = ["高等数学", "大学英语", "计算机网络", "二手自行车", "台灯", "风扇", "U盘"];
+            // 索引  0          1         2            3           4      5       6
+
+    for (let i = 1; i <= count; i++) {
+        // 生成一个随机商品对象 Object
+        let goods = {
+            id: i,
+            name: names[Math.floor(Math.random() * names.length)] + " (第" + i + "件)",
+            finalPrice: Math.floor(Math.random() * 100) + 10, // 10-110之间的随机价格
+            date: "2026-02-" + (Math.floor(Math.random() * 28) + 1), // 随机日期
+            isSold: Math.random() > 0.8 // 随机生成是否已售出 (80% 未售，20% 已售)
+        };
+        // 把商品推入仓库
+        goodsList.push(goods);
+    }
+    console.log(`成功生成 ${count} 条商品数据！`);
+}
+//@-others
+----
+
+*知识点解释*：
+
+* `Math.random()`：生成 0 到 1 之间的随机小数。
+
+* `Math.floor()`：向下取整（去掉小数部分）。
+
+* `goodsList.push(goods)`：把生成的对象塞进数组。虽然数组还没细讲，但这里作为容器使用，理解为“存进去”即可。
+//@+node:swot.20260314152122.1: *6* 步骤 3：调用函数并查看数据
+[source,javascript]
+----
+//@+others
+//@+node:swot.20260314151757.1: *7* BB 调用函数存入商品仓库 call generateGoods()
+//@@language javascript
+// 调用函数，生成10个商品
+generateGoods(10);
+
+// 在控制台打印查看
+console.log(goodsList);
+//@-others
+----
+
+//@+node:swot.20260314152151.1: *6* 步骤 4：简单的数据遍历（预告）
+虽然明天才讲数组，但今天可以先用循环把名字打印出来看看。
+
+[source,javascript]
+----
+//@+others
+//@+node:swot.20260314151902.1: *7* BB 循环打印商品清单预览
+//@@language javascript
+console.log("========== 商品清单预览 ==========");
+
+for (let i = 0; i < goodsList.length; i++) {
+    // 取出第 i 个商品
+    let item = goodsList[i];  // 数组索引是从 0 开始的
+    // 打印简略信息
+    console.log(`ID: ${item.id} | 名称: ${item.name} | 价格: ${item.finalPrice}元`);
+}
+//@-others
+----
+
+//@+node:swot.20260314152209.1: *6* 步骤 5：调试环节
+展开控制台中的 `Array(10)`，查看每一个对象的结构。
+*这就是未来我们要渲染到网页上的数据原材料。*
+//@+node:swot.20260313114540.64: *5* 作业
+1. **概念题**：`for` 循环的执行顺序是什么？（初始化 -> 条件 -> 循环体 -> 操作表达式）。
+
+2. **代码题**：打印 1-100 之间所有能被 3 整除的数字。
+
+3. **代码题**：求 1! + 2! + 3! + ... + 10! 的和。（阶乘：比如 3! = 1 * 2 * 3）。这需要双重循环，是一个很好的逻辑挑战。
+
+4. **项目扩展**：修改 `generateGoods` 函数，增加一个属性 `sellerName`（卖家名字），随机从 ["张三", "李四", "王五"] 中选一个。
+
+
+[TIP]
+==== 
+* 体验网页上几十个商品是用**循环**和**数据**来驱动页面的。
+* Math.random()` 的随机性会让每一次运行结果都不同，增加趣味性。
+====
+//@+node:swot.20260313114540.65: *3* Ch 4：函数与作用域——代码的“封装”艺术
+**今日目标**：
+
+1.  理解函数的作用：代码复用、逻辑封装。
+2.  掌握函数的参数与返回值。
+3.  理解变量作用域：全局变量 vs 局部变量。
+4.  完成项目核心业务逻辑的封装，重构前几天的代码。
+//@+node:swot.20260313114540.67: *4* 一：函数初探——不仅是代码块
+
+//@+node:swot.20260314153618.1: *5* 1. 为什么需要函数？
+* *现状*：前两天我们写的代码，执行一遍就结束了。如果想执行同样的逻辑（比如算折扣），必须把代码复制粘贴一遍。
+
+* *问题*：代码冗余、难以维护（改一个地方，要改十个地方）。
+
+* *解决*：把功能像“打包快递”一样封起来，贴个标签（函数名），随时调用。
+//@+node:swot.20260314153648.1: *5* 2. 函数的声明与调用
+*语法*：
+
+[source,javascript]
+----
+function 函数名() {
+    // 函数体：要封装的代码
+}
+
+函数名(); // 调用：让函数执行
+----
+
+*代码演示*：
+
+[source,javascript]
+----
+//@@language javascript
+// 1. 声明函数：定义一个“打招呼”的功能
+function sayHi() {
+    console.log("----------");
+    console.log("你好，欢迎光临！");
+    console.log("----------");
+}
+
+// 2. 调用函数：想调几次调几次
+sayHi();
+sayHi();
+// 此时控制台会打印两次问候语。
+----
+//@+node:swot.20260313114540.70: *4* 二：参数与返回值——函数的“输入”与“输出”
+**生活类比：榨汁机**
+
+*   **参数**：放入的水果。不同的水果榨出不同的汁。
+
+*   **函数体**：榨汁的过程。
+
+*   **返回值**：产出的果汁。
+
+// 这个比喻很形象！
+//@+node:swot.20260314154849.1: *5* 1. 形参与实参
+* *形参*：定义函数时的变量（占位符），相当于“投料口”。
+
+* *实参*：调用函数时传入的具体值，相当于“具体的苹果”。
+
+*代码演示*：
+
+[source,javascript]
+----
+//@@language javascript
+// 定义函数：此时 num1, num2 只是形式上的参数
+function getSum(num1, num2) {
+    console.log(`正在计算 ${num1} + ${num2}`);
+    let result = num1 + num2;
+    console.log(`结果是：${result}`);
+}
+
+// 调用函数：此时 10, 20 是实际的参数
+getSum(10, 20);  // 输出 30
+getSum(100, 50); // 输出 150
+----
+//@+node:swot.20260314155218.1: *5* 2. 返回值 return
+函数执行完后，把结果“吐”出来给调用者。使用 `return` 关键字。
+
+*重点*：
+
+1. `return` 后面的代码行不再执行（函数结束）。
+2. 如果没有 `return`，函数默认返回 `undefined`。
+
+*代码演示*：
+
+[source,javascript]
+----
+//@@language javascript
+function cook(name) {
+    console.log("开始做饭...");
+    return name + "做好了！"; // 把结果返回出去
+    console.log("这句话不会执行"); // return 后面的代码行不执行
+}
+
+// 接收返回值
+let food = cook("红烧肉");  // 用变量接收
+console.log(food); // 输出：红烧肉做好了！
+
+console.log(cook("蛋炒饭")); // 也可以直接打印
+----
+//@+node:swot.20260313114540.73: *4* 三：作用域--变量的“地盘”
+
+//@+node:swot.20260314155516.1: *5* 1. 全局变量
+* 在函数**外部**定义的变量。
+
+* *特点*：任何地方都能用，浏览器关闭才销毁。
+
+* *缺点*：容易造成全局污染（变量名冲突）。
+//@+node:swot.20260314155740.1: *5* 2. 局部变量
+* 在函数**内部**定义的变量。
+
+* *特点*：只能在函数内部使用，函数执行完就销毁。
+
+* *优点*：安全，省内存。
+
+
+*代码演示*：
+
+[source,javascript]
+----
+//@@language javascript
+let globalVar = "我是全局变量"; // 全局变量
+
+function myFunction() {
+    let localVar = "我是局部变量"; // 局部变量
+    console.log(globalVar); // 可以访问
+    console.log(localVar);  // 可以访问
+}
+
+myFunction(); // 必须调用才能看到内部逻辑
+
+console.log(globalVar); // 可以访问
+console.log(localVar);  // 报错！localVar is not defined (在外面找不到)
+----
+//@+node:swot.20260314160042.1: *5* 3. 作用域链
+变量在内部找不到，会向上一级找，直到全局。这就叫 #作用域链#。
+
+[source,javascript]
+----
+//@@language javascript
+let num = 10;
+
+function fn() {
+    let num = 20;
+    function fn2() {
+        // 输出 20 (就近原则，找离得最近的上级)
+        console.log(num);
+    }
+    fn2();
+}
+fn();
+----
+//@+node:swot.20260313114540.77: *4* 四：ES6 箭头函数
+
+//@+node:swot.20260318143446.1: *5* 更简洁的写法
+现代前端开发（Vue/React）中，箭头函数是主流。
+
+语法:
+
+[source,javascript]
+----
+const 函数名 = (参数) => {
+    // 函数体
+    return 结果;
+}
+----
+
+NOTE: 注意箭头函数没有函数提升，所以要在被调用前去声明箭头函数。
+
+*代码演示*：
+
+[source,javascript]
+----
+//@@language javascript
+// 传统写法
+function add(a, b) {
+    return a + b;
+}
+console.log('1 + 2 = ', add(1, 2));
+
+
+// 箭头函数写法
+const addArrow = (a, b) => {
+    return a + b;
+}
+console.log('1 + 2 = ', addArrow(1, 2));
+
+
+// 极简写法（当函数体只有一行 return 时，可以省略大括号和 return）
+const addSimple = (a, b) => a + b;
+console.log('1 + 2 = ', addSimple(1, 2));  // 3
+----
+//@+node:swot.20260313114540.79: *4* 实战演练与项目推进
+
+//@+node:swot.20260314160307.1: *5* 案例 1：封装计算器
+*需求*：封装四个函数：加、减、乘、除。
+
+[source,javascript]
+----
+//@@language javascript
+// 加法
+function add(x, y) {
+    return x + y;
+}
+
+let res1 = add(10, 5);
+console.log(`计算结果：${res1}`);
+
+
+// 减法
+function sub(x, y) {
+    return x - y;
+}
+let res2 = sub(10, 5);
+console.log(`计算结果：${res2}`);
+
+// ...省略乘除
+----
+//@+node:swot.20260314160416.1: *5* 案例 2：判断闰年（函数版）
+*需求*：输入年份，返回 true/false。
+
+[source,javascript]
+----
+//@@language javascript
+const isLeapYear = (year) => {
+    return (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0);
+};
+
+console.log(isLeapYear(2000)); // true   符合第二个条件
+console.log(isLeapYear(2023)); // false  都不符合
+console.log(isLeapYear(2028)); // true   符合第一个条件
+----
+//@+node:swot.20260314160754.1: *5* 案例 3：获取随机颜色（实用工具）
+*需求*：返回一个随机的颜色字符串，如 `rgb(255, 0, 0)`。
+
+[source,javascript]
+----
+//@+others
+//@+node:swot.20260314161238.1: *6* @clean code/examples/color.html
+//@@language html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>获取随机颜色</title>
+<body>
+    <script>
+        //@+others
+        //@+node:swot.20260314161358.1: *7* 设置背景颜色
+        //@@language javascript
+        function getRandomColor() {
+            let r = Math.floor(Math.random() * 256); // 0-255
+            let g = Math.floor(Math.random() * 256);
+            let b = Math.floor(Math.random() * 256);
+            return `rgb(${r}, ${g}, ${b})`;
+        }
+
+        // 使用: 需要在浏览器中执行
+        let bgColor = getRandomColor();
+        console.log('bgColor:', bgColor);
+        // document 是浏览器提供的对象
+        document.body.style.backgroundColor = bgColor;
+        //@-others
+    </script>
+</body>
+</head>
+</html>
+//@-others
+----
+//@+node:swot.20260313114540.84: *5* 贯穿项目推进——《易校园》重构升级
+**场景**：
+
+* 前面阶段的代码比较散乱，都在全局环境下。
+* 现在我们要像真正的工程师一样，将项目代码进行**模块化封装**。
+* 主要将 `generateGoods` 函数进行升级，让它调用写好的一些工具函数。
+
+
+[source,javascript]
+----
+//@@language javascript
+//@+others
+//@+node:swot.20260314165234.1: *6* 重构“商品折扣计算” calculatePrice()
+//@@language javascript
+/**
+ * 功能：计算折扣价格
+ * @param {number} originalPrice - 原价
+ * @param {number} level - 会员等级 (1 or 2)
+ * @returns {number} - 最终价格
+ */
+function calculatePrice (originalPrice, level) {
+    if (level === 2) {
+        return originalPrice * 0.8;
+    }
+    else if (level === 1) {
+        return originalPrice * 0.9;
+    }
+    else {
+        return originalPrice;
+    }
+};
+
+//@+node:swot.20260314165417.1: *6* 重构“日期格式化” getFormatDate()
+//@@language javascript
+/**
+ * 功能：获取当前格式化时间
+ * @returns {string} - 如 "2023-10-25 14:30:00"
+ */
+function getFormatDate() {
+
+    const date = new Date();
+
+    let y = date.getFullYear();
+    let m = date.getMonth() + 1; // 月份要+1
+    let d = date.getDate();
+    let h = date.getHours();
+    let min = date.getMinutes();
+    let s = date.getSeconds();
+
+    // 补零操作：如果是个位数，前面加0。使用三元运算符
+    m = m < 10 ? "0" + m : m;
+    d = d < 10 ? "0" + d : d;
+    h = h < 10 ? "0" + h : h;
+    min = min < 10 ? "0" + min : min;
+    s = s < 10 ? "0" + s : s;
+
+    return `${y}-${m}-${d} ${h}:${min}:${s}`;
+}
+
+//@+node:swot.20260314165448.1: *6* 重构“批量商品生成器” generateGoods()
+//@@language javascript
+/**
+ * 批量生成商品数据（升级版）
+ * @param {number} count
+ */
+function generateGoods(count) {
+    // 假设项目上线前批量生成一批商品的数据
+    goodsList = []; // 清空原数组
+    const names = ["高等数学", "大学英语", "计算机网络", "二手自行车", "台灯"];
+
+    for (let i = 1; i <= count; i++) {
+        // 1. 生成随机原价
+        let originalPrice = Math.floor(Math.random() * 100) + 10;
+
+        // 2. 随机会员等级 (0, 1, 2)
+        let randomLevel = Math.floor(Math.random() * 3);
+
+        // 3. 调用计算折扣函数
+        let finalPrice = calculatePrice(originalPrice, randomLevel);
+        
+        // 4. 定义商品对象
+        let goods = {
+            id: i,
+            name: names[Math.floor(Math.random() * names.length)] + "-" + i,
+            // -- new START --
+            originalPrice: originalPrice,
+            finalPrice: finalPrice,
+            createTime: getFormatDate(), // 调用时间函数
+            // -- new ENT --
+            isSold: Math.random() > 0.8 // 随机生成是否已售出 (80% 未售，20% 已售)
+        };
+
+        goodsList.push(goods);
+    }
+    console.log("商品数据生成完毕：", goodsList);
+}
+
+//@-others
+
+console.log("测试价格计算：", calculatePrice(100, 2)); // 80
+console.log("测试当前时间格式：", getFormatDate());
+console.log('测试生成商品数据');
+generateGoods(10);
+----
+
+
+对比一下**Ch 3**的代码和**Ch 4**重构后的代码。
+
+* **Ch 3**：逻辑混杂，如果我要改折扣规则，要去循环里找半天。
+
+* **Ch 4**：逻辑清晰，改折扣只需改 `calculatePrice` 函数，改时间格式只需改 `getFormatDate` 函数。
+
+* **教学重点**：这就是**“高内聚、低耦合”**的雏形。
+//@+node:swot.20260313114540.85: *5* 作业
+1. **概念题**：函数的形参和实参有什么区别？如果实参个数少于形参，多余的形参值是什么？
+
+2. **代码题**：封装一个函数 `getMax(arr)`，接收一个数组，返回数组中的最大值。（提示：需要结合循环）。
+   * 例如：`getMax([10, 20, 50, 5])` 应返回 `50`。
+
+3. **项目扩展**：封装一个函数 `checkMobile(mobile)`，验证手机号格式是否合法（简单版：长度11位，且必须以 1 开头）。
+   * 如果合法，返回 `true`。
+   * 不合法，返回 `false`。
+
+[TIP]
+====
+强调：**项目越大，函数越重要**。
+
+想象一下如果淘宝的代码都写在一个大文件里，没有函数分块，那是灾难。
+====
+//@+node:swot.20260313114540.86: *3* Ch 5：数组与常用API——数据的“仓库管理”
+**今日目标**：
+
+1.  理解数组作为“有序数据集合”的概念。
+
+2.  掌握数组的遍历方法。
+
+3.  精通 `push`、`pop`、`shift`、`unshift` 及核心方法 `splice`。
+
+4.  在项目中构建商品数据仓库，实现基础增删。
+//@+node:swot.20260313114540.88: *4* 一：数组创建与遍历
+//@+node:swot.20260314201420.1: *5* 1. 数组是什么？
+* *概念*：一个按顺序存放数据的“大柜子”，每个格子都有编号（索引），从 0 开始。
+
+* *创建方式*：
+
+[source,javascript]
+----
+//@@language javascript
+// let arr = new Array();  // （构造函数，较少用）。
+let arr = [ 1, 2, 3 ];  //（字面量，*推荐*）。
+
+console.log('arr:', arr);
+----
+//@+node:swot.20260314201954.1: *5* 2. 遍历数组
+* 数组属性: *length*：数组的长度。
+* *for循环遍历*：最经典的方式。
+
+*代码演示*：
+
+[source,javascript]
+----
+//@@language javascript
+let arr = ['苹果', '香蕉', '橘子'];
+          // 0      1      2
+
+// 访问：数组名[索引]
+console.log(arr[0]); // 苹果
+console.log(arr[3]); // undefined 越界返回未定义
+
+// 遍历
+for (let i = 0; i < arr.length; i++) {
+    console.log(`第 ${i+1} 个水果是：${arr[i]}`);
+}
+----
+//@+node:swot.20260313114540.91: *4* 二：数组操作
+[upperalpha]
+. 末尾操作（栈方法）
+
+* `push(元素)`：在末尾添加，返回新长度。
+* `pop()`：删除末尾最后一个，返回删除的元素。
+
+. 开头操作（队列方法）
+
+* `unshift(元素)`：在开头添加。
+* `shift()`：删除第一个元素。
+
+
+*代码演示*：
+
+[source,javascript]
+----
+//@@language javascript
+let nums = [10, 20, 30];
+
+// 末尾加一个 40
+nums.push(40); 
+console.log(nums); // [10, 20, 30, 40]
+
+// 删除开头的一个
+nums.shift();
+console.log(nums); // [20, 30, 40]
+----
+//@+node:swot.20260313114540.94: *4* 三：核心神器——splice
+`splice` 是数组中最强大的方法，可以实现在任意位置增、删、改。
+
+**语法**：`arr.splice(开始索引, 删除个数, 新增元素...)`
+
+[source,javascript]
+----
+//@@language javascript
+// 1. 定义数组
+let arr = ['张三', '李四', '王五', '赵六'];
+
+// 需求：删除 '李四' (索引为 1)
+arr.splice(1, 1);  // 从索引 1 开始，删 1 个
+console.log(arr);  // ['张三', '王五', '赵六']
+
+
+// 2. 插入元素
+// 需求：在 '王五' 前面插入 '钱七'
+arr.splice(1, 0, '钱七'); // 从索引 1 开始，删 0 个，插入'钱七'
+console.log(arr); // ['张三', '钱七', '王五', '赵六']
+
+
+// 3. 替换元素
+// 需求：把 '钱七' 替换成 '孙八'
+arr.splice(1, 1, '孙八'); // 从索引 1 开始，删 1 个，插入'孙八'
+console.log(arr);        // [ '张三', '孙八', '王五', '赵六' ]
+----
+//@+node:swot.20260314214949.1: *4* 四：案例演示——删除指定元素
+*需求*：数组中存储 `[10, 20, 20, 30, 20, 50]`，要求删除里面所有的 `20`。
+
+*思路*：遍历数组，如果发现元素等于 20，就 `splice` 删除它。 +
+
+IMPORTANT: 删除后索引要回退一步。
+
+
+.代码演示
+[source,javascript]
+----
+//@@language javascript
+let nums = [10, 20, 20, 30, 20, 50];
+
+for (let i = 0; i < nums.length; i++) {
+    if (nums[i] === 20) {
+        nums.splice(i, 1);  // 从索引 1 开始，删 1 个
+        i--; // 重点：删除后，后面的元素前移了，索引 i 也要减 1，否则会漏掉紧挨着的 20
+        // console.log(nums);
+    }
+}
+console.log(nums);
+----
+//@+node:swot.20260313114540.99: *4* 实战演练与项目推进
+//@+node:swot.20260314215957.1: *5* 案例：学员名单管理系统
+*需求*：使用 `prompt` 和数组方法，实现学员名单的动态管理。
+
+.@clean code/examples/students-manage.html
+[source,html]
+----
+//@+others
+//@+node:swot.20260314221249.1: *6* @clean code/examples/students-manage.html
+//@@language html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>学员名单管理系统</title>
+<body>
+    <script>
+        //@+others
+        //@+node:swot.20260314221337.1: *7* 学员名单管理系统
+        //@@language javascript
+        let students = ['张三', '李四'];
+        let name;
+
+        while (true) {
+            // prompt 是浏览器的函数，需要在浏览器环境中执行
+            let action = prompt(
+                `请选择操作：
+                1. 查看名单
+                2. 添加学员(末尾)
+                3. 删除学员(姓名)
+                4. 退出`
+            );
+            if (action === '1') {
+                alert("当前学员：" + students.join('、'));
+            } else if (action === '2') {
+                name = prompt("请输入新学员姓名：");
+                students.push(name);
+                alert("添加成功！");
+            } else if (action === '3') {
+                name = prompt("请输入要删除的学员姓名：");
+                let index = students.indexOf(name); // 查找索引
+                // let index = students.indexOf("张三"); // 查找索引
+                console.log('index:', index);
+                if (index !== -1) {
+                    // 删除索引 index 对应的元素，只删除 1 个
+                    students.splice(index, 1);
+                    alert("删除成功！");
+                } else {
+                    alert("查无此人！");
+                }
+            } else if (action === '4') {
+                break;
+            }
+        }
+        //@-others
+    </script>
+</body>
+</head>
+</html>
+//@-others
+----
+//@+node:swot.20260314222612.1: *5* 案例：数组去重算法
+**需求**：`['a', 'b', 'a', 'c', 'b']` -> `['a', 'b', 'c']`。
+
+**方法**：遍历旧数组，如果新数组里没有这个元素，就放进去。
+
+
+[source,javascript]
+----
+//@@language javascript
+let oldArr = ['a', 'b', 'a', 'c', 'b'];
+let newArr = [];
+
+for (let i = 0; i < oldArr.length; i++) {
+    // 如果没找到对应内容的索引，返回 -1
+    if (newArr.indexOf(oldArr[i]) === -1) {
+        newArr.push(oldArr[i]);
+    }
+}
+console.log(newArr);  // [ 'a', 'b', 'c' ]
+----
+//@+node:swot.20260314222935.1: *5* 贯穿项目推进——《易校园》数据仓库
+*场景*：今天我们暂时不写网页界面，而是专注于底层的数据逻辑。我们要构建一个“商品数据仓库”。
+
+编写一个专门管理商品的对象，里面的 key 封装对应的功能函数。
+
+[source,javascript]
+----
+//@@language javascript
+// 全局变量，存储所有商品
+let goodsList = [
+    { id: 1, name: "高等数学", price: 15, catetory: "书籍" },
+    { id: 2, name: "二手单车", price: 100, catetory: "运动" },
+];
+
+//@+others
+//@+node:swot.20260314232813.1: *6* BB 专门管理商品的对象 GoodsDB = {}
+//@@language javascript
+const GoodsDB = {
+    //@+others
+    //@+node:swot.20260314233406.1: *7* 1. 添加商品 add
+    //@@language javascript
+    add: function(name, price, category) {
+        // 自己写比较 low 的小算法
+        // 实际开发中，比如使用关系型数据库，则会默认使用数据库表中自动 id
+        // 生成ID：取数组最后一个元素的ID + 1，如果数组为空则从 1 开始
+        let id = goodsList.length > 0 
+            ? goodsList[goodsList.length - 1].id + 1
+            : 1;
+
+        let newGoods = {
+            id:       id,
+            name:     name,
+            price:    price,
+            category: category,
+            pubTime: "2026-03-20 10:16:40"  // publishTime
+        };
+
+        goodsList.push(newGoods);
+
+        console.log(`商品 ${name} 添加成功！`);
+    },
+    //@+node:swot.20260314233347.1: *7* 2. 删除商品 deleteById
+    //@@language javascript
+    deleteById: function(id) {
+        // 遍历查找索引，默认值为 -1，代表默认无商品
+        let index = -1;
+
+        for (let i = 0; i < goodsList.length; i++) {
+            if (goodsList[i].id === id) {
+                index = i;
+                break;  // 退出循环以节省时间
+            }
+        }
+        // 也可以用 findIndex 方法（明天的内容）
+
+        // 找到商品
+        if (index !== -1) {
+            let delName = goodsList[index].name;
+            goodsList.splice(index, 1);
+            console.log(`商品【${delName}】已删除！`);
+        }
+        // 未找到商品
+        else {
+            console.log("未找到该 ID 的商品！");
+        }
+    },
+    //@+node:swot.20260314233318.1: *7* 3. 打印列表 show
+    //@@language javascript
+    show: function() {
+        // console.table 可以用表格形式展示数组对象，非常直观
+        console.table(goodsList);
+    }
+    //@-others
+};
+//@+node:swot.20260314234349.1: *6* 测试 GoodsDB 操作数据
+GoodsDB.show();
+
+GoodsDB.add("大学英语", 10, "书籍");
+
+GoodsDB.deleteById(1);
+
+GoodsDB.show();
+//@-others
+----
+
+//@+node:swot.20260314215818.1: *5* 作业
+[arabic]
+. *概念题*：`splice(1, 1)` 和 `splice(1, 0, 'x')` 分别代表什么操作？
+
+. *代码题*：编写一个函数 `clearZeros(arr)`，删除数组中所有的 `0`。
+
+. *项目扩展*：在 `GoodsDB` 中增加一个 `updateById` 方法，传入 id 和新的价格，修改商品的价格。
+//@+node:swot.20260313114540.105: *3* Ch 6：数组高阶API与对象基础——数据处理的利器
+**今日目标**：
+
+1. 掌握 `forEach`、`filter`、`map`、`some` 等高阶函数。
+
+2. 理解对象与 `this` 的基本概念。
+
+3. 使用 `Math` 和 `Date` 处理随机数与时间。
+
+4. 实现商品筛选与时间格式化。
+//@+node:swot.20260313114540.107: *4* 一：数组高阶方法——告别 for 循环
+
+//@+node:swot.20260315000515.1: *5* 1. forEach 迭代
+* 作用：遍历数组，没有返回值。
+* 语法：`arr.forEach((item, index) => {...})`
+
+
+*代码演示*：
+
+[source,javascript]
+----
+//@@language javascript
+let arr = [10, 20, 30];
+
+arr.forEach((item, index) => {
+    console.log(`索引：${index}，值：${item}`);
+});
+----
+//@+node:swot.20260315000705.1: *5* 2. filter 过滤（非常常用）
+* 作用：筛选符合条件的元素，*返回新数组*。
+* 语法：`return 条件`。如果只有一条语句，那么 return 可以省略。
+
+*代码演示*：
+
+[source,javascript]
+----
+//@@language javascript
+let scores = [45, 88, 92, 30, 60];
+
+// 筛选出及格的分数: return item >= 60;
+let passScores = scores.filter(item => item >= 60);
+console.log(passScores); // [88, 92, 60]
+----
+//@+node:swot.20260313114540.110: *4* 二：map 与 some
+
+//@+node:swot.20260315071312.1: *5* 1. map 映射
+* 作用：对数组每个元素进行处理，*返回新数组*。
+
+*代码演示*：
+
+[source,javascript]
+----
+//@@language javascript
+let prices = [10, 20, 30];
+
+// 所有价格打 8 折
+let newPrices = prices.map(item => item * 0.8);
+console.log(newPrices); // [8, 16, 24]
+----
+//@+node:swot.20260315074831.1: *5* 2. some 查找
+* 作用：查找数组中是否存在满足条件的元素，返回 `true` 或 `false`。
+
+*代码演示*：
+
+[source,javascript]
+----
+//@@language javascript
+let nums = [1, 3, 5, 7];
+// let nums = [1, 3, 5, 7, 8];
+
+// 判断是否有偶数
+let hasEven = nums.some(item => item % 2 === 0);
+
+console.log(hasEven); // false
+----
+//@+node:swot.20260313114540.113: *4* 三：对象基础与 this
+对象里不仅可以存数据，还可以存函数。
+
+[source,javascript]
+----
+//@@language javascript
+let student = {
+    name: "张三",
+    // 属性 study 对应的值是匿名方法
+    study: function(book) {
+        console.log(`${this.name} 正在学习 ${book}`);
+    }
+};
+
+student.study("JavaScript"); // this 指向 student 对象
+student.study("高等数学");    // this 指向 student 对象
+----
+
+
+* 谁调用这个函数，`this` 就指向谁。
+* 这里的 `student.study()` 是 `student` 调用的，所以 `this` 是 `student`。
+
+//@+node:swot.20260313114540.116: *4* 四：内置对象 Math 与 Date
+
+//@+node:swot.20260315075649.1: *5* 1. Math 对象
+JavaScript 随机整数生成指南
+
+* `Math.random()`：[0, 1) 随机数。
+* `Math.floor()`：向下取整。
+
+* *公式*：生成 `[min, max]` 随机整数。
+  ** `Math.floor( Math.random() * (max - min + 1) ) + min`
+
+[upperalpha]
+. 公式分解说明
++
+这个公式的逻辑可以分为三个核心步骤，本质是一个**“缩放 + 平移”**的过程：
+
+* 确定长度 `(max - min + 1)`：
+  ** `Math.random()` 默认生成 `[0, 1)` 之间的浮点数。乘以这个长度，可以将范围扩展为 `[0, max - min + 1)`。
+  ** 例如，想生成 5 到 10 之间的数，长度就是 `10 - 5 + 1 = 6`。
+
+* 向下取整 `Math.floor()`：
+  ** 将产生的随机浮点数转换成整数。
+  ** 由于 `Math.random()` 永远拿不到 1，所以 `Math.floor` 后的结果最大只会是 `max - min`。
+
+* 平移起点 `+ min`：
+  ** 将原本从 0 开始的范围整体向右移动到 `min`。
+  ** 这样原本的 0 变成了 `min`，原本的 `max - min` 变成了 `max`。
+//@+node:swot.20260320105114.1: *6* 模拟掷骰子 js
+实战示例：模拟掷骰子
+假设我们需要模拟一个 6 面骰子的投掷（即生成 `[1, 6]` 之间的随机整数）。
++
+[source,javascript]
+----
+//@@language javascript
+/**
+ * 获取 [min, max] 范围内的随机整数
+ */
+function getRandomInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+// 示例：掷骰子
+const min = 1;
+const max = 6;
+const result = getRandomInt(min, max);
+
+console.log(`你掷出的点数是: ${result}`);
+----
+
+NOTE: 该公式包含最小值和最大值（即闭区间）。如果你只需要不包含最大值的半开区间，公式可以简化为: +
+`Math.floor(Math.random() * (max - min)) + min`
+//@+node:swot.20260315082235.1: *5* 2. Date 对象
+* `new Date()`：获取当前时间。
+
+* `getFullYear()`, `getMonth()` (0-11), `getDate()`。
+
+*案例：格式化时间*
+
+[source,javascript]
+----
+//@@language javascript
+function getNowTime() {
+    let date = new Date();
+    let y = date.getFullYear();
+    let m = date.getMonth() + 1; // 记得 +1
+    let d = date.getDate();
+    return `${y}年 ${m}月 ${d}日`;
+}
+console.log(getNowTime());  // 2026年 3月 20日
+----
+//@+node:swot.20260313114540.119: *4* 实战演练与项目推进（4课时）
+
+//@+node:swot.20260313114540.120: *5* 一：随堂实战案例
+//@+node:swot.20260315083223.1: *6* 案例：随机点名器
+*需求*：有一个学生数组，随机抽取一名学生。
+
+[source,javascript]
+----
+//@@language javascript
+let students = ["张三", "李四", "王五", "赵六"];
+let index = Math.floor(Math.random() * students.length);  // 随机值 0,1,2,3
+
+console.log(`幸运儿是：${students[index]}`);
+----
+//@+node:swot.20260315083553.1: *6* 案例：商品价格筛选
+*需求*：筛选出价格大于 100 的商品。
+
+[source,javascript]
+----
+//@@language javascript
+let goods = [
+    { name: "手机", price: 2000 },
+    { name: "耳机", price: 99 },
+    { name: "充电宝", price: 150 }
+];
+
+let expensive = goods.filter(item => item.price > 100);
+console.log("昂贵商品：", expensive);
+
+// 昂贵商品： [ { name: '手机', price: 2000 }, { name: '充电宝', price: 150 } ]
+----
+//@+node:swot.20260315083830.1: *5* 二：贯穿项目推进——《易校园》筛选与时间
+*场景*：完善项目的数据处理功能，使其具备“搜索”和“人性化时间显示”能力。
+
+//@+node:swot.20260315085052.1: *6* 步骤 1：实现商品筛选功能
+在数据层面编写筛选逻辑。
+
+[source,javascript]
+----
+//@@language javascript
+// 测试代码
+let goodsList = [];
+//@+others
+//@+node:swot.20260314232813.1: *7* BB 专门管理商品的对象 GoodsDB = {}
+//@@language javascript
+const GoodsDB = {
+    //@+others
+    //@+node:swot.20260314233406.1: *8* 1. 添加商品 add
+    //@@language javascript
+    add: function(name, price, category) {
+        // 自己写比较 low 的小算法
+        // 实际开发中，比如使用关系型数据库，则会默认使用数据库表中自动 id
+        // 生成ID：取数组最后一个元素的ID + 1，如果数组为空则从 1 开始
+        let id = goodsList.length > 0 
+            ? goodsList[goodsList.length - 1].id + 1
+            : 1;
+
+        let newGoods = {
+            id:       id,
+            name:     name,
+            price:    price,
+            category: category,
+            pubTime: "2026-03-20 10:16:40"  // publishTime
+        };
+
+        goodsList.push(newGoods);
+
+        console.log(`商品 ${name} 添加成功！`);
+    },
+    //@+node:swot.20260314233347.1: *8* 2. 删除商品 deleteById
+    //@@language javascript
+    deleteById: function(id) {
+        // 遍历查找索引，默认值为 -1，代表默认无商品
+        let index = -1;
+
+        for (let i = 0; i < goodsList.length; i++) {
+            if (goodsList[i].id === id) {
+                index = i;
+                break;  // 退出循环以节省时间
+            }
+        }
+        // 也可以用 findIndex 方法（明天的内容）
+
+        // 找到商品
+        if (index !== -1) {
+            let delName = goodsList[index].name;
+            goodsList.splice(index, 1);
+            console.log(`商品【${delName}】已删除！`);
+        }
+        // 未找到商品
+        else {
+            console.log("未找到该 ID 的商品！");
+        }
+    },
+    //@+node:swot.20260314233318.1: *8* 3. 打印列表 show
+    //@@language javascript
+    show: function() {
+        // console.table 可以用表格形式展示数组对象，非常直观
+        console.table(goodsList);
+    }
+    //@-others
+};
+//@+node:swot.20260315085646.1: *7* BB 筛选商品 filterByCategory(category)
+//@@language javascript
+// 筛选特定“类别”的商品
+function filterByCategory(category) {
+    if (category === "全部") {
+        return goodsList;  // 跳出本函数
+    }
+    // 使用 filter
+    return goodsList.filter(
+        item => item.category === category
+    );
+}
+
+//@+node:swot.20260315104339.1: *7* 测试筛选商品
+//@@language javascript
+let books = filterByCategory("书籍");
+console.log("所有书籍类商品：", books);
+//@-others
+
+// 为了能够测试筛选功能，先添加 3 个商品
+GoodsDB.add("高等数学", 15, "书籍");
+GoodsDB.add("台灯", 30, "生活");
+GoodsDB.add("线性代数", 10, "书籍");
+
+books = filterByCategory("书籍");
+console.log("所有书籍类商品：", books);
+----
+//@+node:swot.20260315085112.1: *6* 步骤 2：格式化商品发布时间
+*需求*：显示“刚刚”、“3分钟前”、“2023-10-01” 这种格式。
+
+[source,javascript]
+----
+//@@language javascript
+//@+others
+//@+node:swot.20260315101941.1: *7* BB 格式化商品发布时间 formatTime()
+//@@language javascript
+/**
+    dateStr: 字符串，商品的发布日期
+ */
+function formatTime(dateStr) {
+
+    // 假设传入的发布时间是日期字符串
+    let pubTime = new Date(dateStr).getTime(); // 发布时间的毫秒数
+    // console.log('pubTime:', pubTime);  // 1773541000000
+    
+    // 当前时间的毫秒数，模拟用户现在点击网页浏览的时间
+    let now = Date.now();  // 1773989576083
+    let diff = (now - pubTime) / 1000; // 转换成秒差值
+
+    if (diff < 60) {
+        return "刚刚";
+    } else if (diff < 3600) {
+        return Math.floor(diff / 60) + "分钟前";
+    } else if (diff < 3600 * 24) {
+        return Math.floor(diff / 3600) + "小时前";
+    } else {
+        // 超过 1 天，显示具体日期
+        let d = new Date(dateStr);  // dateStr = "2026-03-15 10:16:40"
+        return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+    }
+}
+//@-others
+console.log(formatTime("2026-03-15 10:16:40"));
+----
+//@+node:swot.20260315082740.1: *5* 作业
+[arabic]
+. *概念题*：`filter` 和 `forEach` 的区别是什么？ `filter` 会改变原数组吗？
+
+. *代码题*：有一个数组 `[10, 20, 30, 40, 50]`，使用 `map` 将其转换成 `['价格10元', '价格20元', ...]` 的字符串数组。
+
+. *项目扩展*：实现一个 `search(keyword)` 函数，输入关键字，在 `goodsList` 中查找名称包含该关键字的商品。
+  ** 提示：使用字符串的 `indexOf` 或 `includes` 方法配合 `filter`
+//@+node:swot.20260313114540.125: *3* Ch 7：综合数据练习与面向对象——构建代码的“骨架”
+**今日目标**：
+
+1.  理解对象数组这一前端最核心的数据结构。由对象组成的数组。
+
+2.  掌握 ES6 `class` 类语法，实现面向对象编程。
+
+3.  完成“斗地主发牌”综合案例。
+
+4.  使用类重构易校园项目数据结构。
+//@+node:swot.20260313114540.127: *4* 一：复杂数据结构——对象数组
+真实世界的数据往往是复杂的。比如“学生名单”，不仅要有名字，还要有年龄、分数。
+
+* 数组：有序列表。
+* 对象：属性描述，对象由属性和值组成。
+* 对象数组：把对象放进数组里，既有顺序，又有详细属性。
+
+*代码演示*：
+
+[source,javascript]
+----
+//@@language javascript
+let students = [
+    { name: "张三", age: 18, score: 90 },  // 索引 0
+    { name: "李四", age: 19, score: 80 },  // 索引 1
+    { name: "王五", age: 18, score: 95 }   // 索引 2
+];
+
+// 访问李四的分数，两种方式
+console.log(students[1].score);    // 80
+console.log(students[1]["score"]); // 80
+
+// 遍历数组
+students.forEach(item => {
+    console.log(`${item.name} 的分数是 ${item.score}`);
+});
+----
+//@+node:swot.20260313114540.129: *4* 二：ES6 面向对象 Class 关键字
+
+//@+node:swot.20260313114540.130: *5* 1. 面向过程 vs 面向对象
+* **面向过程**：关注“怎么一步步做”（之前的代码）。
+
+* **面向对象**：关注“谁来做”。把功能封装成“类”，生成“对象(实例)”去干活。
+  ** 类 class：相当于造汽车的图纸。
+  ** 对象(也叫实例) instance: 相当于制造出来的某辆具体的汽车。
+//@+node:swot.20260315124025.1: *5* 2. Class 类的语法
+类是制造对象的“模具/图纸”。
+
+.代码演示
+[source,javascript]
+----
+//@@language javascript
+//@+others
+//@+node:swot.20260315145013.1: *6* class Person
+//@@language javascript
+class Person {
+    // 提前声明私有属性（在 JS 中，私有属性必须提前声明，用 # 表示私有属性）
+    #name;
+    #age;
+
+    // 构造函数：new 的时候自动执行，用接收到的参数来初始化类的属性
+    constructor(name, age) {  // 形式参数，可以自己随便命名
+        this.#name = name;
+        this.#age = age;  // 直接赋值，不会通过 setter 进行校验
+        // this.age = age;  // 会通过 setter 进行校验
+    }
+
+    // 公有方法：作为访问私有属性的接口，不需要写 function
+    sayHello() {
+        console.log(`大家好，我是${this.#name}，今年${this.#age}岁`);
+    }
+
+    // --- Getter/Setter 像 Java 一样控制访问逻辑 ---
+    // 可以访问属性值
+    get name() { return this.#name }
+    get age() { return this.#age; }
+    // 可以修改属性值
+    set age(value) {
+        if (value < 0) {
+            console.error("年龄不能为负数!");
+            return;
+        }
+        this.#age = value;
+    }
+}
+//@-others
+
+// 使用类创建对象
+let p1 = new Person("张三", 20);
+let p2 = new Person("李四", 49);
+
+p1.sayHello();
+p2.sayHello();
+
+console.log('p1.age:', p1.age);
+p1.age = 51;
+console.log('p1.age:', p1.age);
+----
+//@+node:swot.20260315152906.1: *4* 三：继承 extends 关键字
+子类可以继承父类的属性和方法，并可以扩展自己的属性和方法。
+
+*代码演示*：
+
+[source,javascript]
+----
+//@@language javascript
+//@+others
+//@+node:swot.20260315145013.1: *5* class Person
+//@@language javascript
+class Person {
+    // 提前声明私有属性（在 JS 中，私有属性必须提前声明，用 # 表示私有属性）
+    #name;
+    #age;
+
+    // 构造函数：new 的时候自动执行，用接收到的参数来初始化类的属性
+    constructor(name, age) {  // 形式参数，可以自己随便命名
+        this.#name = name;
+        this.#age = age;  // 直接赋值，不会通过 setter 进行校验
+        // this.age = age;  // 会通过 setter 进行校验
+    }
+
+    // 公有方法：作为访问私有属性的接口，不需要写 function
+    sayHello() {
+        console.log(`大家好，我是${this.#name}，今年${this.#age}岁`);
+    }
+
+    // --- Getter/Setter 像 Java 一样控制访问逻辑 ---
+    // 可以访问属性值
+    get name() { return this.#name }
+    get age() { return this.#age; }
+    // 可以修改属性值
+    set age(value) {
+        if (value < 0) {
+            console.error("年龄不能为负数!");
+            return;
+        }
+        this.#age = value;
+    }
+}
+//@+node:swot.20260315161843.1: *5* class Student extends Person
+//@@language javascript
+// Student 类继承 Person 类
+class Student extends Person {
+    #score;
+
+    // 构造方法
+    constructor(name, age, score) {
+        super(name, age);   // 必须先调用父类的构造函数
+        this.#score = score; // 扩展自己的属性
+    }
+
+    // 扩展自己的方法
+    study() {
+        console.log(`${this.name} 正在学习，考了 ${this.#score} 分`);
+    }
+}
+//@-others
+
+let s1 = new Student("小明", 18, 100);
+s1.sayHello(); // 继承来的方法
+s1.study();    // 自己的方法
+----
+//@+node:swot.20260313114540.134: *4* 四：面向对象思想总结
+用“造车”的例子总结。
+
+*  Class：图纸。
+
+*  Constructor：造车时的初始化（颜色、品牌）。
+
+*  new：工厂生产线，造出一辆车。
+
+*  Method：车的功能（跑、停）。
+//@+node:swot.20260313114540.135: *4* 实战演练与项目推进
+
+//@+node:swot.20260315165114.1: *5* 案例 1：小球类
+*需求*：定义一个小球类，有颜色、大小属性，有移动的方法。
+
+[source,javascript]
+----
+//@@language javascript
+class Ball {
+    constructor(color, size) {
+        this.color = color;
+        this.size = size;
+        this.x = 0;
+        this.y = 0;
+    }
+
+    move(newX, newY) {
+        this.x = newX;
+        this.y = newY;
+        console.log(`颜色为 ${this.color} 的球移动到了 (${this.x}, ${this.y})`);
+    }
+
+    changeColor(newColor) {
+        this.color = newColor;
+        console.log(`颜色变为了：${this.color}`);
+    }
+}
+
+let ball1 = new Ball("red", 10);
+ball1.move(100, 200);
+ball1.changeColor("blue");
+----
+//@+node:swot.20260315165518.1: *5* 案例 2：斗地主发牌逻辑（综合练习）
+*需求*：
+
+[arabic]
+. 生成 54 张牌。
+. 洗牌（乱序）。
+. 发牌（3 个玩家，留 3 张底牌）。
+
+
+*核心逻辑*：
+
+[source,javascript]
+----
+//@+others
+//@+node:swot.20260315165637.1: *6* 斗地主发牌逻辑 js
+//@@language javascript
+// 1. 定义牌组
+let cards = [];
+let colors = ['♠', '♥', '♣', '♦'];
+let nums = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+
+// 生成一副牌
+for (let i = 0; i < colors.length; i++) {
+    for (let j = 0; j < nums.length; j++) {
+        cards.push(colors[i] + nums[j]);
+    }
+}
+cards.push('大王', '小王');  // 一副新牌生成了
+// console.log('cards:', cards);
+
+// 2. 洗牌
+// 原理：遍历数组，随机抽取一张牌与当前位置交换
+for (let i = 0; i < cards.length; i++) {
+    // 生成 0~53 之间的正整数
+    let randomIndex = Math.floor(Math.random() * cards.length);
+    // 交换：通过数组解构赋值（Array Destructuring）
+    [cards[i], cards[randomIndex]] = [ cards[randomIndex], cards[i] ];
+    // 第i张牌  随机抽出的一张牌           随机抽出的一张牌       第 i 张牌   交换位置
+}
+
+// 3. 发牌
+let player1 = cards.slice(0, 17);
+let player2 = cards.slice(17, 34);
+let player3 = cards.slice(34, 51);
+let dipai = cards.slice(51);  // 3张底牌
+
+console.log("玩家1：", player1);
+console.log("玩家2：", player2);
+console.log("玩家3：", player3);
+console.log("底牌：", dipai);
+//@-others
+----
+//@+node:swot.20260315172547.1: *5* 贯穿项目推进——《易校园》用类重构
+*场景*：使用面向对象思想，使项目代码规范化。不再是零散的函数，而是“类”和“对象”。
+
+[source,javascript]
+----
+//@@language javascript
+//@+others
+//@+node:swot.20260315172926.1: *6* BB 定义商品类 class Product
+//@@language javascript
+class Product {
+    #isSold = false;
+    // 类构造方法
+    constructor(id, name, originalPrice, finalPrice, category) {
+        this.id = id;
+        this.name = name;
+        this.originalPrice = originalPrice;
+        this.finalPrice = finalPrice;
+        this.category = category;
+        this.pubTime = getFormatDate();
+    }
+
+    // 方法：获取详情描述
+    getInfo() {
+        return `[${this.category}] ${this.name} - ￥${this.finalPrice}`;
+    }
+
+    // 方法：打折
+    discount(randomLevel) {
+        this.finalPrice = calculatePrice(this.originalPrice, randomLevel);
+        console.log(`${this.name} 打折后价格：${this.finalPrice}`);
+    }
+    
+    // stter：商品是否已售，这样调用 setter: 实例.isSold = true
+    set isSold(status) {
+        this.#isSold = status;
+    }
+}
+//@+node:swot.20260315173009.1: *6* BB 定义用户类 class User
+//@@language javascript
+class User {
+    constructor(username, password) {
+        this.username = username;
+        this.password = password;
+        this.cart = []; // 购物车，初始为空
+    }
+
+    // 添加商品到购物车
+    addToCart(product) {
+        this.cart.push(product);
+        console.log(`${this.username} 将 ${product.name} 加入了购物车`);
+    }
+
+    // 查看购物车总额
+    getTotal() {
+        let sum = 0;
+        this.cart.forEach(item => sum += item.finalPrice || 0);
+        return sum;
+    }
+}
+
+//@+node:swot.20260315182652.1: *6* BB 重构“批量数据生成器” generateGoods() with Product
+//@@language javascript
+/**
+ * 生成商品数据（Product类版本）
+ * @param {number} count
+ */
+function generateGoods(count) {
+    goodsList = []; // 清空原数组
+    const names = ["高等数学", "大学英语", "计算机网络", "二手自行车", "台灯"];
+    const categories = ["分类一", "分类二", "分类三"];
+
+    for (let i = 1; i <= count; i++) {
+        // 1. 生成随机原价
+        let originalPrice = Math.floor(Math.random() * 100) + 10;
+
+        // 2. 随机会员等级 (0, 1, 2)
+        let randomLevel = Math.floor(Math.random() * 3);
+
+        // 3. 调用计算折扣函数
+        let finalPrice = calculatePrice(originalPrice, randomLevel);
+
+        // -- new 使用 Product 重构了 --
+        let product = new Product(
+            i,  // id
+            names[Math.floor(Math.random() * names.length)] + "-" + i,
+            originalPrice,
+            finalPrice,
+            categories[Math.floor(Math.random() * categories.length)]
+        );
+
+        goodsList.push(product);
+    }
+    console.log("商品数据生成完毕：", goodsList);
+}
+
+//@+node:swot.20260315193508.1: *6* BB 重构管理商品的对象 GoodsDB = {} -> change add to use Product
+//@@language javascript
+const GoodsDB = {
+    //@+others
+    //@+node:swot.20260315193508.2: *7* 1. 添加商品 add -> new 使用 Product 重构了
+    //@@language javascript
+    add: function(name, price, category) {
+        // 生成ID：取数组最后一个元素的ID + 1，如果数组为空则从1开始
+        let id = goodsList.length > 0 
+            ? goodsList[goodsList.length - 1].id + 1
+            : 1;
+
+        let product = new Product(
+            id,
+            name,
+            price,
+            price * 0.8,  // 默认打 8 折，想改再调用 Product.discount()
+            category
+        );
+
+        goodsList.push(product);
+
+        console.log(`商品【${name}】添加成功！`);
+    },
+    //@+node:swot.20260315193508.3: *7* 2. 删除商品 deleteById
+    //@@language javascript
+    deleteById: function(id) {
+        // 遍历查找索引
+        let index = -1;
+
+        for (let i = 0; i < goodsList.length; i++) {
+            if (goodsList[i].id === id) {
+                index = i;
+                break;
+            }
+        }
+        // 也可以用 findIndex 方法（明天的内容）
+
+        if (index !== -1) {
+            let delName = goodsList[index].name;
+            goodsList.splice(index, 1);
+            console.log(`商品【${delName}】已删除！`);
+        }
+        else {
+            console.log("未找到该ID的商品！");
+        }
+    },
+    //@+node:swot.20260315193508.4: *7* 3. 打印列表 show
+    //@@language javascript
+    show: function() {
+        // console.table 可以用表格形式展示数组对象，非常直观
+        console.table(goodsList);
+    }
+    //@-others
+};
+//@-others
+
+// 创建用户
+let u1 = new User("zhangsan", "123456");
+
+// 创建商品
+let p1 = new Product(1, "高等数学", 15, "书籍");
+let p2 = new Product(2, "二手吉他", 200, "乐器");
+
+console.log(p1.getInfo());
+console.log(p2.getInfo());
+
+// 用户操作
+u1.addToCart(p1);
+u1.addToCart(p2);
+
+// console.log('u1.cart:', u1.cart);
+console.log(`购物车总额：${u1.getTotal()} 元`);
+----
+//@+node:swot.20260313114540.140: *5* 作业
+[upperalpha]
+. **概念题**：构造函数 `constructor` 是做什么用的？`this` 在类里面指向谁？
+
+.  **代码题**：编写一个“矩形”类 `Rectangle`。
+   * 属性：宽、高。
+   * 方法：计算面积 `getArea()`，计算周长 `getPerimeter()`。
+
+.  **项目扩展**：给 `User` 类增加一个 `buy()` 方法，模拟购买流程（扣除余额，清空购物车）。 +
+   思考：如果余额不足怎么办？（用 `if` 判断）。
+
+
+[TIP]
+====
+* 面向对象对于初学者来说思维跨度较大。
+* “斗地主发牌”案例非常有趣且综合性强，重点在于理解数组的操作。
+* “以后工作写 Vue 或 React，本质上就是在定义各种各样的组件，其实就是现在的类。”
+====
+//@+node:swot.20260313114540.141: *3* Ch 8：DOM 基础与样式操作——让网页“动”起来
+**今日目标**：
+
+* 理解 DOM 树结构，搞清楚元素之间的父子关系。
+
+* 学会使用 `querySelector` 精准捕捉页面元素。
+
+* 掌握修改文字内容和样式的基本方式。
+
+* 在项目中实现商品卡片的动态样式变化。
+//@+node:swot.20260313114540.143: *4* 一：DOM 树与节点关系
+
+//@+node:swot.20260313114540.144: *5* 1. 什么是 DOM ？
+* Document Object Model（文档对象模型）。
+
+* 大白话解释：浏览器加载 HTML 时，会把 HTML 里的标签、文字、图片都变成一个个的“对象”，这些对象像树杈一样连在一起，这就叫 DOM 树。
+
+* 为什么学它？：JS 想要操作网页（改文字、改颜色），必须先在树里找到这个“对象”。
+//@+node:swot.20260315212713.1: *5* 2. 节点关系
+把 DOM 树想象成家谱：
+
+* *父节点*：直接包裹你的元素。
+
+* *子节点*：你直接包裹的元素。
+
+* *兄弟节点*：和你同级、同一个父元素的元素。
+
+
+*代码演示*：
+
+[source,html]
+----
+//@+others
+//@+node:swot.20260315213141.1: *6* @clean code/examples/dom-relations.html
+//@@language html
+//@@language xml
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>节点关系</title>
+</head>
+<body>
+    //@+<< mybody >>
+    //@+node:swot.20260324143209.1: *7* << mybody >>
+    <div class="father">
+        <div class="son">儿子</div>
+        <div class="daughter">女儿</div>
+    </div>    
+
+    <script>
+        let son = document.querySelector('.son');
+
+        // 找父节点
+        console.log(son.parentNode); // <div class="father">...
+
+        // 找兄弟节点 (nextElementSibling 下一个兄弟)
+        console.log(son.nextElementSibling); // <div class="daughter">...
+    </script>
+    //@-<< mybody >>
+</body>
+</html>
+//@-others
+----
+//@+node:swot.20260313114540.146: *4* 二：获取元素——querySelector 全家桶
+以前我们用 `document.getElementById('id')`，太长了，而且只能用 ID。
+
+现在我们学现代方法，**就像写 CSS 一样**来选元素。
+
+//@+node:swot.20260315213444.1: *5* 1. 获取单个元素
+语法：`document.querySelector('选择器')`。
+
+* 返回：第一个匹配的元素。如果没有，返回 `null`。
+
+
+.代码实例
+[source,html]
+----
+//@+others
+//@+node:swot.20260315214820.1: *6* @clean code/examples/querySelector.html
+//@@language html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>querySelector 示例</title>
+    <style>
+        .highlight { color: red; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <nav id="nav">欢迎来到我的网页</nav>
+
+    <ul class="list">
+        <li class="item">HTML 基础</li>
+        <li class="item">CSS 样式</li>
+        <li class="item">JavaScript 逻辑</li>
+    </ul>
+
+    <script>
+        //@+others
+        //@+node:swot.20260315215341.1: *7* querySelector
+        //@@language javascript
+        // 1. 选 ID (#nav)
+        let nav = document.querySelector('#nav');
+        nav.style.color = 'blue';
+
+        // 2. 选类名 (.item) -> 注意：只会选中第一个（HTML 基础）
+        let firstItem = document.querySelector('.item');
+        firstItem.className = 'highlight';
+
+        // 3. 选标签 (li) -> 同样只会选中第一个
+        let firstLi = document.querySelector('li');
+        console.log('选中的标签内容是：' + firstLi.textContent);
+        //@-others
+    </script>
+</body>
+</html>
+//@-others
+----
+//@+node:swot.20260315213708.1: *5* 2. 获取所有元素
+语法：`document.querySelectorAll('选择器')`。
+
+* 返回：一个伪数组。即使只有一个元素，也是数组。要想操作每一个，必须遍历！
+
+
+.代码实例
+[source,html]
+----
+//@+others
+//@+node:swot.20260315220933.1: *6* @clean code/examples/querySelectorAll.html
+//@@language html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>querySelector 示例</title>
+    <style>
+        .highlight { color: red; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <nav id="nav">欢迎来到我的网页</nav>
+
+    <ul class="list">
+        <li class="item">HTML 基础</li>
+        <li class="item">CSS 样式</li>
+        <li class="item">JavaScript 逻辑</li>
+    </ul>
+
+    <script>
+        //@+others
+        //@+node:swot.20260315220933.2: *7* querySelectorAll
+        //@@language javascript
+        let allLis = document.querySelectorAll('li');
+        // 这是一个伪数组，不能直接 allLis.style.color = 'red' (报错！)
+
+        allLis.forEach(function(li) {
+            li.style.color = 'red'; // 遍历后逐个修改
+        });
+        //@-others
+    </script>
+</body>
+</html>
+//@-others
+----
+//@+node:swot.20260315231921.1: *4* 三：操作元素内容
+下表总结了操作 DOM 元素内容时最常用的三个属性：
+
+[cols="1,2,3", options="header"]
+|===
+| 属性 | 功能描述 | 特点
+
+| `innerText` 
+| 获取或设置标签内的 *纯文本*
+| 不识别 HTML 标签，读取时会触发重排（Reflow），自动过滤 隐藏元素 的文本。
+
+| `textContent`
+| 获取或设置标签内的 *纯文本*
+| 不识别 HTML 标签；**性能更高**（不触发重排）；**会获取隐藏元素的文本**，保留原始代码格式。
+
+| `innerHTML` 
+| 获取或设置标签内的 *HTML 代码*
+| 识别并解析标签，保留原始格式。*开发中最常用，但需注意安全*。
+|===
+
+
+.代码演示与对比
+[source,html]
+----
+//@+others
+//@+node:swot.20260315232647.1: *5* @clean code/examples/innerTextANDinnerHTML.html
+//@@language html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>querySelector 示例</title>
+</head>
+<body>
+    <div id="box">
+        <strong>你好</strong>
+        <span style="display:none">看不见我</span>
+    </div>
+    <script>
+        //@+others
+        //@+node:swot.20260316212622.1: *6* innerText-textContent-innerHTML
+        //@@language javascript
+        const box = document.querySelector('#box');
+
+        // 1. 读取测试
+        console.log('innerText:', box.innerText);     // 输出: "你好" (隐藏内容及标签样式均丢失)
+        console.log('textContent:', box.textContent); // 输出: "你好 看不见我" (包含隐藏文本)
+        console.log('innerHTML:', box.innerHTML);   // 输出: "3<strong>你好</strong> <span style='...'>...</span>"
+
+        // 2. 写入测试 (innerText)
+        // 页面显示: <em>新的内容</em> (标签被转义为纯字符串)
+        // box.innerText = '<em>新的内容</em>';
+
+        // 3. 写入测试 (innerHTML)
+        // 页面显示: 新的内容 (斜体效果生效)
+        // box.innerHTML = '<em>新的内容</em>';
+
+        // 4. 安全风险演示 (XSS)
+        // 如果恶意脚本通过 innerHTML 注入，浏览器会执行它
+        const unsafeData = "<img src='x' onerror='alert(\"XSS攻击!\")'>";
+
+        // 安全：innerText/textContent 会将标签转义为纯字符串展示
+        // box.innerText = unsafeData;
+        // box.textContent = unsafeData; 
+
+        // 危险：innerHTML 会解析并执行恶意脚本
+        // box.innerHTML = unsafeData; 
+        //@-others
+    </script>
+</body>
+</html>
+//@-others
+----
+
+
+.**安全与性能提示：**
+[CAUTION]
+====
+* **严禁直接赋值**：永远不要将未经脱敏的用户输入直接赋值给 `innerHTML`，这会导致跨站脚本攻击（XSS）。
+* **优先原则**：对于纯文本展示，建议优先使用 `textContent` 或 `innerText`。
+* **性能考量**：`textContent` 性能优于 `innerText`，因为它不需要计算 CSS 布局来确定文本是否可见。
+====
+//@+node:swot.20260313114540.152: *4* 四：操作元素样式
+[upperalpha]
+. style 属性（行内样式）
+* 语法：`元素.style.属性名 = '值'`。
+* **注意**：JS 里的属性名要用**驼峰命名法**。
+  ** CSS: `background-color` -> JS: `backgroundColor` 
+  ** CSS: `font-size` -> JS: `fontSize` 
+
+
+. className 类名操作
+* 语法：`元素.className = '类名'` 。
+* **雷区**：这种方式会**直接覆盖**掉元素原本所有的类名。
+           推荐使用下面 `.classList` 的方式。
+
+
+. classList 类名列表（推荐）
+* `元素.classList.add('类名')`：添加类，不影响原有类。
+* `元素.classList.remove('类名')`：移除类 。
+* `元素.classList.toggle('类名')`：切换类（有则删，无则加）。
+
+
+. 样式操作综合演示
+
+.code/examples/change-style.html
+[source,html]
+----
+//@+others
+//@+node:swot.20260316233643.1: *5* @clean code/examples/change-style.html
+//@@language html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>样式操作示例</title>
+    <style>
+        //@+<< mystyle >>
+        //@+node:swot.20260316233749.1: *6* << mystyle >>
+        //@@language css
+        .box {
+            width: 200px;
+            height: 200px;
+            background-color: #eee;
+            transition: all 0.3s;
+
+            /* box 里的文字布局居中 */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+
+        /* 激活状态的类 */
+        .active {
+            border: 5px solid #ff4444;
+            border-radius: 50%;
+            box-shadow: 0 0 20px rgba(0,0,0,0.2);
+        }
+
+
+        /* 隐藏类 */
+        .hide {
+            display: none;
+        }
+        //@-<< mystyle >>
+    </style>
+</head>
+<body>
+    <div class="box">目标元素</div>
+    <hr>
+    <!-- 在一个网页中，元素(tag)的 id 不能重复，必须是唯一的 -->
+    <button id="btn-style">修改行内样式</button>
+    <button id="btn-class">切换 Active 类</button>
+    <button id="btn-toggle">隐藏 / 显示</button>
+
+    <script>
+        //@+<< myscript >>
+        //@+node:swot.20260316233804.1: *6* << myscript >>
+        //@@language javascript
+        const box = document.querySelector('.box');
+        const btnStyle = document.querySelector('#btn-style');
+        const btnClass = document.querySelector('#btn-class');
+        const btnToggle = document.querySelector('#btn-toggle');
+
+        // 下面对三个按钮 button 绑定操作行为
+
+        // 1. 修改行内样式 (style)
+        btnStyle.addEventListener('click', () => {
+            // 注意驼峰命名法
+            box.style.backgroundColor = 'skyblue';
+            box.style.fontSize = '24px';
+            box.style.fontWeight = 'bold';
+        });
+
+        // 2. 修改类名 (classList)
+        btnClass.addEventListener('click', () => {
+            // add/remove 或者更方便的 toggle
+            box.classList.toggle('active');
+        });
+
+        // 3. 隐藏与显示
+        btnToggle.addEventListener('click', () => {
+            box.classList.toggle('hide');
+        });
+        //@-<< myscript >>
+    </script>
+</body>
+</html>
+//@-others
+----
+
+
+[TIP]
+====
+在实际开发中，**优先使用 `classList`**。
+将样式写在 CSS 中，通过 JS 切换类名，能实现“样式与逻辑分离”，代码更易于维护。
+====
+//@+node:swot.20260313114540.156: *4* 实战演练与项目推进
+//@+node:swot.20260317092107.1: *5* 案例 1：密码框明文/密文切换
+*需求*：点击按钮，密码框在 “黑点点” 和 “明文” 之间切换。
+
+code/examples/show-password.html
+[source,html]
+----
+//@+others
+//@+node:swot.20260317092256.1: *6* @clean code/examples/show-password.html
+//@@language html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>querySelector 示例</title>
+</head>
+<body>
+<!-- 定义一个密码框（默认显示黑点）和一个按钮 -->
+<input type="password" id="pwd" value="123456">
+<button id="btn">显示密码</button>
+
+<script>
+// 获取密码框对象 和 按钮对象
+let pwd = document.querySelector('#pwd');
+let btn = document.querySelector('#btn');
+
+let flag = true; // true 表示当前是密码状态
+
+//  直接使用 onclick 进行点击事件的绑定
+// onclick 只能绑定一次事件，在实际开发中如果需要绑定多个事件，请使用 addEventListener
+btn.onclick = function() {
+    if (flag) {
+        pwd.type = 'text'; // 变成文本
+        btn.innerText = '隐藏密码';
+    } else {
+        pwd.type = 'password'; // 变成黑点点
+        btn.innerText = '显示密码';
+    }
+    flag = !flag; // 状态取反
+};
+</script>
+</body>
+</html>
+//@-others
+----
+//@+node:swot.20260317092956.1: *5* 案例 2：列表隔行变色
+*需求*：表格或列表，奇数行白色，偶数行灰色，鼠标放上去变高亮。
+
+[source,html]
+----
+//@+others
+//@+node:swot.20260317093716.1: *6* @clean code/examples/table-color.html
+//@@language html
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>表格颜色控制</title>
+    <style>
+        //@+<< mystyle >>
+        //@+node:swot.20260317095224.1: *7* << mystyle >>
+        //@@language css
+        /* 添加简单的样式让表格更易读 */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: sans-serif;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #4CAF50;
+            color: white;
+        }
+        //@-<< mystyle >>
+    </style>
+</head>
+<body>
+    //@+<< mybody >>
+    //@+node:swot.20260317095226.1: *7* << mybody >>
+    //@@language html
+    <h2>员工信息表</h2>
+
+    <table id="myTable">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>姓名</th>
+                <th>职位</th>
+                <th>部门</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>001</td>
+                <td>张三</td>
+                <td>前端工程师</td>
+                <td>技术部</td>
+            </tr>
+            <tr>
+                <td>002</td>
+                <td>李四</td>
+                <td>产品经理</td>
+                <td>产品部</td>
+            </tr>
+            <tr>
+                <td>003</td>
+                <td>王五</td>
+                <td>UI设计师</td>
+                <td>设计部</td>
+            </tr>
+            <tr>
+                <td>004</td>
+                <td>赵六</td>
+                <td>后端工程师</td>
+                <td>技术部</td>
+            </tr>
+            <tr>
+                <td>005</td>
+                <td>钱七</td>
+                <td>运维专家</td>
+                <td>技术部</td>
+            </tr>
+        </tbody>
+    </table>
+    //@-<< mybody >>
+    <script>
+        //@+<< myscript >>
+        //@+node:swot.20260317095228.1: *7* << myscript >>
+        //@@language javascript
+        // 获取所有行
+        let trs = document.querySelectorAll('tr');
+
+        // 遍历每一行进行逻辑处理
+        for (let i = 0; i < trs.length; i++) {
+
+            // 隔行变色：索引为奇数时变色（即偶数行，因索引从0开始）变色
+            if (i % 2 === 1) {
+                trs[i].style.backgroundColor = '#f5f5f5';
+            }
+
+            // 鼠标经过高亮
+            trs[i].onmouseover = function() {
+                this.style.backgroundColor = 'yellow';
+            };
+
+            trs[i].onmouseout = function() {
+                // 恢复逻辑：如果索引是奇数，恢复灰色；否则恢复白色（默认）
+                if (i % 2 === 1) {
+                    this.style.backgroundColor = '#f5f5f5';
+                } else {
+                    this.style.backgroundColor = '';
+                }
+            };
+        }
+        //@-<< myscript >>
+    </script>
+</body>
+</html>
+//@-others
+----
+//@+node:swot.20260317112732.1: *5* 贯穿项目推进——《易校园》卡片样式
+*场景*：
+
+现在我们要为项目编写静态的商品卡片结构，并用 JS 控制它的样式（比如卖出去的商品变灰）。
+//@+node:swot.20260317114430.1: *6* 步骤 1：编写 HTML 结构
+.在 `index.html` 中
+[source,html]
+----
+//@+others
+//@+node:swot.20260317113658.1: *7* BB 商品卡片 goods-card
+//@@language html
+<div class="goods-card" id="card1">
+    <img src="img/gaodeng-shuxue.jpg" alt="book">
+    <h4 class="title">高等数学</h4>
+    <p class="price">￥15.00</p>
+    <span class="status">在售</span>
+</div>
+//@-others
+----
+//@+node:swot.20260317114506.1: *6* 步骤 2：编写 CSS 样式
+[source,css]
+----
+//@+others
+//@+node:swot.20260317113843.1: *7* BB 商品卡片样式 goods-card
+//@@language css
+.goods-card {
+    width: 200px;
+    border: 1px solid #eee;
+    border-radius: 8px; /* 圆角让视觉更柔和 */
+    overflow: hidden;   /* 不让图片挡住圆角功能 */
+    padding: 15px;
+    background-color: #fff;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1); /* 添加淡淡的阴影 */
+    transition: transform 0.2s; /* 增加鼠标悬停动画 */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+/* 鼠标移上去有个轻微浮起的效果 */
+.goods-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+/* 内部按钮样式优化 */
+.goods-card button {
+    margin-top: auto; /* 让按钮始终在卡片底部 */
+    background-color: #ff4d4f;
+    color: white;
+    border: none;
+    padding: 5px 15px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.goods-card button:hover {
+    background-color: #ff7875;
+}
+
+/* 限制商品图片大小 */
+.goods-card img {
+    width: 100%;       /* 宽度填满 200px 的父容器 */
+    height: 150px;     /* 固定高度，防止图片高矮不一 */
+    object-fit: cover; /* 裁剪图片以填充高度，不拉伸变形 */
+    display: block;    /* 消除图片下方的微小间隙 */
+    margin-bottom: 10px;
+}
+
+.sold-out {
+    opacity: 0.5; /* 半透明 */
+    filter: grayscale(100%); /* 变成黑白 */
+    position: relative;
+}
+
+/* 只有当 soud-out 类被激活时 .status 才会生效 */
+.sold-out .status::after {
+    content: "已售罄";
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.3); color: white; text-align: center;
+    line-height: 200px;
+}
+//@-others
+----
+//@+node:swot.20260317114550.1: *6* 步骤 3：JS 动态控制样式
+模拟后台数据，如果 `isSold` 为 true，就给卡片加上 `sold-out` 类。
+
+[source,javascript]
+----
+//@+others
+//@+node:swot.20260317113944.1: *7* BB 商品卡片样式控制 goods-card
+//@@language javascript
+// 模拟商品数据
+let goodsData = {
+    id: 1,
+    name: '高等数学',
+    price: 15,
+    isSold: true // 假设已经卖掉了
+};
+
+// 获取卡片元素
+let card = document.querySelector('#card1');
+
+// 逻辑判断
+if (goodsData.isSold) {  // true
+    // 添加 sold-out 类，卡片变灰
+    card.classList.add('sold-out');
+} else {
+    // 移除
+    card.classList.remove('sold-out');
+}
+//@-others
+----
+//@+node:swot.20260313114540.161: *5* 作业
+[upperalpha]
+. **概念题**：`innerText` 和 `innerHTML` 有什么区别？`className` 和 `classList.add` 有什么区别？
+
+. **代码题**：做一个“开关灯”效果。页面有一个按钮和一个div，点击按钮，div背景在红色和蓝色之间切换。
+
+. **项目扩展**：修改商品卡片，如果价格小于 20 元，价格字体显示为绿色；否则显示为红色。
+//@+node:swot.20260313114540.162: *3* Ch 9：节点操作与事件入门——动态生成网页
+**今日目标**：
+
+1.  学会动态创建、添加、删除节点。
+
+2.  理解事件驱动的编程模式。
+
+3.  掌握传统注册事件与现代注册事件的区别。
+
+4.  在项目中实现动态渲染商品列表。
+//@+node:swot.20260313114540.168: *4* 一：事件基础——互动的桥梁
+[upperalpha]
+事件三要素
+
+* **事件源**：谁被触发了？（比如：按钮）。
+* **事件类型**：怎么触发的？（比如：点击 click、鼠标经过 mouseover）。
+* **事件处理程序**：触发后做什么？（函数）。
+
+执行事件的步骤
+
+[arabic]
+. 获取事件源。
+. 注册事件（绑定事件）。
+. 编写处理程序。
+
+
+.code/examples/onclick.html
+[source,html]
+----
+//@+others
+//@+node:swot.20260320094123.1: *5* @clean code/examples/onclick.html
+//@@language html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>事件三要素演示</title>
+    <style>
+        body { font-family: sans-serif; display: flex; justify-content: center; padding-top: 50px; }
+        button { padding: 10px 20px; font-size: 16px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    //@+<< 定义事件源 >>
+    //@+node:swot.20260325141408.1: *6* << 定义事件源 >>
+    <button id="myBtn">点我一下</button>
+    //@-<< 定义事件源 >>
+
+    <script>
+        //@+<< 获取事件源 | 注册事件 | 添加事件处理程序 >>
+        //@+node:swot.20260325141519.1: *6* << 获取事件源 | 注册事件 | 添加事件处理程序  >>
+        //@@language javascript
+        // 第一步：获取事件源
+        // 我们通过 ID 找到页面上的按钮
+        const btn = document.querySelector('#myBtn');
+
+        // 第二步：注册事件（绑定事件类型 click）
+        // 第三步：添加事件处理程序（匿名函数内的逻辑）
+        btn.onclick = function() {
+            alert('别点我，疼！');
+        };
+        //@-<< 获取事件源 | 注册事件 | 添加事件处理程序 >>
+    </script>
+</body>
+</html>
+//@-others
+----
+//@+node:swot.20260320094855.1: *4* 二：注册事件两种方式
+传统方式：
+
+`元素.onclick = function() {}`
+
+* 特点：简单，但会被覆盖。后面写的 `onclick` 会覆盖前面的。
+
+***
+
+方法监听方式（推荐）
+
+`元素.addEventListener('事件类型', function() {})`
+
+* 特点：不会被覆盖，可以绑定多个事件。
+
+.code/examples/addEventListener.html
+[source,html]
+----
+//@+others
+//@+node:swot.20260320095702.1: *5* @clean code/examples/addEventListener.html
+//@@language html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>事件三要素演示</title>
+    <style>
+        body { font-family: sans-serif; display: flex; justify-content: center; padding-top: 50px; }
+        button { padding: 10px 20px; font-size: 16px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <button id="myBtn">点我一下</button>
+
+    <script>
+        //@+<< 绑定两个 addEventListener >>
+        //@+node:swot.20260325142014.1: *6* << 绑定两个 addEventListener >>
+        //@@language javascript
+        let btn = document.querySelector('button');
+
+        btn.addEventListener('click', function() {
+            alert('事件1');
+        });
+
+        btn.addEventListener('click', function() {
+            alert('事件2');
+        });
+        // 点击按钮，两个 alert 都会弹出来
+        //@-<< 绑定两个 addEventListener >>
+    </script>
+</body>
+</html>
+//@-others
+----
+//@+node:swot.20260313114540.174: *4* 三：删除事件
+//@+node:swot.20260320111154.1: *5* 传统方式
+传统方式：`btn.onclick = null;`
+
+这种方式非常简单暴力。因为 onclick 本质上是对象的一个属性，同一时间只能指向一个函数。你想卸载它，直接把这个属性清空（赋值为 null）即可。
+
+.code/examples/onclick-null.html
+[source,html]
+----
+//@+others
+//@+node:swot.20260320110716.1: *6* @clean code/examples/onclick-null.html
+//@@language html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>传统方式删除事件</title>
+    <style>
+        body { font-family: sans-serif; display: flex; justify-content: center; padding-top: 50px; }
+        button { padding: 10px 20px; font-size: 16px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <button id="myBtn">点我一下</button>
+
+    <script>
+        //@+others
+        //@+node:swot.20260320111051.1: *7* 执行一次后删除事件
+        //@@language javascript
+        // 第一步：获取事件源
+        // 我们通过 ID 找到页面上的按钮
+        const btn = document.querySelector('#myBtn');
+
+        // 第二步：注册事件（绑定事件类型 click）
+        // 第三步：添加事件处理程序（匿名函数内的逻辑）
+        btn.onclick = function() {
+            alert('别点我，疼！');
+
+            // --new-- 移除事件绑定：直接把自己置空
+            btn.onclick = null;
+        };
+        //@-others
+    </script>
+</body>
+</html>
+//@-others
+----
+//@+node:swot.20260320111215.1: *5* 监听方式
+监听方式：`btn.removeEventListener('click', 函数名)`。
+
+这是现代开发的主流。但它有一个硬性要求：解铃还须系铃人。
+你绑定时用的是哪个函数名，移除时就必须传入同一个函数名。
+
+.code/examples/removeEventListener.html
+[source,html]
+----
+//@+others
+//@+node:swot.20260320111649.1: *6* @clean code/examples/removeEventListener.html
+//@@language html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>监听方式删除事件</title>
+    <style>
+        body { font-family: sans-serif; display: flex; justify-content: center; padding-top: 50px; }
+        button { padding: 10px 20px; font-size: 16px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <button id="myBtn">点我一下</button>
+
+    <script>
+        //@+others
+        //@+node:swot.20260320111649.2: *7* 执行一次后删除事件
+        //@@language javascript
+        // 通过 ID 找到页面上的按钮
+        const btn = document.querySelector('#myBtn');
+        //@+node:swot.20260325142927.1: *8* 绑定有名字函数
+        // 1. 先定义好处理函数（给它个名字），在被调用时执行内部逻辑。
+        function sayHi() {
+            alert('你好！这是最后一次打招呼。');
+            // 2. 在内部移除自己
+            btn.removeEventListener('click', sayHi);
+        }
+
+        // 3. 绑定
+        btn.addEventListener('click', sayHi);
+        //@+node:swot.20260325142918.1: *8* 绑定匿名函数
+        // 如果你只想让事件执行一次就自动销毁，甚至不需要手动调用 remove，现代浏览器支持一个配置参数。
+        btn.addEventListener('click', function() {
+            alert('我只会触发一次，然后自动消失！');
+        }, { once: true }); // 这里的 once: true 会自动帮你处理解绑
+        //@-others
+    </script>
+</body>
+</html>
+//@-others
+----
+//@+node:swot.20260320112722.1: *4* 案例：创建节点的任务列表（增删综合）
+[upperalpha]
+. 创建节点（在内存里创建）
+  * `document.createElement('标签名')`
+
+. 添加节点
+  * `父元素.appendChild(子元素)`：将上面创建的节点，添加到父元素内部的最后面。
+
+. 删除节点
+  * 老写法：`父元素.removeChild(子元素)`：父元素杀掉子元素。
+  * 新写法：`元素.remove()`，自己了断自己。
+
+ 
+*需求*：
+
+* 在文本框 input 中输入任务内容，点击添加按钮，将任务内容添加到列表中；
+* 点击列表中任务，删除该任务。
+
+.code/examples/task-list.html
+[source,html]
+----
+//@+others
+//@+node:swot.20260320113234.1: *5* @clean code/examples/task-list.html
+//@@language html
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>任务列表（增删综合）</title>
+</head>
+<body>
+    <input type="text" id="task" placeholder="请输入任务...">
+    <button id="addBtn">添加任务</button>
+
+    <ul id="list">
+        <li>原有的老任务 (点击我删除)</li>
+    </ul>
+
+    <script>
+        //@+others
+        //@+node:swot.20260320115825.1: *6* 获取 DOM 元素
+        //@@language javascript
+        let task = document.querySelector('#task');
+
+        let addBtn = document.querySelector('#addBtn');
+
+        let list = document.querySelector('#list');
+        //@+node:swot.20260320113423.1: *6* 添加功能 addBtn.onclick
+        //@@language javascript
+        addBtn.onclick = function() {
+
+            // 获取 input 框的文本
+            let content = task.value;
+
+            // 如果删除前后空格后是空的，则返回
+            if (content.trim() === '') {
+                alert('内容不能为空！');
+                return;
+            }
+
+            // 创建 li
+            let newLi = document.createElement('li');
+            newLi.textContent = content;
+
+            // 将内存中的 newLi 添加到 ul 的最前面 (insertBefore)，即在索引 0 前面
+            list.insertBefore(newLi, list.children[0]);
+            // list.appendChild(newLi);
+
+            task.value = '';  // 清空输入框
+        };
+
+        //@+node:swot.20260320115912.1: *6* 删除功能 (点击任务删除) list.onclick
+        //@@language javascript
+        // 这里给 ul 注册点击事件，利用事件源判断
+        list.onclick = function(event) {
+            // e.target 返回的是你点击的那个元素
+            if (event.target.tagName === 'LI') {
+                list.removeChild(event.target);
+                // e.target.remove()  // 这样写也可以 子节点自我了断
+            }
+        };
+        //@-others
+    </script>
+</body>
+</html>
+//@-others
+----
+//@+node:swot.20260320133344.1: *4* 贯穿项目推进——《易校园》列表渲染
+*场景*：这是前端开发最核心的环节：*数据驱动视图*。
+我们要把内存里的数组数据，变成网页上的 HTML 结构。
+//@+node:swot.20260320133448.1: *5* 步骤 1：准备容器-HTML中只保留一个空壳
+[source,html]
+----
+//@+others
+//@+node:swot.20260320133952.1: *6* div button & div .goods-list
+//@@language html
+<hr>
+
+<div>
+    <button id="addBtn">添加商品</button>
+</div>
+
+<div class="goods-list" id="goodsBox">
+
+</div>
+//@-others
+----
+
+//@+node:swot.20260320133627.1: *5* 步骤 2：封装渲染函数
+核心思想：遍历数组 -> 拼接字符串 -> innerHTML 填入。
+
+[source,javascript]
+----
+//@+others
+//@+node:swot.20260320134247.1: *6* BB 列表渲染商品函数 renderGoods()
+//@@language javascript
+let goodsBox = document.querySelector('#goodsBox');
+
+function renderGoods() {
+    goodsBox.innerHTML = '';  // 清空容器
+
+    // 遍历数组
+    goodsList.forEach(item => {
+        // 创建 div
+        let div = document.createElement('div');
+        div.className = 'goods-card';
+
+        // 填充内容：使用 innerHTML 拼装内容
+        div.innerHTML = `
+            <h4>${item.name}</h4>
+            <p>价格：￥${item.finalPrice}</p>
+            <button data-id="${item.id}">删除</button>
+        `;
+        // 添加到容器
+        goodsBox.appendChild(div);
+    });
+}
+
+// 页面加载先渲染一次
+renderGoods();
+//@-others
+----
+
+//@+node:swot.20260320133816.1: *5* 步骤 3：实现“添加商品”功能
+[source,javascript]
+----
+//@+others
+//@+node:swot.20260320134724.1: *6* 添加商品功能 addBtn -> 使用数据驱动的方式(Vue/Svelte5中的概念)
+//@@language javascript
+// 假设 HTML 里有一个添加按钮
+let addBtn = document.querySelector('#addBtn');
+
+addBtn.onclick = function() {
+    // 1. 获取用户输入(假设有输入框)
+    // ...
+
+    // 2. 模拟新增数据，goodsList 会改变
+    GoodsDB.add(
+        '新书' + Math.floor(Math.random() * 10),
+        50,
+        "书籍"
+    );
+
+    // 3. 从 goodsList 拿重新渲染页面
+    renderGoods();
+};
+//@-others
+----
+//@+node:swot.20260321202202.1: *5* 步骤 4：实现“删除商品”功能
+[source,javascript]
+----
+//@+others
+//@+node:swot.20260321202709.1: *6* 删除商品功能 list.onclick -> 使用数据驱动的方式(Vue/Svelte5中的概念)
+//@@language javascript
+// 这里给商品列表注册点击事件，利用事件源判断
+goodsBox.onclick = function(e) {
+    if (e.target.tagName === 'BUTTON') {
+
+        // 1. 获取保存在按钮自定义属性中的 ID
+        // 注意：Dataset 拿到的 id 是字符串，需要转成数字
+        let id = Number(e.target.dataset.id);
+
+        // 2. 调用你之前写好的 GoodsDB.deleteById 方法从数组删除数据
+        GoodsDB.deleteById(id);
+
+        // 3. 重新渲染列表，保证页面和数据同步
+        renderGoods();
+    }
+};
+//@-others
+----
+//@+node:swot.20260320165307.1: *5* 步骤 5：商品列表和商品样式
+[source,scss]
+----
+//@+others
+//@+node:swot.20260320165151.1: *6* css: goods-list
+//@@language css
+/* 容器：使用 Flex 布局让商品排成行，并允许换行 */
+.goods-list {
+    display: flex;
+    flex-wrap: wrap;    /* 自动换行 */
+    gap: 20px;          /* 卡片之间的间距 */
+    padding: 20px;
+    justify-content: flex-start; /* 左对齐 */
+}
+
+//@-others
+----
+//@+node:swot.20260313114540.179: *4* 作业
+1. **概念题**：`appendChild` 和 `innerHTML +=` 实现效果一样，为什么推荐用节点操作？（提示：性能和事件绑定）。
+
+2. **代码题**：修改任务列表案例，每条任务后面加一个“删除”按钮，点击按钮删除该条任务。
+
+3. **项目扩展**：在渲染函数中，给每个商品卡片加上“加入购物车”按钮，点击按钮时，控制台打印该商品的名字。
+//@+node:swot.20260313114540.180: *3* Ch 10：事件进阶与表单——更复杂的交互
+**今日目标**：
+
+1.  掌握事件对象，获取鼠标坐标和按键。
+
+2.  理解事件冒泡与捕获，学会阻止默认行为。
+
+3.  掌握正则表达式基础，完成表单验证。
+
+4.  完善项目中的发布表单校验。
+//@+node:swot.20260313114540.182: *4* 一：事件对象
+
+//@+node:swot.20260321210801.1: *5* 1. 什么是事件对象？
+事件触发后，浏览器会把触发时的详细信息（鼠标位置、按了哪个键）打包成一个对象，传给事件处理函数。
+
+`e` 或 `event` 表示是事件对象。
+
+[source,javascript]
+----
+//@@language javascript
+// div 指已获取到的 dom 对象
+div.onclick = function(e) {
+    // e 就是事件对象
+    console.log(e);
+};
+----
+//@+node:swot.20260313114540.184: *5* 2. 常见属性
+* `e.target`：真正触发事件的那个元素（目标元素）。
+
+* `e.clientX / e.clientY`：鼠标距离浏览器窗口左上角的坐标。
+
+* `e.pageX / e.pageY`：鼠标距离文档页面左上角的坐标（包含滚动距离，常用）。
+
+
+在大多数开发场景中，它们的转换关系如下（以 Y 轴为例）：
+
+根据坐标计算公式 latexmath:[pageY = clientY + \text{页面滚动的垂直距离 (scrollTop)}]
+
+- **当页面没有滚动时**：`e.clientY` 等于 `e.pageY`。
+
+- **当页面向下滚动了 100px 时**：
+  - 如果鼠标点在窗口顶端，`e.clientY` 是 **0**。
+  - 此时 `e.pageY` 则是 **100px**（因为它距离文档开头的起点有 100px 的滚动距离）。
+//@+node:swot.20260326084355.1: *6* @clean code/examples/client-vs-page.html
+//@@language xml
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Client VS Page</title>
+</head>
+<body>
+    <div style="height: 2000px; padding: 20px;">
+        <p>请向下滚动页面，然后点击任意位置查看控制台输出：</p>
+    </div>
+
+    <script>
+        window.addEventListener('click', (e) => {
+            console.log('--- 点击坐标 ---');
+            console.log('clientY:', e.clientY, '（相对于浏览器窗口）');
+            console.log('pageY:  ', e.pageY,  '（相对于整个文档，包含滚动距离）');
+            console.log('当前滚动距离:', window.scrollY);
+        });
+    </script>
+</body>
+</html>
+//@+node:swot.20260313114540.185: *4* 二：事件流与阻止默认行为
+
+//@+node:swot.20260313114540.186: *5* 1. 事件冒泡
+* **现象**：当你点击子元素时，父元素的点击事件也会触发。就像用水壶烧水，下面加热后，水泡会从下往上冒。
+
+* **阻止冒泡**：`e.stopPropagation()`。
+
+//@+node:swot.20260326090111.1: *6* @clean code/examples/stopPropagation.html
+//@@language html
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>阻止冒泡案例</title>
+</head>
+<body>
+    <div id="parent" style="padding: 50px; background-color: #f0f0f0; border: 2px solid #ccc;">
+        父元素 (大盒子)
+        <button id="child">子元素 (小按钮)</button>
+    </div>
+
+    <script>
+        //@+<< myscript >>
+        //@+node:swot.20260326090406.1: *7* << myscript >>
+        //@@language javascript
+        const parent = document.getElementById('parent');
+        const child = document.getElementById('child');
+
+        // 父元素的点击事件
+        parent.addEventListener('click', function() {
+            alert('父元素被点击了！');
+            this.style.backgroundColor = '#ffeaa7'; // 改变背景色
+        });
+
+        // 子元素的点击事件
+        child.addEventListener('click', function(e) {
+            alert('子元素按钮被点击了！');
+            // --- 核心代码 ---
+            e.stopPropagation();
+            // 加入这行后，点击按钮就不会触发父元素的 alert 和变色了
+        });
+        //@-<< myscript >>
+    </script>
+</body>
+</html>
+//@+node:swot.20260323092335.1: *5* 2. 阻止默认行为
+* 比如：点击链接不跳转、表单提交按钮不提交。
+
+* *语法*：`e.preventDefault()`。
+
+*代码演示*：
+
+[source,javascript]
+----
+//@@language javascript
+let link = document.querySelector('a');
+
+link.onclick = function(e) {
+    e.preventDefault(); // 阻止跳转
+    alert('链接被禁止访问');
+};
+----
+//@+node:swot.20260326091122.1: *6* @clean code/examples/preventDefault.html
+//@@language html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>e.preventDefault 演示</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; line-height: 1.6; }
+        .box { border: 1px solid #ddd; padding: 15px; margin-bottom: 20px; border-radius: 8px; }
+        .warning { color: red; font-size: 0.9em; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h3>1. 阻止链接跳转</h3>
+        <p>点击下方链接，它本该跳转到 Google，但会被拦截：</p>
+        <a href="https://www.google.com" id="myLink">点击前往 Google</a>
+    </div>
+
+    <div class="box">
+        <h3>2. 阻止表单提交 (AJAX 常用)</h3>
+        <form id="myForm">
+            <input type="text" name="myinput" placeholder="输入内容..." required>
+            <button type="submit">立即提交</button>
+        </form>
+        <p id="msg" class="warning"></p>
+    </div>
+
+    <script>
+        //@+<< myscript >>
+        //@+node:swot.20260326091326.1: *7* << myscript >>
+        //@@language javascript
+        // --- 逻辑 1: 处理链接 ---
+        const link = document.querySelector('#myLink');
+        link.onclick = function(e) {
+            e.preventDefault(); // 核心：阻止 href 跳转
+            alert('【拦截成功】链接被禁止访问，或正等待权限校验。');
+        };
+
+
+        // --- 逻辑 2: 处理表单 ---
+        const form = document.querySelector('#myForm');
+        const msg = document.querySelector('#msg');
+
+        form.onsubmit = function(e) {
+            // e.preventDefault(); // 核心：阻止页面刷新
+            
+            // 模拟通常的操作：手动提取数据并验证
+            msg.innerText = "拦截了默认提交！现在可以通过 JavaScript (AJAX) 发送数据，而无需刷新页面。";
+            console.log("表单已通过验证，准备异步发送数据...");
+        };
+        //@-<< myscript >>
+    </script>
+</body>
+</html>
+//@+node:swot.20260313114540.188: *4* 三：表单验证基础
+表单是收集用户数据的窗口，验证是必须的。
+因为用户输入的数据不可完全控制，且无法完全预料。
+
+通常验证分为两种情况：
+
+1. 在前端应用中进行数据的验证。
+
+2. 在后端应用中进行数据的验证。
+  * 因为前端可能会有 bug 导致验证失败。
+  * 因为有人可能会恶意绕过前端的验证。
+//@+node:swot.20260313114540.189: *5* 1. 表单属性
+input 标签经常会用到的属性。
+
+* `input.value`：获取输入值。
+
+* `input.disabled`：禁用输入框。
+//@+node:swot.20260313114540.190: *5* 2. 正则表达式入门
+* **概念**：一种用来匹配字符串的工具。前端应用可以用来做为验证输入的工具。
+
+* **语法**：`/规则/`
+  ** `\d`：数字
+  ** `^`：开头
+  ** `$`：结尾
+  ** `{n,m}`：长度范围。n,m 是正整数，表示从第 n 位到第 m 位
+  ** `[]`：表示匹配 [] 里面的单个字符
+
+**常用案例**：
+
+[source,javascript]
+----
+//@@language javascript
+// 验证手机号：1 开头，第二位 3-9，总共 11 位
+// 举例手机号：13812345678
+let reg = /^1[3-9]\d{9}$/;
+
+// 使用 test() 方法进行测试：匹配返回 true，否则 false
+console.log(reg.test('13812345678')); // true
+console.log(reg.test('123456')); // false
+----
+//@+node:swot.20260323092854.1: *4* 四：综合验证逻辑
+*场景*：用户名长度验证、手机号格式验证。
+
+[source,html]
+----
+//@+others
+//@+node:swot.20260323093314.1: *5* @clean code/examples/form-validate.html
+//@@language html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>完整表单验证示例</title>
+    <style>
+        //@+<< mystyle >>
+        //@+node:swot.20260323093432.1: *6* << mystyle >>
+        //@@language css
+        .form-container {
+            width: 300px;
+            margin: 50px auto;
+            padding: 20px;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            box-shadow:
+            0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .form-item { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; font-size: 14px; }
+        input { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; transition: all 0.3s; }
+
+        /* 状态样式 */
+        input.error { border-color: #ff4d4f; background-color: #fff2f0; }
+        input.success { border-color: #52c41a; }
+
+        .msg {
+            display: block;
+            font-size: 12px;
+            min-height: 18px;
+            color: #ff4d4f;
+            margin-top: 4px;
+        }
+
+        button { width: 100%; padding: 10px; background-color: #1890ff; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; margin-top: 10px; }
+        button:hover { background-color: #40a9ff; }
+        button:disabled { background-color: #ccc; cursor: not-allowed; }
+        //@-<< mystyle >>
+    </style>
+</head>
+<body>
+    //@+<< myform >>
+    //@+node:swot.20260323093537.1: *6* << myform >>
+    <!-- 模仿网站新用户注册页面 -->
+    <div class="form-container">
+        <!-- 输入用户名并需要进行验证 -->
+        <div class="form-item">
+            <label>用户名</label>
+            <input type="text" id="username" name="username" placeholder="至少 6 位长度">
+            <span id="usernameMsg" class="msg"></span>
+        </div>
+
+        <!-- 输入手机号进行验证 -->
+        <div class="form-item">
+            <label>手机号</label>
+            <input type="text" id="phone" name="phone" placeholder="长度必须是 11 位">
+            <span id="phoneMsg" class="msg"></span>
+        </div>
+
+        <button id="submitBtn">
+            立即注册
+        </button>
+    </div>
+    //@-<< myform >>
+    <script>
+        //@+<< myscript >>
+        //@+node:swot.20260323093613.1: *6* << myscript >>
+        //@@language javascript
+        const usernameInput = document.querySelector('#username');
+        const usernameMsg = document.querySelector('#usernameMsg');
+
+        const phoneInput = document.querySelector('#phone');
+        const phoneMsg = document.querySelector('#phoneMsg');
+
+        const submitBtn = document.querySelector('#submitBtn');
+
+        //@+others
+        //@+node:swot.20260323095309.1: *7* fn validateField
+        // 状态更新工具函数
+        function validateField(inputEl, msgEl, condition, errorMsg) {
+
+            const val = inputEl.value.trim();
+            const isValid = condition(val);
+
+            if (!isValid) {
+                msgEl.innerText = errorMsg;
+                inputEl.classList.add('error');
+                inputEl.classList.remove('success');
+                return false;
+            } else {
+                msgEl.innerText = '';
+                inputEl.classList.remove('error');
+                inputEl.classList.add('success');
+                return true;
+            }
+        }
+        //@+node:swot.20260323094955.1: *7* fn checkUsername
+        // 定义具体的验证规则
+        const checkUsername = () => validateField(
+            usernameInput,
+            usernameMsg,
+            val => val.length >= 6,  // 正则表达式
+            '用户名至少需要 6 位'
+        );
+
+        //@+node:swot.20260323095750.1: *7* fn checkPhone
+        const checkPhone = () => validateField(
+            phoneInput,
+            phoneMsg,
+            val => /^1[3-9]\d{9}$/.test(val),  // 正则表达式
+            '请输入正确的 11 位手机号'
+        );
+        //@+node:swot.20260323094707.1: *7* submitBtn.onclick
+        // 提交按钮点击事件
+        submitBtn.onclick = function() {
+            // 关键：点击提交时手动触发所有验证
+            const isUserValid = checkUsername();
+            const isPhoneValid = checkPhone();
+
+            if (isUserValid && isPhoneValid) {
+                alert('验证通过！准备提交数据...');
+                // 这里可以写 fetch 或 ajax 请求发送数据到后端
+            } else {
+                console.error('表单中有错误，无法提交');
+            }
+        };
+        //@-others
+
+        // 绑定失去焦点事件
+        usernameInput.onblur = checkUsername;
+        phoneInput.onblur = checkPhone;
+        //@-<< myscript >>
+    </script>
+</body>
+</html>
+//@-others
+----
+//@+node:swot.20260313114540.192: *4* 实战演练与项目推进
+//@+node:swot.20260323095926.1: *5* 案例：键盘控制方块移动
+*需求*：按上下左右键，页面上的方块跟着移动。
+
+[source,html]
+----
+//@+others
+//@+node:swot.20260325112100.1: *6* @clean code/examples/keyboard-move-block.html
+//@@language html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>键盘控制方块移动</title>
+    <style>
+        //@+<< mystyle >>
+        //@+node:swot.20260325112555.1: *7* << mystyle >>
+        //@@language css
+        * {
+            box-sizing: border-box;
+        }
+
+        /* 容器样式 */
+        .container {
+            width: 100%;
+            height: 400px;
+            background-color: #f0f0f0;
+            position: relative; /* 子元素相对于它定位 */
+            overflow: hidden;   /* 防止方块跑出边界后出现滚动条 */
+            border: 2px solid #ccc;
+        }
+
+        /* 方块样式 */
+        .box {
+            width: 50px;
+            height: 50px;
+            background-color: #3498db;
+            border-radius: 8px; /* 加点圆角更好看 */
+
+            /* 核心设置：必须有定位 */
+            position: absolute;
+            left: 0;
+            top: 0;
+
+            /* 可选：添加平滑移动效果 */
+            transition: all 0.1s ease-out; 
+        }
+
+        p {
+            text-align: center;
+            color: #666;
+            font-family: sans-serif;
+        }
+        //@-<< mystyle >>
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="box"></div>
+    </div>
+
+    <!-- 操作说明 -->
+    <p>使用方向键 (↑ ↓ ← →) 来移动方块</p>
+
+    <script>
+        //@+<< myscript >>
+        //@+node:swot.20260325112104.1: *7* << myscript >>
+        //@@language javascript
+        let container = document.querySelector('.container');
+        let box = document.querySelector('.box');
+        let x = 0, y = 0;
+
+        const step = 10;  // 步长：每次移动的像素
+
+        // 给整个文档注册键盘事件：键盘按键按下的事件
+        document.addEventListener('keydown', function(e) {
+            // 打印一下按键，方便调试
+            console.log('e.key:', e.key);
+            
+            // 使用 clientWidth 和 clientHeight 获取不含边框的内部空间
+            const maxWidth = container.clientWidth - box.offsetWidth;
+            const maxHeight = container.clientHeight - box.offsetHeight;
+
+            switch (e.key) {
+                case 'ArrowLeft':
+                case 'Left': // 兼容旧浏览器
+                    x -= step;
+                    break;
+                case 'ArrowRight':
+                case 'Right':
+                    x += step;
+                    break;
+                case 'ArrowUp':
+                case 'Up':
+                    y -= step;
+                    break;
+                case 'ArrowDown':
+                case 'Down':
+                    y += step;
+                    break;
+            }
+
+            // 统一边界限制（防止超出）
+            if (x < 0) x = 0;  // 左边
+            if (x > maxWidth) x = maxWidth;  // 右边
+            if (y < 0) y = 0;  // 上边
+            if (y > maxHeight) y = maxHeight;  // 下边
+
+            // 更新 DOM 样式
+            box.style.left = x + 'px';
+            box.style.top = y + 'px';
+        });
+        //@-<< myscript >>
+    </script>
+</body>
+</html>
+//@-others
+----
+//@+node:swot.20260325113847.1: *5* 案例：跟随鼠标的天使
+图片始终跟随鼠标移动。
+
+[source,html]
+----
+//@+others
+//@+node:swot.20260325120529.1: *6* @clean code/examples/mouse-move-image.html
+//@@language xml
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>跟随鼠标的天使</title>
+    <style>
+        //@+<< mystyle >>
+        //@+node:swot.20260325134521.1: *7* << mystyle >>
+        //@@language css
+        #angel {
+            /* 核心：绝对定位使其脱离文档流 */
+            position: absolute;
+
+            /* 可选：调整图片大小 */
+            width: 80px;
+
+            /* 可选：为了让鼠标处于图片中心，可以利用 transform 偏移 */
+            /* 如果不加这一行，鼠标会在图片的左上角 */
+            transform: translate(-50%, -50%);
+
+            /* 防止图片遮挡点击事件（可选） */
+            pointer-events: none;
+
+            /* ========== 新增的过渡效果 ========== */
+            /* all: 监听所有可动画属性的变化（这里主要是 left 和 top）
+               0.2s: 过渡持续时间，越小越紧贴鼠标，越大越丝滑延迟
+               ease-out: 动画曲线，快出慢停，适合跟随效果
+            */
+            transition: all 0.2s ease-out;
+        }
+        //@-<< mystyle >>
+    </style>
+</head>
+<body>
+    <img src="https://img.icons8.com/color/96/angel.png" alt="天使" id="angel">
+    <script>
+        //@+<< myscript >>
+        //@+node:swot.20260325120508.1: *7* << myscript >>
+        //@@language javascript
+        // 获取图片元素
+        let img = document.querySelector('#angel');
+
+        // 监听文档的鼠标移动事件
+        document.addEventListener('mousemove', function(e) {
+            // pageX 和 pageY 获取的是鼠标相对于整个文档的坐标
+            let x = e.pageX;
+            let y = e.pageY;
+            
+            // 将坐标赋值给图片的 left 和 top
+            // 注意：一定要记得加 'px' 单位
+            img.style.left = x + 'px';
+            img.style.top = y + 'px';
+        });
+        //@-<< myscript >>
+    </script>
+</body>
+</html>
+//@-others
+----
+//@+node:swot.20260313114540.196: *5* @ignore-node 贯穿项目推进——《易校园》表单验证 -> 自行调整代码
+TODO: 有待更新到项目中
+
+**场景**：完善 Ch 9 的发布商品功能，加入严格的验证逻辑。
+
+**步骤 1：HTML 表单结构**
+```html
+<form id="addForm">
+    商品名：<input type="text" id="g-name"> <span class="msg"></span><br>
+    价格：<input type="text" id="g-price"> <span class="msg"></span><br>
+    手机号：<input type="text" id="g-phone"> <span class="msg"></span><br>
+    <button type="submit">发布</button>
+</form>
+```
+
+**步骤 2：JS 验证逻辑**
+```javascript
+let form = document.querySelector('#addForm');
+let gName = document.querySelector('#g-name');
+let gPrice = document.querySelector('#g-price');
+let gPhone = document.querySelector('#g-phone');
+
+// 表单提交事件
+form.onsubmit = function(e) {
+    // 1. 阻止默认提交行为
+    e.preventDefault();
+
+    // 2. 获取值
+    let nameVal = gName.value.trim();
+    let priceVal = gPrice.value.trim();
+    let phoneVal = gPhone.value.trim();
+
+    // 3. 验证逻辑
+    if (nameVal === '') {
+        alert('商品名不能为空');
+        return; // 终止函数
+    }
+
+    // 价格必须是数字且大于0
+    // isNaN() 判断是否为非数字
+    if (isNaN(priceVal) || priceVal <= 0) {
+        alert('请输入正确的价格');
+        return;
+    }
+
+    // 手机号正则
+    let phoneReg = /^1[3-9]\d{9}$/;
+    if (!phoneReg.test(phoneVal)) {
+        alert('手机号格式错误');
+        return;
+    }
+
+    // 4. 全部通过，执行添加逻辑
+    alert('验证通过，发布成功！');
+    // ... 调用之前的添加函数 ...
+};
+```
+//@+node:swot.20260313114540.197: *5* 作业
+1. **概念题**：什么是事件冒泡？`e.preventDefault()` 和 `e.stopPropagation()` 有什么区别？
+
+2. **代码题**：编写一个验证邮箱的正则表达式，测试 `test@test.com`。
+
+3. **项目扩展**：在发布表单中增加“商品分类”下拉框，提交时验证是否选择了分类（默认选项“请选择”不能提交）。
+//@+node:swot.20260313114540.198: *3* Ch 11：BOM与特效开发——浏览器的控制权
+**今日目标**：
+
+1.  掌握 BOM 核心对象 `window`、`location`。
+
+2.  深入理解 JS 动画原理与定时器。
+
+3.  实现网页常见特效：轮播图、倒计时、回到顶部。
+
+4.  项目界面美化与交互完善。
+//@+node:swot.20260313114540.200: *4* 一：BOM 对象
+
+//@+node:swot.20260313114540.201: *5* 1. window 对象
+* `window` 是全局对象，所有的变量和函数都是它的属性。
+
+* **常用事件**：
+  ** `window.onload`：  页面加载完执行。
+  ** `window.onscroll`：页面滚动时触发。
+//@+node:swot.20260325145624.1: *5* 2. location 对象
+用于操作URL
+
+* `location.href`：获取或设置地址（跳转页面）。
+* `location.reload()`：刷新页面。
+
+*代码演示*：
+
+[source,javascript]
+----
+//@@language javascript
+/** * 页面跳转前的延迟时间（毫秒）
+ * @constant {number} 
+ */
+const DELAY = 5000;
+
+/**
+ * 5 秒后跳转到百度
+ */
+setTimeout(function() {
+    location.href = 'http://www.baidu.com';
+}, DELAY);
+----
+//@+node:swot.20260313114540.203: *4* 二：LocalStorage 与 SessionStorage
+
+//@+node:swot.20260325145754.1: *5* 核心概念对比
+.在浏览器中的存储对比
+[width="100%",cols="23%,40%,37%",options="header",]
+|===
+|特性 |LocalStorage |SessionStorage
+|*生命周期* |永久存储（除非手动清除） |会话级，关闭标签页即清除
+
+|*作用域* |同源窗口共享（协议+域名+端口 都相同）|同一标签页内，新标签页不共享
+
+|*存储容量* |约 5-10 MB |约 5-10 MB
+
+|*数据类型* |仅支持字符串（需序列化） |仅支持字符串（需序列化）
+
+|*与服务端通信* |不自动发送，纯客户端 |不自动发送，纯客户端
+|===
+//@+node:swot.20260325145954.1: *5* 与 Cookie 的本质区别
+Cookie 会随 HTTP 请求发送（影响性能）。
+
+LocalStorage / SessionStorage 纯客户端，不参与网络传输。
+
+//@+node:swot.20260325150139.1: *5* 在 Console 中测试使用方式
+可以直接在浏览器的 Console 中执行。
+
+[source,javascript]
+----
+// 设置
+localStorage.setItem('key', 'value');
+localStorage.key = 'value';          // 属性方式（不推荐）
+localStorage['key'] = 'value';       // 括号方式
+
+// 获取
+localStorage.getItem('key');         // 推荐，key不存在返回null
+localStorage.key;                    // 属性方式，可能冲突原型属性
+
+// 删除
+localStorage.removeItem('key');      // 删除单个
+localStorage.clear();                // 清空所有
+
+// 遍历
+localStorage.length;                 // 存储项数量
+localStorage.key(index);             // 获取第 index 个 key
+----
+//@+node:swot.20260325152853.1: *5* 示例 1：基础封装（JSDoc 类型安全版）
+*自己封装的 storage.js 使用示例*
+
+.使用示意伪代码: code/examples/storage.js
+[source,javascript]
+----
+//@@language javascript
+// local 和 session 已经是实例对象了
+import { local, session } from './storage';
+
+// LocalStorage：持久保存用户偏好
+local.set('theme', 'dark', 60 * 24 * 7); // 7 天过期
+local.set('user', { id: 1, name: '张三' });
+
+const theme = local.get('theme', 'light'); // 获取，默认 light
+const user = local.get('user');
+
+
+// SessionStorage：临时保存表单数据
+// 标签页关闭后重新打开，formDraft不存在
+session.set('formDraft', { title: '未完成的商品', price: 100 });
+----
+
+NOTE: 自己封装的 storage.js 很好用，因为小巧。也可以使用第三方库，但是有的体积大一些。
+
+
+.code/examples/storage.js
+[source,javascript]
+----
+//@+<< storage.js >>
+//@+node:swot.20260327161230.1: *6* << storage.js >>
+//@+others
+//@+node:swot.20260325152653.1: *7* @clean code/examples/storage.js
+//@@language javascript
+// @ts-check
+/**
+ * storage.js
+ * - Storage 工具类 - 支持对象序列化、过期时间与容量溢出处理
+ * - 导出 local 和 session
+ */
+class StorageWrapper {
+    /**
+     * 初始化 Storage 包装器
+     * @param {Storage} storage - 浏览器原生存储对象 (localStorage 或 sessionStorage)
+     */
+    constructor(storage) {
+        this.storage = storage;
+    }
+    //@+others
+    //@+node:swot.20260325155350.1: *8* set
+    /**
+     * 设置值
+     * @param {string} key 键名
+     * @param {any} value 值（自动序列化）
+     * @param {number | null} expire 过期时间（分钟）
+     * @returns {boolean} 是否成功写入存储
+     */
+    set(key, value, expire = null) {
+        const data = {
+            value: value,
+            timestamp: Date.now(),
+            expire: expire ? Date.now() + expire * 60 * 1000 : null
+        };
+        try {
+            this.storage.setItem(key, JSON.stringify(data));
+            return true;
+        }
+        catch (e) {
+            // 如果存储空间满了，尝试清理过期数据后重试
+            if (/** @type {any} */(e).name === 'QuotaExceededError') {
+                console.warn('Storage space full, clearing expired items...');
+                this.clearExpired();
+                try {
+                    this.storage.setItem(key, JSON.stringify(data));
+                    return true;
+                } catch (retryError) {
+                    console.error('Storage still full after clearing:', retryError);
+                    return false;
+                }
+            }
+            return false;
+        }
+    }
+    //@+node:swot.20260325155420.1: *8* get
+    //@@language javascript
+    /**
+     * 获取值
+     * @param {string} key 键名
+     * @param {any} defaultValue 默认值
+     * @returns {any} 存储的值或默认值
+     */
+    get(key, defaultValue = null) {
+        try {
+            const item = this.storage.getItem(key);
+
+            if (!item)
+                return defaultValue;
+
+            const data = JSON.parse(item);
+
+            // 过期判断
+            if (data.expire && Date.now() > data.expire) {
+                this.storage.removeItem(key);
+                return defaultValue;
+            }
+            return data.value;
+        }
+        catch (e) {
+            return defaultValue;
+        }
+    }
+    //@+node:swot.20260325155444.1: *8* remove
+    /**
+     * 从存储中移除指定键的数据项。
+     * @param {string} key - 要移除的数据项的键名。
+     * @returns {void}
+     */
+    remove(key) {
+        this.storage.removeItem(key);
+    }
+
+    // 这个方法没有被用上，白定义了
+    //@+node:swot.20260325155455.1: *8* clear
+    clear() {
+        this.storage.clear();
+    }
+    //@+node:swot.20260325155511.1: *8* clearExpired
+    //@@language javascript
+    clearExpired() {
+        const now = Date.now();
+        // 建议：先获取所有 key 的快照，避免删除元素导致索引错乱
+        const keys = Object.keys(this.storage);
+
+        for (const key of keys) {
+            /** @type {string | null} */
+            const rawData = this.storage.getItem(key);
+
+            // 进行非空判断，JSDoc/TS 会自动推断出此处 rawData 必为 string
+            if (rawData !== null) {
+                try {
+                    const data = JSON.parse(rawData);
+                    if (data && data.expire && now > data.expire) {
+                        this.storage.removeItem(key);
+                    }
+                } catch (e) {
+                    // 忽略解析失败的情况
+                }
+            }
+        }
+    }
+    //@-others
+}
+
+// 使用类的构造器实例化对象后，导出实例（方便直接导入使用）
+export const local = new StorageWrapper(localStorage);
+export const session = new StorageWrapper(sessionStorage);
+//@-others
+//@-<< storage.js >>
+----
+
+.code/examples/storage.html
+[source,html]
+----
+//@+<< storage.html >>
+//@+node:swot.20260327161340.1: *6* << storage.html >>
+//@+others
+//@+node:swot.20260325152752.1: *7* @clean code/examples/storage.html
+//@@language html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>Storage 工具类测试</title>
+    <style>
+        //@+<< mystyle >>
+        //@+node:swot.20260325165643.1: *8* << mystyle >>
+        //@@language css
+        body {
+            font-family: sans-serif; padding: 20px; line-height: 1.6;
+        }
+
+        .card {
+            border: 1px solid #ddd; padding: 15px; border-radius: 8px; background: #f9f9f9;
+        }
+
+        button {
+            padding: 8px 16px; cursor: pointer; margin-top: 10px;
+        }
+
+        #log {
+            background: #333;
+            color: #fff;
+            padding: 15px;
+            border-radius: 5px;
+            min-height: 100px;
+            margin-top: 20px;
+            white-space: pre-wrap;
+        }
+        //@-<< mystyle >>
+    </style>
+</head>
+<body>
+    //@+<< mybody >>
+    //@+node:swot.20260325165403.1: *8* << mybody >>
+    <h2>示例 1：基础封装测试</h2>
+
+    <div class="card">
+        <p>1. 点击“存储数据”，我们将存入一个对象，并设置 1 分钟后过期。</p>
+        <p>2. 点击“读取数据”，查看控制台输出或下方日志。</p>
+
+        <button id="btnSave">存储数据 (1分钟过期)</button>
+        <button id="btnRead">读取数据</button>
+    </div>
+
+    <div id="log">等待操作...</div>
+    //@-<< mybody >>
+
+    <!-- 让浏览器支持 import -->
+    <script type="module">
+        //@+<< myscript >>
+        //@+node:swot.20260325165329.1: *8* << myscript >>
+        //@@language javascript
+        // loacl 为从外部文件导入工具类实例化的对象
+        import { local } from './storage.js';
+
+        const logEl = document.getElementById('log');
+
+        const print = (msg) => {
+            // 新的信息 + 原来的信息
+            logEl.textContent = `[${new Date().toLocaleTimeString()}] ${msg}\n` + logEl.textContent;
+        };
+
+        // 按钮事件
+        document.getElementById('btnSave').onclick = () => {
+            const userData = { id: 101, name: "Gemini", role: "AI" };
+            const success = local.set('user_info', userData, 1); // 1分钟过期
+            if (success) print("已存入对象: " + JSON.stringify(userData));
+        };
+
+        document.getElementById('btnRead').onclick = () => {
+            const data = local.get('user_info');
+            if (data) {
+                print("读取成功: " + JSON.stringify(data));
+            } else {
+                print("数据不存在或已过期");
+            }
+        };
+        //@-<< myscript >>
+    </script>
+</body>
+</html>
+//@-others
+//@-<< storage.html >>
+----
+//@+node:swot.20260326075931.1: *5* 示例 2：购物车实战（LocalStorage + 跨标签同步）
+下面案例使用 *发布-订阅模式 (Pub-Sub)* ，结合 BOM 的 storage 事件，解决了“本地状态管理”与“跨标签页同步”的问题。
+
+[mermaid, target=img/mermaid-2026-03-27-144243, format=svg]
+....
+graph TD
+    A[用户点击按钮] --> B[调用 handleAddToCart]
+    B --> C[执行 cart.addItem]
+    C --> D[数据存入 LocalStorage]
+    D --> E{执行 save 方法}
+    E --> F[当前页: notifyListeners]
+    F --> G[执行 subscribe 里的 renderUI]
+    G --> H[当前页界面更新]
+    
+    D -.-> I[[浏览器监测到 Storage 变化]]
+    I -.-> J[其他标签页: 触发 storage 事件]
+    J -.-> K[其他标签页: notifyListeners]
+    K -.-> L[执行该页 subscribe 里的 renderUI]
+    L -.-> M[其他标签页界面同步更新]
+
+    style F fill:#f9f,stroke:#333
+    style K fill:#f9f,stroke:#333
+    style I stroke-dasharray: 5 5
+....
+
+***
+
+storage 事件在“修改数据的那个标签页”里是不会触发的，所以必须手动调用 notifyListeners。
+
+[mermaid, target=img/mermaid-2026-03-27-152717, format=svg]
+....
+sequenceDiagram
+    participant TabA as 标签页 A (你正在操作)
+    participant LS as LocalStorage (公共储物柜)
+    participant TabB as 标签页 B (在后台运行)
+
+    Note over TabA: 用户点击“加入购物车”
+    TabA->>LS: 执行 setItem() 保存数据
+    
+    Note right of LS: 数据发生变化
+    LS-->>TabB: ⚡ 触发 storage 事件 (BOM 机制)
+    TabB->>TabB: 自动更新 B 的 UI
+
+    Note left of LS: ❌ 不会向 A 发送事件
+    Note over TabA: 如果不手动调用 notifyListeners...
+    Note over TabA: A 的界面将永远不会更新！
+....
+
+[source,html]
+----
+//@+others
+//@+node:swot.20260326080805.1: *6* @clean code/examples/cart.html
+//@@language html
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>购物车 - 跨标签页同步实战</title>
+    <style>
+        //@+<< mystyle >>
+        //@+node:swot.20260326081204.1: *7* << mystyle >>
+        //@@language css
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            padding: 20px;
+            max-width: 600px;
+            margin: 0 auto;
+            background: #f9f9f9;
+        }
+
+        .card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px dashed #eee;
+        }
+
+        .item:last-child {
+            border-bottom: none;
+        }
+
+        button {
+            padding: 5px 10px;
+            cursor: pointer;
+            border: 1px solid #ccc;
+            background: #fff;
+            border-radius: 4px;
+        }
+
+        button:hover {
+            background: #f0f0f0;
+        }
+
+        .btn-danger {
+            color: red;
+            border-color: #ffcccc;
+        }
+
+        .btn-danger:hover {
+            background: #ffeeee;
+        }
+
+        .empty-tip {
+            color: #888;
+            text-align: center;
+            padding: 20px 0;
+        }
+        //@-<< mystyle >>
+    </style>
+</head>
+
+<body>
+    //@+<< mybody >>
+    //@+node:swot.20260326081234.1: *7* << mybody >>
+    <h1>跨标签同步购物车</h1>
+
+    <p>
+        <strong>测试方法：</strong>请复制当前页面的 URL，在浏览器中
+        <strong>打开一个新标签页</strong>。
+        在任意一个页面点击添加/删除商品，观察另一个页面的实时变化。
+    </p>
+
+    //@+others
+    //@+node:swot.20260327113139.1: *8* 商品列表
+    <div class="card">
+        <h2>商品列表</h2>
+
+        <div class="item">
+            <span>iPhone 15 (¥5999)</span>
+            <button onclick="handleAddToCart(1, 'iPhone 15', 5999)">加入购物车</button>
+        </div>
+
+        <div class="item">
+            <span>MacBook Pro (¥14999)</span>
+            <button onclick="handleAddToCart(2, 'MacBook Pro', 14999)">加入购物车</button>
+        </div>
+
+        <div class="item">
+            <span>AirPods Pro (¥1899)</span>
+            <button onclick="handleAddToCart(3, 'AirPods Pro', 1899)">加入购物车</button>
+        </div>
+    </div>
+
+    //@+node:swot.20260327113151.1: *8* 我的购物车
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h2>我的购物车</h2>
+            <button class="btn-danger" onclick="handleClearCart()">
+                清空全部
+            </button>
+        </div>
+
+        <div id="cart-container"></div>
+
+        <h3 style="text-align: right; border-top: 2px solid #eee; padding-top: 15px;">
+            总价:
+            <span style="color: #e4393c;">¥
+                <span id="total-price">0</span>
+            </span>
+        </h3>
+    </div>
+    //@-others
+    //@-<< mybody >>
+    <script>
+        //@+<< myscript >>
+        //@+node:swot.20260326081507.1: *7* << myscript >>
+        //@@language javascript
+        /**
+         * 基础商品信息
+         * @typedef {Object} Product
+         * @property {number} id - 商品唯一 ID
+         * @property {string} name - 商品名称
+         * @property {number} price - 商品单价
+         */
+
+        /**
+         * 购物车里的完整条目（继承 Product 并增加业务属性）
+         * @typedef {Product} CartItem
+         * @property {number} quantity - 购买数量
+         * @property {number} addedAt - 第一次放入购物车的时间戳
+         * @property {number} [updatedAt] - 最后一次修改数量的时间戳
+         */
+
+        /**
+         * 购物车状态变更的回调函数
+         * @callback OnCartChange
+         * @param {CartItem[]} items - 当前购物车中的所有商品列表
+         */
+
+        //@+others
+        //@+node:swot.20260326081922.1: *8* 1. 核心业务逻辑：class ShoppingCart
+        //@@language javascript
+        /**
+         * 购物车状态管理类
+         * 实现功能：单例状态维护、LocalStorage 持久化、跨标签页同步
+         */
+        class ShoppingCart {
+            //@+others
+            //@+node:swot.20260326103912.1: *9* constructor()
+            constructor() {
+                /** * LocalStorage 存储使用的键名
+                 * @type {string}
+                 * @private
+                 */
+                this.STORAGE_KEY = 'cart_data';
+
+                /** * 订阅更新的回调函数列表
+                 * @type {onCartChange[]}
+                 * @private
+                 */
+                this.listeners = [];
+
+                /**
+                 * 监听其他标签页的修改（BOM特性）
+                 * 当同源的其他窗口修改了 LocalStorage 时，本窗口会触发 storage 事件。
+                 */
+                window.addEventListener('storage', (e) => {
+                    if (e.key === this.STORAGE_KEY) {
+                        this.notifyListeners();
+                        console.log('监听到其他标签页数据变化');
+                    }
+                });
+            }
+            //@+node:swot.20260326104007.1: *9* getItems()
+            /**
+             * 从本地存储中获取最新的购物车数据
+             * @returns {CartItem[]} 购物车条目数组
+             */
+            getItems() {
+                try {
+                    const data = localStorage.getItem(this.STORAGE_KEY);
+                    return data ? JSON.parse(data) : [];
+                } catch (err) {
+                    console.error('读取购物车数据失败:', err);
+                    return [];
+                }
+            }
+            //@+node:swot.20260326104026.1: *9* addItem(product)
+            /**
+             * 添加商品到购物车。如果商品已存在，则累加数量。
+             * @param {Product & {quantity?: number}} product - 商品基础信息，可带初始数量
+             */
+            addItem(product) {
+                const items = this.getItems();
+                const existing = items.find(item => item.id === product.id);
+                if (existing) {
+                    existing.quantity += product.quantity || 1;
+                    existing.updatedAt = Date.now();
+                } else {
+                    items.push({
+                        ...product,
+                        quantity: product.quantity || 1,
+                        addedAt: Date.now()
+                    });
+                }
+                this.save(items);
+                return items;
+            }
+            //@+node:swot.20260326104037.1: *9* updateQuantity(productId, quantity)
+            /**
+             * 更新指定商品的数量
+             * @param {number} productId - 商品 ID
+             * @param {number} quantity - 目标数量，若小于等于 0 则移除商品
+             * @returns {CartItem[]} 更新后的购物车数据
+             */
+            updateQuantity(productId, quantity) {
+                const items = this.getItems();
+                const item = items.find(i => i.id === productId);
+                if (item) {
+                    if (quantity <= 0)
+                        return this.removeItem(productId);
+                    item.quantity = quantity;
+                    item.updatedAt = Date.now();
+                    this.save(items);
+                }
+                return items;
+            }
+            //@+node:swot.20260326104052.1: *9* removeItem(productId)
+            /**
+             * 从购物车中移除特定商品
+             * @param {number} productId - 要移除的商品 ID
+             * @returns {CartItem[]}     - 移除某商品后的购物车数据
+             */
+            removeItem(productId) {
+                const items = this.getItems().filter(i => i.id !== productId);
+                this.save(items);
+                return items;
+            }
+            //@+node:swot.20260326104200.1: *9* save(items)
+            /**
+             * 将数据持久化到 LocalStorage 并触发当前页面的 UI 更新
+             * @param {CartItem[]} items - 待保存的商品数组
+             * @private - 指 save 函数是私有的
+             * @fires ShoppingCart#change  标注它会触发变更事件
+             */
+            save(items) {
+                localStorage.setItem(this.STORAGE_KEY, JSON.stringify(items));
+                this.notifyListeners(); // 通知当前页面的订阅者
+            }
+            //@+node:swot.20260326104118.1: *9* clear()
+            /**
+            * 清空购物车所有数据
+            */
+            clear() {
+                localStorage.removeItem(this.STORAGE_KEY);
+                this.notifyListeners();
+            }
+            //@+node:swot.20260326104134.1: *9* getTotal()
+            /**
+             * 计算购物车所有数据的总价
+             * @returns {number} 总金额
+             */
+            getTotal() {
+                return this.getItems().reduce((sum, item) => 
+                    sum + (item.price * item.quantity), 0
+                );
+            }
+            //@+node:swot.20260326104213.1: *9* subscribe(callback)
+            /**
+             * 订阅购物车状态变化（用于UI更新）
+             * @param {OnCartChange} callback - 当数据变化时执行的回调
+             * @returns {Function} 取消订阅的函数
+             */
+            subscribe(callback) {
+                this.listeners.push(callback);
+                callback(this.getItems()); // 立即执行一次，初始化UI
+                return () => {
+                    this.listeners = this.listeners.filter(l => l !== callback);
+                };
+            }
+
+            /**
+             * 给了可以取消订阅的选择
+            // 1. 订阅并拿到那个返回的函数（即那个遥控器）
+            const unsubscribe = cart.subscribe(myCallback);
+
+            // 2. 当你不再需要监听（比如用户关闭了购物车弹窗）时：
+            unsubscribe(); // 调用这个返回的函数，监听就被取消了
+            */
+            //@+node:swot.20260326104224.1: *9* notifyListeners()
+            /**
+             * 执行所有已订阅的回调函数
+             * @description 遍历监听者列表，将最新的数据分发出去
+             * @private
+             */
+            notifyListeners() {
+                const items = this.getItems();  // 获取最新的购物车数据
+                this.listeners.forEach(callback => {
+                    try {
+                        callback(items);  // 依次给每个订阅者“打电话”
+                    }
+                    catch (error) {
+                        console.error("回调执行出错:", error);
+                    }
+                })
+            }
+            //@-others
+        }
+        //@+node:swot.20260326102529.1: *8* 2. 视图与控制器层：连接类与 DOM 界面
+        //@@language javascript
+        /** * 购物车实例
+         * @type {ShoppingCart}
+         */
+        const cart = new ShoppingCart();
+
+        /** * 购物车列表渲染容器
+         * @type {HTMLElement|null}
+         */
+        const cartContainer = document.getElementById('cart-container');
+
+        /** * 总价显示元素
+         * @type {HTMLElement|null}
+         */
+        const totalPriceEl = document.getElementById('total-price');
+
+        //@+others
+        //@+node:swot.20260327171556.1: *9* function renderUI(items)
+        // 渲染界面的函数
+        function renderUI(items) {
+            if (items.length === 0) {
+                cartContainer.innerHTML = '<div class="empty-tip">购物车空空如也，快去选购吧~</div>';
+            } else {
+                cartContainer.innerHTML = items.map(item => `
+                    <div class="item">
+                        <div>
+                            <strong>${item.name}</strong> <br/>
+                            <span style="color: #888; font-size: 0.9em;">¥${item.price}</span>
+                        </div>
+                        <div>
+                            <button onclick="handleUpdateQty(${item.id}, ${item.quantity - 1})"> - </button>
+                            <span style="display:inline-block; width:30px; text-align:center;">
+                                ${item.quantity}
+                            </span>
+                            <button onclick="handleUpdateQty(${item.id}, ${item.quantity + 1})"> + </button>
+                            <button class="btn-danger" style="margin-left: 10px;" onclick="handleRemove(${item.id})">
+                                删除
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            // 上面 .join('') 是为了清除数组默认带入的逗号
+            // 更新总价
+            totalPriceEl.innerText = cart.getTotal();
+        }
+        //@-others
+
+        /**
+         * 核心逻辑：订阅购物车状态变更
+         * * @description
+         * 实现“数据驱动 UI”的响应式更新：
+         * 1. 初始化：订阅时立即执行一次回调以同步当前 LocalStorage 数据。
+         * 2. 同页同步：本页面调用 addItem/removeItem 时自动触发。
+         * 3. 跨页同步：通过监听 window 'storage' 事件，捕获其他标签页的修改。
+         * * @listens ShoppingCart#change
+         * @see {@link ShoppingCart#subscribe} 了解订阅机制详情
+         */
+        cart.subscribe((items) => {
+            renderUI(items);  // 调用全局渲染函数更新 DOM
+            console.log('购物车状态已同步:', items);
+        });
+        //@+node:swot.20260326102602.1: *8* 3. 全局事件绑定 (供 HTML 中的 onclick 调用)
+        //@@language javascript
+        window.handleAddToCart = (id, name, price) => {
+            cart.addItem({ id, name, price });
+        };
+
+        window.handleUpdateQty = (id, newQty) => {
+            cart.updateQuantity(id, newQty);
+        };
+
+        window.handleRemove = (id) => {
+            cart.removeItem(id);
+        };
+
+        window.handleClearCart = () => {
+            if (confirm('确定要清空购物车吗？')) cart.clear();
+        };
+        //@-others
+        //@-<< myscript >>
+    </script>
+</body>
+
+</html>
+//@-others
+----
+//@+node:swot.20260331081110.1: *5* 示例 3：SessionStorage 实现页面状态保持
+[source,javascript]
+----
+//@+others
+//@+node:swot.20260331081955.1: *6* class FormAutoSave
+/**
+ * 表单草稿自动保存（页面刷新/返回恢复）
+ */
+class FormAutoSave {
+    //@+others
+    //@+node:swot.20260331081246.1: *7* constructor()
+    //@@language javascript
+    constructor(formId, options = {}) {
+      this.formId = formId;
+      this.key = `form_draft_${formId}`;
+      this.interval = options.interval || 3000; // 3秒自动保存
+      this.maxAge = options.maxAge || 30; // 30分钟过期
+      
+      this.form = document.getElementById(formId);
+      this.timer = null;
+      
+      this.init();
+    }
+    //@+node:swot.20260331081349.1: *7* init()
+    //@@language javascript
+    init() {
+      // 页面加载时恢复数据
+      this.restore();
+
+      // 监听输入变化
+      this.form.addEventListener('input', () => this.debounceSave());
+
+      // 页面可见性变化时保存（切回标签页）
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') {
+          this.save();
+        }
+      });
+
+      // 提交成功后清除草稿
+      this.form.addEventListener('submit', () => {
+        this.clear();
+      });
+    }
+    //@+node:swot.20260331081414.1: *7* debounceSave()
+    //@@language javascript
+    /**
+     * 防抖保存
+     */
+    debounceSave() {
+      clearTimeout(this.timer);
+      this.timer = setTimeout(() => this.save(), this.interval);
+    }
+    //@+node:swot.20260331081540.1: *7* save()
+    //@@language javascript
+    /**
+     * 保存表单数据
+     */
+    save() {
+      const formData = new FormData(this.form);
+      const data = {
+        values: Object.fromEntries(formData),
+        timestamp: Date.now(),
+        url: window.location.href
+      };
+      
+      sessionStorage.setItem(this.key, JSON.stringify(data));
+      console.log('表单草稿已保存');
+    }
+    //@+node:swot.20260331081637.1: *7* restore()
+    //@@language javascript
+    /**
+     * 恢复表单数据
+     */
+    restore() {
+      const saved = sessionStorage.getItem(this.key);
+      if (!saved) return;
+
+      try {
+        const data = JSON.parse(saved);
+
+        // 检查过期时间
+        const age = (Date.now() - data.timestamp) / 1000 / 60; // 分钟
+        if (age > this.maxAge) {
+          console.log('草稿已过期');
+          this.clear();
+          return;
+        }
+
+        // 检查URL是否匹配（防止不同页面数据混淆）
+        if (data.url !== window.location.href) {
+          console.log('URL不匹配，跳过恢复');
+          return;
+        }
+
+        // 填充表单
+        Object.entries(data.values).forEach(([name, value]) => {
+          const field = this.form.elements[name];
+          if (field) {
+            if (field.type === 'checkbox') {
+              field.checked = value === 'on' || value === true;
+            } else if (field.type === 'radio') {
+              const radio = this.form.querySelector(`[name="${name}"][value="${value}"]`);
+              if (radio) radio.checked = true;
+            } else {
+              field.value = value;
+            }
+          }
+        });
+
+        console.log('表单草稿已恢复');
+      } catch (e) {
+        console.error('恢复草稿失败:', e);
+      }
+    }
+    //@+node:swot.20260331081927.1: *7* clear()
+    /**
+     * 清除草稿
+     */
+    clear() {
+      sessionStorage.removeItem(this.key);
+    }
+    //@-others
+}
+//@-others
+----
+
+
+.HTML 使用
+[source,html]
+----
+<form id="productForm">
+    <input name="title" />
+    <textarea name="description"></textarea>
+</form>
+----
+
+
+.JS 初始化
+[source,javascript]
+----
+const autoSave = new FormAutoSave('productForm', {
+    interval: 2000,  // 2秒保存一次
+    maxAge: 60       // 1小时过期
+});
+----
+//@+node:swot.20260325150706.1: *5* 示例 4：Storage 事件跨标签通信
+[source,javascript]
+----
+//@+others
+//@+node:swot.20260331101532.1: *6* class StorageChannel
+//@@language javascript
+/**
+ * 跨标签页通信通道（BroadcastChannel的降级方案）
+ */
+class StorageChannel {
+    //@+others
+    //@+node:swot.20260331101628.1: *7* constructor
+    //@@language javascript
+    constructor(channelName) {
+      this.channel = channelName;
+      this.listeners = new Map();
+
+      // 监听storage事件（BOM特性）
+      window.addEventListener('storage', (e) => {
+        if (e.key === this.channel && e.newValue) {
+          try {
+            const message = JSON.parse(e.newValue);
+            this.handleMessage(message);
+          } catch (err) {
+            console.error('消息解析失败:', err);
+          }
+        }
+      });
+    }
+    //@+node:swot.20260331101715.1: *7* postMessage
+    //@@language javascript
+    /**
+     * 发送消息到其他标签页
+     */
+    postMessage(type, payload) {
+      const message = {
+        type,
+        payload,
+        timestamp: Date.now(),
+        sender: Math.random().toString(36).substr(2, 9) // 简单ID
+      };
+      
+      // 使用localStorage触发storage事件
+      // 立即删除，避免污染存储空间
+      localStorage.setItem(this.channel, JSON.stringify(message));
+      setTimeout(() => localStorage.removeItem(this.channel), 100);
+    }
+    //@+node:swot.20260331101738.1: *7* on
+    /**
+     * 订阅消息
+     */
+    on(type, handler) {
+      if (!this.listeners.has(type)) {
+        this.listeners.set(type, new Set());
+      }
+      this.listeners.get(type).add(handler);
+      
+      // 返回取消订阅
+      return () => this.listeners.get(type)?.delete(handler);
+    }
+    //@+node:swot.20260331101753.1: *7* handleMessage
+    handleMessage(message) {
+      const handlers = this.listeners.get(message.type);
+      if (handlers) {
+        handlers.forEach(h => h(message.payload, message));
+      }
+    }
+    //@-others
+}
+
+// 使用：实现多标签页登录状态同步
+const authChannel = new StorageChannel('app_auth');
+
+// 标签页A：监听登出
+authChannel.on('logout', () => {
+    window.location.href = '/login';
+    alert('您已在其他标签页退出登录');
+});
+
+// 标签页B：执行登出
+document.getElementById('logout').addEventListener('click', () => {
+    // 清除登录状态
+    localStorage.removeItem('token');
+    // 通知其他标签页
+    authChannel.postMessage('logout', { reason: 'user_action' });
+});
+//@-others
+----
+//@+node:swot.20260331102014.1: *5* 常见陷阱与解决方案
+[width="100%",cols="20%,29%,51%",options="header",]
+|===
+|问题 |原因 |解决方案
+
+|*存储容量超限*
+|超过5-10MB限制
+|封装时捕获`QuotaExceededError`，清理过期数据
+
+|*只能存字符串* |API设计限制 |使用`JSON.stringify/parse`序列化
+
+|*同步阻塞* |Storage操作是同步的 |大数据量时改用 IndexedDB
+
+|*隐私模式失效* 
+|Safari 隐私模式禁用 Storage
+|使用`try-catch`封装，失败时降级到内存存储
+
+|*跨域不共享* |同源策略限制 |使用 PostMessage 或后端同步
+|===
+//@+node:swot.20260331102312.1: *5* 总结
+[source,javascript]
+----
+// 核心要点
+window.localStorage   // BOM 对象 - 持久存储，跨标签共享
+window.sessionStorage // BOM 对象 - 会话存储，标签隔离
+----
+
+*选型建议*：
+
+*LocalStorage*：用户偏好设置、购物车、草稿箱（长期） -
+*SessionStorage*：表单草稿、临时搜索条件、多步骤向导（短期） -
+*IndexedDB*：大量结构化数据、离线应用（替代方案）
+//@+node:swot.20260313114540.210: *4* 三：定时器和动画
+
+//@+node:swot.20260313114540.211: *5* 一 定时器
+
+//@+node:swot.20260331163421.1: *6* 1. setInterval (闹钟)
+每隔一段时间执行一次。
+
+[source,javascript]
+----
+//@@language javascript
+let timer = setInterval(function() {
+    console.log('我每秒打印一次');
+}, 1000);
+
+// 清除
+clearInterval(timer);
+----
+//@+node:swot.20260331163641.1: *6* 2. setTimeout (炸弹)
+延时一段时间后执行一次。
+
+[source,javascript]
+----
+//@@language javascript
+let timer = setTimeout(function() {
+    console.log('我3秒后才出现');
+}, 3000);
+----
+//@+node:swot.20260331163737.1: *5* 二 JS 动画原理
+*核心*：利用定时器，极短时间内修改元素的位置，利用人眼的视觉暂留形成动画。
+
+*步骤*：
+
+[arabic]
+. 获取元素当前位置。
+. 修改位置（+1 或 -1）。
+. 赋值回去。
+. 使用定时器重复执行。
+
+*演示：匀速动画*
+
+[source,javascript]
+----
+//@@language javascript
+let box = document.querySelector('.box');
+
+function move() {
+    let timer = setInterval(function() {
+        // 获取当前位置 (parseInt 去掉px单位)
+        let left = parseInt(window.getComputedStyle(box).left);
+
+        if (left >= 500) {
+            clearInterval(timer); // 到达终点停止
+        } else {
+            box.style.left = left + 5 + 'px'; // 每次走 5px
+        }
+    }, 30); // 30 毫秒刷新一次，约每秒 33帧
+}
+----
+//@+node:swot.20260331164003.1: *4* 四：简单函数封装
+为了方便使用，我们把动画封装成函数。 `animate(obj, target, speed)`
+
+[source,javascript]
+----
+//@@language javascript
+function animate(obj, target) {
+    clearInterval(obj.timer); // 先清除以前的定时器，防止加速
+    obj.timer = setInterval(function() {
+        let left = parseInt(window.getComputedStyle(obj).left);
+        if (left >= target) {
+            clearInterval(obj.timer);
+        } else {
+            obj.style.left = left + 5 + 'px';
+        }
+    }, 30);
+}
+----
+//@+node:swot.20260313114540.216: *4* 实战演练与项目推进
+
+//@+node:swot.20260331164112.1: *5* 案例：倒计时跳转
+*需求*：页面显示“还剩5秒跳转”，倒计时结束后跳转。
+
+[source,javascript]
+----
+//@@language javascript
+let span = document.querySelector('span');
+let time = 5;
+
+let timer = setInterval(function() {
+    time--;
+    span.innerText = time;
+    if (time <= 0) {
+        clearInterval(timer);
+        location.href = 'http://www.baidu.com';
+    }
+}, 1000);
+----
+//@+node:swot.20260331164307.1: *5* 案例：固定导航栏
+*需求*：页面滚动超过一定距离，导航栏变成固定定位。
+
+[source,javascript]
+----
+//@@language javascript
+let nav = document.querySelector('nav');
+
+window.onscroll = function() {
+    // 获取滚动距离
+    let top = document.documentElement.scrollTop;
+    if (top >= 100) {
+        nav.style.position = 'fixed';
+        nav.style.top = '0';
+    } else {
+        nav.style.position = 'static';
+    }
+};
+----
+//@+node:swot.20260313114540.220: *5* @ignore-node 二：贯穿项目推进——《易校园》特效实现
+**场景**：今天要给平台加上最吸睛的特效——**轮播图**。
+
+**步骤 1：HTML 结构**
+```html
+<div class="carousel" id="carousel">
+    <img src="img/ad1.jpg" class="active">
+    <img src="img/ad2.jpg">
+    <img src="img/ad3.jpg">
+</div>
+```
+
+**步骤 2：CSS 样式**
+```css
+.carousel { position: relative; width: 600px; height: 300px; }
+.carousel img {
+    position: absolute; top: 0; left: 0;
+    width: 100%; height: 100%;
+    opacity: 0; transition: all 0.5s; /* 过渡动画 */
+}
+.carousel img.active { opacity: 1; }
+```
+
+**步骤 3：JS 逻辑**
+```javascript
+let imgs = document.querySelectorAll('.carousel img');
+let currentIndex = 0; // 当前显示的图片索引
+
+setInterval(function() {
+    // 1. 把当前的图片隐藏
+    imgs[currentIndex].classList.remove('active');
+
+    // 2. 索引加1，如果是最后一张，回到0
+    currentIndex++;
+    if (currentIndex >= imgs.length) {
+        currentIndex = 0;
+    }
+
+    // 3. 显示下一张
+    imgs[currentIndex].classList.add('active');
+
+}, 2000); // 每2秒切换一次
+```
+
+**步骤 4：实现“回到顶部”**
+```javascript
+let backTop = document.querySelector('#backTop');
+
+// 显示/隐藏按钮
+window.onscroll = function() {
+    if (document.documentElement.scrollTop >= 300) {
+        backTop.style.display = 'block';
+    } else {
+        backTop.style.display = 'none';
+    }
+};
+
+// 点击平滑滚动
+backTop.onclick = function() {
+    let timer = setInterval(function() {
+        let top = document.documentElement.scrollTop;
+        if (top <= 0) {
+            clearInterval(timer);
+        }
+        // 每次往上走50
+        document.documentElement.scrollTop = top - 50;
+    }, 10);
+};
+```
+//@+node:swot.20260331102628.1: *5* 作业
+[arabic]
+. *概念题*：`setInterval` 和 `setTimeout` 的区别？
+
+. *代码题*：做一个简单的电子时钟，在页面上显示当前的时分秒，每秒自动更新。
+
+. *项目扩展*：给轮播图左右两边加上“上一张”、“下一张”按钮，点击可以手动切换图片。
+//@-others
+//@-leo

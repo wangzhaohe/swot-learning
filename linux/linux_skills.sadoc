@@ -1,0 +1,53 @@
+//@+leo-ver=5-thin
+//@+node:swot.20261216200645.1: * @file linux_skills.sadoc
+//@@language asciidoc
+//@@tabwidth -4
+//@+others
+//@+node:swot.20260308181026.1: ** @adoc linux_skills.adoc
+= Linux 技巧汇总
+//@+node:swot.20260308181110.1: *3* 查找文件硬链接
+When you see a link count greater than 1 in `ls -l`, it means multiple directory entries (filenames) point to the same **inode** on the disk.
+
+[upperalpha]
+. Identify the Inode
++
+First, you need the unique identifier for the file. Run the following command in your terminal:
++
+[source,bash]
+----
+ls -i myLeoSettings.leo
+----
++
+Look for the integer at the beginning of the output. This is your **inode number**.
+
+. Search by Inode
++
+Since hard links must reside on the same partition/file system, you can use the `find` command to scan for all filenames sharing that inode.
++
+Replace `1234567` with your actual inode number:
++
+[source,bash]
+----
+find ~ -inum 1234567 2>/dev/null
+----
++
+[TIP]
+.Explanation of flags:
+====
+* `~`: Search starting from your home directory (adjust to `/` to search the entire system).
+* `-inum`: Filter results by the specific inode number.
+* `2>/dev/null`: Silences "Permission Denied" errors for a cleaner output.
+====
+
+. Verification
++
+To confirm they are indeed the same file, list them together:
++
+[source,bash]
+----
+ls -li /path/to/file1 /path/to/file2
+----
++
+If the first column (inode) matches across all files, they are hard links to the same data.
+//@-others
+//@-leo

@@ -1,0 +1,68 @@
+//@+leo-ver=5-thin
+//@+node:swot.20261216170622.1: * @file command-design.sadoc
+//@@language asciidoc
+//@@tabwidth -4
+//@+others
+//@+node:swot.20261215203633.1: ** @adoc command-design.adoc
+= Command design in leo-web
+
+//@+node:swot.20261215203708.1: *3* 命令执行分发流程
+[mermaid, target=img/mermaid-command-2026-12-15-203733, format=svg]
+....
+flowchart TD
+    subgraph REG["阶段一 · 注册（模块加载 / 打开大纲）"]
+        DEC["@cmd('clear-log') 装饰器"] --> GD["g.global_commands_dict"]
+        GD -->|"createCommandNames 全量复制"| CD["c.commandsDict"]
+    end
+
+    subgraph RUN["阶段二 · 执行"]
+        IN1["Alt+X 命令面板"] --> MB["minibuffer 遍历 c.commandsDict"]
+        IN2["菜单 / 快捷键 / 按钮"] --> DC["controller.doCommand(name)"]
+        IN3["脚本 / 内部调用"] --> DN
+        MB --> DN["c.doCommandByName(name)"]
+        DC --> Q{"_bindedCommands 命中?"}
+        Q -->|"是"| FB["执行前端绑定函数<br/>command-bindings.ts"]
+        Q -->|"否 · 回退"| DN
+        DN --> GET["取 commandsDict[name] + 按 __ivars__ 绑定 this"]
+        GET --> EX["@cmd clear-log → g.app.gui.clearLog()"]
+        EX --> UI["LeoUI.clearLog() (override)"]
+        UI --> LP["workspace.logPane.addToLogPane('', true)"]
+        LP --> OUT(["Log 面板清空"])
+    end
+
+    CD -. "命令表" .-> MB
+    CD -. "命令表" .-> GET
+....
+//@+node:swot.20261215203912.1: *3* clear-log 注册与执行时序
+[mermaid, target=img/mermaid-command-2026-12-15-203930, format=svg]
+....
+---
+config:
+  sequence:
+    width: 210
+---
+sequenceDiagram
+    autonumber
+    participant Dec as @cmd 装饰器
+    participant GD as g.global_commands_dict
+    participant CD as c.commandsDict
+    actor User as User Alt+X
+    participant C as Commands(c)
+    participant GUI as g.app.gui = LeoUI
+    participant LP as LogPaneManager
+
+    Note over Dec,CD: 阶段一 · 注册（早于用户操作）
+    Dec->>GD: 写入 clear-log → clearLog 函数引用
+    Note over GD,CD: 打开大纲时 createCommandNames()
+    GD->>CD: 全量复制所有命令名与函数
+
+    Note over User,LP: 阶段二 · 执行 clear-log
+    User->>CD: minibuffer 列出并选择 clear-log
+    CD->>C: executeMinibufferCommand → doCommandByName
+    C->>C: 取函数, 按 __ivars__ 绑定 this=c
+    C->>GUI: clearLog()
+    GUI->>LP: addToLogPane('', true)
+    LP->>LP: textContent='' + scrollTop=0
+....
+//@-others
+//@-leo

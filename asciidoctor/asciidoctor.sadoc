@@ -1,0 +1,1533 @@
+//@+leo-ver=5-thin
+//@+node:swot.20261216180434.1: * @file asciidoctor.sadoc
+//@@language asciidoc
+//@@tabwidth -4
+//@+others
+//@+node:swot.20250508105244.1: ** @adoc asciidoctor.adoc
+= Asciidoctor
+//@+node:swot.20250508105234.1: *3* asciidoctor-default.css -> custom your export html
+Find it position:
+
+    gem contents asciidoctor | grep asciidoctor-default.css
+    ~/.rvm/gems/ruby-2.7.2/gems/asciidoctor-2.0.23/data/stylesheets
+
+Create a hard link:
+
+    ln ~/.rvm/gems/ruby-2.7.2/gems/asciidoctor-2.0.23/data/stylesheets/asciidoctor-default.css asciidoctor/
+    Now I can edit asciidoctor-default.css in directory asciidoctor.
+
+    /System/Volumes/Data/Users/swot/swot-learning/asciidoctor/asciidoctor-default.css
+//@+node:swot.20250508220045.1: *3* options.rb -> asciidoctor config file
+Purpose: It is unnecessary to change the Leo Editor source code to customize the Asciidoctor command used for generating HTML.
+
+Asciidoctor runs in a Ruby environment, and we occasionally need to pass extra parameters. Since Leo Editor uses fixed parameters in the vr3 plugin to generate HTML, and modifying its source code repeatedly isn’t ideal, we developed the following solution.
+
+.Find Ruby LOAD_PATH
+[source,console]
+----
+>ruby -e 'puts $LOAD_PATH'
+/Users/swot/.rvm/rubies/ruby-2.7.2/lib/ruby/site_ruby/2.7.0
+/Users/swot/.rvm/rubies/ruby-2.7.2/lib/ruby/site_ruby/2.7.0/x86_64-darwin21
+/Users/swot/.rvm/rubies/ruby-2.7.2/lib/ruby/site_ruby
+/Users/swot/.rvm/rubies/ruby-2.7.2/lib/ruby/vendor_ruby/2.7.0
+/Users/swot/.rvm/rubies/ruby-2.7.2/lib/ruby/vendor_ruby/2.7.0/x86_64-darwin21
+/Users/swot/.rvm/rubies/ruby-2.7.2/lib/ruby/vendor_ruby
+/Users/swot/.rvm/rubies/ruby-2.7.2/lib/ruby/2.7.0
+/Users/swot/.rvm/rubies/ruby-2.7.2/lib/ruby/2.7.0/x86_64-darwin21
+----
+
+.nvim options.rb
+[source,ruby]
+----
+begin
+  require 'asciidoctor-diagram'
+rescue LoadError
+  warn 'asciidoctor-diagram is not installed'
+end
+
+# Not use now
+#begin
+#  require 'asciidoctor-kroki'
+#rescue LoadError
+#  warn 'asciidoctor-kroki is not installed'
+#end
+
+# use data-uri（same as -a data-uri）for embed images base64 string in html page
+# Asciidoctor::DEFAULT_ATTRIBUTES['data-uri'] = ''
+----
+
+.copy options.rb to site_ruby/2.7.0
+[source,console]
+----
+cp options.rb /Users/swot/.rvm/rubies/ruby-2.7.2/lib/ruby/site_ruby/2.7.0
+----
+
+.Then leo-editor source code only use `-r options` will be ok
+[source,python]
+----
+# 这是直接指定要使用画图
+# command = f"{prog} {i_path} -o {o_path} -b html5 -r asciidoctor-diagram"
+# 这是使用 options.rb 配置文件
+command = f"{prog} {i_path} -o {o_path} -b html5 -r options"
+----
+
+[NOTE]
+====
+leo-editor source code `-r options` position: +
+unl://LeoPyRef.leo#Code-->Core classes-->@file leoMarkup.py-->class MarkupCommands-->markup.command_helper & helpers-->markup.run_asciidoctor
+====
+//@+node:swot.20261020092854.1: *4* @edit options.rb
+//@@language ruby
+require 'asciidoctor'
+
+# Official attributes: the template reads these straight from DEFAULT_ATTRIBUTES.
+# Equivalent to :xxx: definitions in the header of every .adoc file, so there is
+# no need to type a toc;; directive inside leo-editor.
+# If a single document defines the same attribute, the document value overrides
+# the default set here.
+Asciidoctor::DEFAULT_ATTRIBUTES['stem'] = 'latexmath'
+{
+  'author' => 'https://github.com/wangzhaohe/swot-learning',
+  'source-highlighter' => 'pygments',
+  'icons' => 'font',
+  'font-size' => '16px',
+  'scripts' => 'cjk',
+  'experimental' => '',
+  'toc' => 'right',
+  'toc-title' => '目录',
+  'toclevels' => '3',
+  'tip-caption' => '⚡',
+  'note-caption' => '❕',
+  'important-caption' => '❗',
+  'caution-caption' => '⚠️',
+  'warning-caption' => '‼️'
+}.each { |key, value| Asciidoctor::DEFAULT_ATTRIBUTES[key] = value }
+
+# Mermaid CLI 依赖 Puppeteer/Chrome，本机必须加 --no-sandbox；否则 mmdc 抛
+# ConnectionClosedError，asciidoctor-diagram 不会写 .asciidoctor 缓存，也不出图。
+# diagram 的 source.attr 会用 inherit='mermaid' 查属性，所以名字必须带 mermaid- 前缀；
+# 写成 'puppeteer-config' 无效。等价于给每个 mermaid 块加 puppeteer-config=...
+Asciidoctor::DEFAULT_ATTRIBUTES['mermaid-puppeteer-config'] =
+  File.expand_path('~/swot-learning/asciidoctor/puppeteer.json')
+
+# postprocessor:
+# 1. Fix misaligned math rendering (the unofficial mathjax-url attribute has no
+#    effect, so a string replacement is used instead).
+# 2. Globally inject the TOC toolbar (Home + Open TOC), replacing the dir
+#    directive in every individual .adoc file.
+Asciidoctor::Extensions.register do
+  postprocessor do
+    process do |doc, output|
+      output = output.gsub(
+        /(MathJax\.js\?config=)TeX-MML-AM_HTMLorMML/,
+        '\1TeX-MML-AM_CHTML'
+      )
+      # 页脚时间去掉 +0800 偏移，只保留本地墙钟时间；docdatetime 本身已按本机时区格式化
+      output = output.gsub(/(Last updated \d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}) [+-]\d{4}/, '\1')
+
+      # Inject only for the html5 backend; pdf / github backends are skipped
+      # automatically (replacing the former double ifndef guard).
+      # Skip older documents that already contain the dir-injected toolbar, to
+      # avoid duplicate buttons/scripts. Use a marker written only by this
+      # postprocessor: checking for id="toc-toolbar" in the output is unsafe,
+      # because a document that discusses this very toolbar contains that
+      # literal text and would be skipped by mistake.
+      marker = '<!-- toc-toolbar injected by options.rb -->'
+      if doc.backend == 'html5' && !doc.attributes.key?('env-github') &&
+         !output.include?(marker)
+        toolbar = <<~HTML
+          #{marker}
+          <div id="toc-toolbar">
+            <a id="homeButton" href="/" title="Back to home">Home</a>
+            <button id="toggleButton" type="button">Open TOC</button>
+          </div>
+          <script>
+          (function () {
+            // Home: root-domain deployment -> "/"; GitHub Pages project site
+            //       -> automatically go back to the project root
+            var home = document.getElementById('homeButton');
+            var segs = location.pathname.split('/').filter(Boolean);
+            home.href = (location.hostname.endsWith('github.io') && segs.length)
+              ? '/' + segs[0] + '/' : '/';
+
+            var toc = document.getElementById('toc');
+            var btn = document.getElementById('toggleButton');
+            // When there is no native TOC, keep only Home and hide the
+            // meaningless toggle button.
+            if (!toc) { btn.style.display = 'none'; return; }
+            btn.addEventListener('click', function () {
+              var open = toc.classList.toggle('active');
+              btn.textContent = open ? 'Close TOC' : 'Open TOC';
+            });
+          })();
+          </script>
+        HTML
+        output = output.sub('</body>', "#{toolbar}</body>")
+      end
+
+      output
+    end
+  end
+end
+
+## Check whether asciidoctor-diagram is installed
+begin
+  require 'asciidoctor-diagram'
+rescue LoadError
+  warn 'asciidoctor-diagram is not installed'
+end
+
+## Check whether asciidoctor-kroki is installed
+#begin
+#  require 'asciidoctor-kroki'
+#rescue LoadError
+#  warn 'asciidoctor-kroki is not installed'
+#end
+
+# Enable data-uri (equivalent to -a data-uri): embed images in the page as base64.
+# Asciidoctor::DEFAULT_ATTRIBUTES['data-uri'] = ''
+//@+node:swot.20250508220045.2: *4* data-uri
+This line of code:
+
+```ruby
+Asciidoctor::DEFAULT_ATTRIBUTES['data-uri'] = ''
+```
+
+enables the `data-uri` option in Asciidoctor's default attributes, which means **images will be converted to Base64 and embedded directly into the HTML** instead of being referenced by an external URL.
+
+**Explanation**
+
+By default, Asciidoctor generates HTML with `<img>` tags that load images using file paths or URLs. For example:
+
+```html
+<img src="images/example.png">
+```
+
+If the `data-uri` option is enabled, Asciidoctor will convert the image files into Base64 and embed them directly in the HTML, like this:
+
+```html
+<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAA...">
+```
+
+This approach reduces external requests and is suitable for:
+
+* Single-file HTML (e.g., offline documents)
+* Better portability (no concerns about image path issues)
+
+**Equivalent Command-Line Option**
+
+This line of code is equivalent to running the following in the command line:
+
+```console
+asciidoctor -a data-uri myfile.adoc
+```
+
+Or setting it in the AsciiDoc document:
+
+```adoc
+:imagesdir: images
+:data-uri:
+```
+
+**Why Use `Asciidoctor::DEFAULT_ATTRIBUTES`?**
+
+`Asciidoctor::DEFAULT_ATTRIBUTES` is the global default attribute configuration. Setting `data-uri` to an empty string `''` effectively **enables** this option. When Asciidoctor processes attributes:
+
+* If the attribute value is empty (`''`), it is treated as **enabled**
+* If the attribute does not exist, it is treated as **disabled**
+* If explicitly set as `data-uri=0` or `!data-uri`, it is **disabled**
+
+**Summary**
+
+* Enabling `data-uri` converts images to Base64 and embeds them in the HTML
+* Improves document portability by avoiding missing external images
+* Suitable for offline HTML documents
+* Equivalent to the `-a data-uri` option
+
+If you do not want to embed images as Base64, you can remove this line of code or explicitly disable `data-uri`:
+
+```ruby
+Asciidoctor::DEFAULT_ATTRIBUTES.delete('data-uri')
+```
+//@+node:swot.20250508224645.1: *3* asciidoctor-diagram local drawing
+https://docs.asciidoctor.org/diagram-extension/latest/installation/
+
+[source,console]
+----
+gem install asciidoctor-diagram
+----
+//@+node:swot.20250508224817.1: *4* plantuml
+1. https://docs.asciidoctor.org/diagram-extension/latest/diagram_types/plantuml/
+2. https://rubygems.org/gems/asciidoctor-diagram-plantuml
+3. https://plantuml.com/zh/
+4. https://plantuml.com/
+
+安装 plantuml:
+
+    gem install asciidoctor-diagram-plantuml
+
+//@+node:swot.20250508230637.1: *5* gantt
+.link:img/diagram-gantt-2025-05-08-230846.png[gantt]
+[plantuml, target=img/diagram-gantt-2025-05-08-230846, format=png]
+....
+@startgantt
+scale 1.5
+'skinparam dpi 300
+saturday are closed
+sunday are closed
+
+Project starts the 1st of january 2021
+[Prototype design end] as [TASK1] requires 19 days
+[TASK1] is colored in Lavender/LightBlue
+[Testing] requires 14 days
+[TASK1]->[Testing]
+
+2021-01-18 to 2021-01-22 are named [End's committee]
+2021-01-18 to 2021-01-22 are colored in salmon 
+@endgantt
+....
+//@+node:swot.20250508233908.1: *5* json
+//@@language asciidoc
+Example: Using different styles for highlight -> link:data/diagram-json1.puml[show json source]
+Ref: https://plantuml.com/zh/json
+
+    [plantuml, img/diagram-json-2025-05-08-233937, format=png]
+    ----
+    include::data/diagram-json1.puml[]
+    ----
+
+.link:img/diagram-json-2025-05-08-233937.png[draw json image]
+[plantuml, img/diagram-json-2025-05-08-233937, format=png]
+----
+include::data/diagram-json1.puml[]
+----
+//@+node:swot.20250508233908.2: *6* @ignore-node #edit data/diagram-json1.puml
+@startjson
+<style>
+  .h1 {
+    BackGroundColor green
+    FontColor white
+    FontStyle italic
+  }
+  .h2 {
+    BackGroundColor red
+    FontColor white
+    FontStyle bold
+  }
+</style>
+#highlight "lastName"
+#highlight "address" / "city" <<h1>>
+#highlight "phoneNumbers" / "0" / "number" <<h2>>
+{
+  "firstName": "John",
+  "lastName": "Smith",
+  "isAlive": true,
+  "age": 28,
+  "address": {
+    "streetAddress": "21 2nd Street",
+    "city": "New York",
+    "state": "NY",
+    "postalCode": "10021-3100"
+  },
+  "phoneNumbers": [
+    {
+      "type": "home",
+      "number": "212 555-1234"
+    },
+    {
+      "type": "office",
+      "number": "646 555-4567"
+    }
+  ],
+  "children": [],
+  "spouse": null
+}
+@endjson
+//@+node:swot.20250509073027.1: *5* component
+**Component diagrams** use **components** and **interfaces** to represent the logical modules of software and their interaction interfaces.
+
+[plantuml, target=img/diagram-component-2025-05-09-095950, format=png]
+....
+@startuml
+component "Frontend" as Frontend
+component "Backend API" as Backend
+interface "API Interface" as API_Interface
+
+Frontend ..> API_Interface
+Backend --|> API_Interface
+@enduml
+....
+//@+node:swot.20250509073027.2: *6* Why is the interface needed?
+Q: Why introduce an interface when the frontend can just connect directly to the backend in the diagram? Isn’t it redundant? +
+问：上图中直接用前端连接后端就可以了，为什么还需要中间来个 interface？是多此一举吗？
+
+A: It’s not redundant, but rather a clearer way to express the system’s structure and separation of concerns. +
+答：不算是多此一举**，而是更清晰地表达系统的结构和职责分离。
+上图中直接用前端连接后端就可以了，为什么还需要中间来个 interface？是多次一举吗？
+
+***
+
+**1. Why need interface？**
+
+In a component diagram, the interface defines the communication contract between components to clarify architecture. +
+在**组件图（Component Diagram）**中，`interface` 的作用是明确**组件之间的通信契约**，让架构更清晰，主要有以下几个原因：
+
+**Decoupling（解耦）**：
+
+- If the Frontend depends directly on the Backend, it requires knowledge of the backend's implementation. +
+如果 `Frontend` 直接依赖 `Backend`，说明 `Frontend` 需要知道 `Backend` 的具体实现。
+
+- With API_Interface, the frontend only relies on the API contract and not on backend details. +
+**引入 `API_Interface`（接口）后，前端只关心 API 规范，不依赖后端的具体实现**，这样如果后端更换实现方式（如从 `Node.js` 换成 `Spring Boot`），前端无须修改。
+
+**Explicit Role（明确角色）**：
+
+- The frontend cares about the APIs it needs, not which backend provides them. +
+  `Frontend` 需要某些 API，它不关心 API 由哪个后端提供。
+- The backend may expose different APIs, and interfaces help identify which are for frontend use. +
+  `Backend` 可能有多个 API，对外暴露的是 `API_Interface`，这样可以清晰地区分哪些 API 是暴露给前端的，哪些是内部 API。
+
+**Extensibility（扩展性）**：
+
+In future, if there are multiple backend versions like BackendV2, they can implement the same interface. +
+如果未来有多个后端实现，比如 `BackendV2`，它们都可以实现相同的 `API_Interface`，前端仍然可以无缝调用 API。
+
+[plantuml, target=img/diagram-component-2025-05-09-100211, format=png]
+....
+@startuml
+component "Frontend" as Frontend
+interface "API interface" as API_Interface
+component "Backend API v1" as BackendV1
+component "Backend API v2" as BackendV2
+
+Frontend ..> API_Interface
+BackendV1 --> API_Interface
+BackendV2 --> API_Interface
+@enduml
+....
+
+Now the frontend can switch between BackendV1 and BackendV2 without modifying its code. +
+现在，前端可以在 `BackendV1` 和 `BackendV2` 之间自由切换，而无需修改自身代码。
+
+**2. When can you omit the interface?** 什么时候可以省略 interface？
+
+If the system has only one backend and the API won’t change, you can connect Frontend -> Backend directly. +
+如果你的系统**只有一个后端实现，并且不会更换 API 结构**，确实可以直接连接 `Frontend -> Backend`。比如：
+
+[plantuml, target=img/diagram-component-2025-05-09-100245, format=png]
+....
+component "Frontend" as Frontend
+component "Backend API" as Backend
+Frontend .> Backend : Call API
+....
+
+However, this has poor scalability compared to using interfaces. +
+但是这种方式在系统扩展性上**没有 `interface` 方案好**，如果未来有多个后端实现或 API 结构变化，前端代码可能需要大改。
+
+
+**3. Best practices for component diagrams ** 组件图的最佳实践
+
+* Small projects: If the frontend only talks to one backend, you can omit the interface. +
+  小型项目：如果 `Frontend` 只与单个 `Backend` 交互，**可以省略 `interface`**。
+* Medium/large projects: If multiple backends or clear API boundaries exist, it’s better to use interface. +
+  中大型项目：如果 API 由多个 `Backend` 提供，或 API 设计需要清晰的边界，**建议使用 `interface`**。
+//@+node:swot.20250509073027.3: *6* 上图中的虚线和实线表示一样的含义？
+//@@language asciidoc
+在 **PlantUML 组件图（Component Diagram）** 中，**虚线（`..>`）和实线（`--|>`）的含义不同**。
+
+**1. 虚线（`..>`）**
+**表示“依赖关系”（Dependency）**
+用于表示 **一个组件使用或调用另一个组件**，但它们**不是强绑定**关系。
+
+[plantuml, target=img/diagram-component-2025-05-09-100502, format=png]
+....
+@startuml
+component "前端" as Frontend
+interface "API 接口" as API_Interface
+
+Frontend .> API_Interface : 依赖 API
+@enduml
+....
+
+**含义：** `Frontend` 依赖 `API_Interface`，但 `Frontend` **不一定知道 `API_Interface` 的实现细节**。
+
+**2. 实线（`-->`）**
+**表示“实现关系”（Realization）**
+用于表示 **一个组件实现了某个接口**（通常用于后端实现 API）。
+
+[plantuml, target=img/diagram-component-2025-05-09-100635, format=png]
+....
+@startuml
+interface "API 接口" as API_Interface
+component "后端 API" as Backend
+
+Backend -> API_Interface : 实现 API
+@enduml
+....
+
+**含义：** `Backend` 提供 `API_Interface` 规范的实现。
+
+**3. 结合示例**
+
+.完整的组件图
+[plantuml, target=img/diagram-component-2025-05-09-100733, format=png]
+....
+@startuml
+component "前端" as Frontend
+interface "API 接口" as API_Interface
+component "后端 API" as Backend
+
+Frontend .> API_Interface : 依赖 API
+API_Interface <- Backend  : 实现 API
+@enduml
+....
+
+**解释：**
+
+1. `Frontend ..> API_Interface`（虚线）：前端**调用** API，但不关心后端的具体实现。
+2. `pass:[Backend --> API_Interface]`（实线）：后端**实现** API 规范。
+//@+node:swot.20250509073027.4: *6* 组件图还可以使用 package？
+在 **组件图（Component Diagram）** 中，`package` 用于**组织组件**，类似于 Java、Python 中的包（namespace）。
+
+[plantuml, target=img/diagram-componet-2025-05-09-103223, format=png]
+....
+@startuml
+package "前端" {
+  component "Vue.js 组件" as Vue
+  component "UI 组件库" as UI
+  Vue ..> UI
+}
+
+package "后端" {
+  component "express.js API" as API
+  interface "API 接口" as API_Interface
+  API --> API_Interface
+}
+
+package "数据库" {
+  database "MySQL"
+}
+
+Vue ..> API_Interface
+API --> MySQL
+@enduml
+....
+
+**解释**
+
+1. **`package "前端"`**：表示前端相关的组件，比如 Vue.js 和 UI 组件库。
+2. **`package "后端"`**：表示后端的 API，使用 `interface` 定义 API 规范。
+3. **`package "数据库"`**：表示数据库存储层。
+4. **前端（Vue.js）调用 API（虚线）**，后端 API 实现接口（实线）。
+5. **API 连接 MySQL**（数据存储）。后端 API 直接执行 SQL 查询，所以用实线。
+
+---
+
+**什么时候用 `package`？**
+
+✅ 需要**分组**组件时，比如：
+
+- 按照 **前端 / 后端 / 数据库** 组织组件。
+- 按照 **微服务 / 模块** 结构化展示。
+
+✅ 需要**增强可读性**，避免组件杂乱无章。如果你的系统有很多组件，**用 `package` 可以让图更加清晰**。
+//@+node:swot.20250509073027.5: *6* 组件图中的 component 类似软件开发中的什么？
+在软件开发中，**Component（组件）** 类似于 **模块化的软件单元**，它通常对应于以下概念：  
+
+**1. 模块（Module）**
+
+   - 在前端：Vue 组件（`<MyComponent />`）、React 组件、Nuxt 模块等。
+   - 在后端：Express 路由模块、Spring Boot 服务模块等。
+   - 在 Node.js：使用 `require` 或 `import` 导入的模块。
+
+**2. 类（Class）**
+
+   - 在面向对象编程（OOP）中，一个 `component` 可以对应一个 `class`，比如 `UserService`、`DatabaseConnector` 这样的类。
+
+**3. 微服务（Microservice）**
+
+   - 在微服务架构中，每个独立的微服务可以被看作一个组件，比如 `用户管理服务`、`订单处理服务` 等。
+
+**4. 库（Library）或 SDK**
+
+   - 例如 `Axios`（HTTP 请求库）、`Nuxt UI`（组件库），这些也可以用 `component` 表示它们的功能单元。
+
+---
+
+**总结**
+
+- **小范围**：`component` 类似 **前端组件**、**类**、**模块**。
+- **大范围**：它也可以表示 **微服务** 或 **系统的某个独立部分**。
+
+所以在 `PlantUML` 组件图中，`component` 主要是用来表示 **可复用的软件单元**，并展示它们之间的关系！
+//@+node:swot.20250509073027.6: *6* 某官网展示端组件图 home
+//@@language asciidoc
+[plantuml, target=img/diagram-comonent-dayu-2025-05-09-103243, format=png]
+....
+@startuml
+'left to right direction
+
+file "HomePage /" as root
+file "router/clint_home.js" as home
+file "config/db.js" as db
+file "views/index.html" as index
+
+package "controllers/client_homeController.js" as homeCtl {
+    component "exports clientHome" as clientHome {
+        portout resp
+        interface "currentVisit"
+        interface "manySQLQuery" #Yellow
+        interface "manySQLResult"
+        interface "Menu"
+    }
+    interface "queryFromDatabase()" as queryFromDatabase
+    interface "generateMenu()" as generateMenu
+    interface "buildThirdLevelMenu()" as buildThirdLevelMenu
+    interface "generateMenu3()" as generateMenu3
+}
+
+root ..> home
+home ..> homeCtl
+
+manySQLResult ..> generateMenu
+generateMenu .up.> buildThirdLevelMenu
+generateMenu ..> Menu
+
+manySQLResult ..> generateMenu3
+generateMenu3 ..> Menu
+
+manySQLQuery ..> queryFromDatabase: 大量查询
+queryFromDatabase ..> db: 获取数据
+queryFromDatabase ..> manySQLResult
+manySQLResult ..> currentVisit: 包含访问量
+currentVisit ..> db: 保存访问量
+
+manySQLResult ..> resp: 部分返回
+Menu ..> resp
+resp ..> index
+'index ..> root
+
+@enduml
+....
+//@+node:swot.20250509073027.7: *6* 某官网展示端组件图 app.js -> clint_news_list.js
+//@@language asciidoc
+.Express 展示端组件图
+[plantuml, target=img/diagram-component-2025-05-09-102755, format=png]
+....
+@startuml
+
+package app.js {
+
+    package "router_1" {
+        component Industries_list
+        component Solutions_list
+        component Customization_list
+        component CompanyInformation_list
+        component NewsandEvents_list
+        component Support_list
+
+        file "router/clint_news_list.js" as news
+
+        Industries_list ..> news
+        Solutions_list ..> news
+        Customization_list ..> news
+        CompanyInformation_list .up.> news
+        NewsandEvents_list .up.> news
+        Support_list .up.> news
+    }
+}
+@enduml
+....
+//@+node:swot.20250509073027.8: *6* 某官网展示端组件图 app.js -> clint_news_detail.js
+//@@language asciidoc
+.Express 展示端组件图
+[plantuml, target=img/diagram-component-2025-05-09-103024, format=png]
+....
+@startuml
+
+package app.js {
+
+    package "router_2" {
+        component Industries_detail
+        component Solutions_detail
+        component Customization_detail
+        component CompanyInformation_detail
+        component NewsandEvents_detail
+        component Support_detail
+
+        file "router/clint_news_detail.js" as news_detail
+
+        Industries_detail ..> news_detail
+        Solutions_detail ..> news_detail
+        Customization_detail ..> news_detail
+        CompanyInformation_detail .up.> news_detail
+        NewsandEvents_detail .up.> news_detail
+        Support_detail .up.> news_detail
+    }
+}
+@enduml
+....
+//@+node:swot.20250509073027.9: *6* 某官网展示端组件图 app.js -> other routes
+//@@language asciidoc
+.Express 展示端组件图
+[plantuml, target=img/diagram-component-2025-05-09-103049, format=png]
+....
+@startuml
+left to right direction
+
+package app.js {
+
+    package "router_3" {
+        component product_list
+        component product_detail
+        component CoreBusiness_list
+        component search_list
+        component email_form
+        component cookies_form
+        component 404
+
+        file "router/clint_case_list.js" as case
+        file "router/clint_case_detail.js" as case_detail
+        file "router/clint_search_list.js" as search
+        file "route/clint_404" as fof
+        file "route/clint_email_form.js" as email
+        file "route/clint_cookies_form.js" as cookies
+
+        product_list ..> case
+        product_detail ..> case_detail
+        CoreBusiness_list ..> case
+
+        search_list ..> search
+        404 ..> fof
+        email_form ..> email
+        cookies_form ..> cookies
+    }
+}
+@enduml
+....
+//@+node:swot.20250509073027.10: *6* 某官网展示端组件图 app.js -> Directory
+//@@language asciidoc
+在 app.js 中指定了一些要使用的路径文件。
+
+.Express 展示端组件图
+[plantuml, target=img/diagram-component-2025-05-09-103145, format=png]
+....
+@startuml
+package app.js {
+
+    package Directory {
+        folder public {
+            file css
+            file img
+            file js
+        }
+        folder views {
+            file index.html
+        }
+        folder config {
+            file jwtSecretKey.js
+        }
+    }
+}
+@enduml
+....
+//@+node:swot.20250509104746.1: *5* deployment
+部署图（Deployment Diagram） 使用 node 表示服务器或运行环境，database 表示数据库，artifact 表示可执行文件等。
+
+.link:img/diagram-deployment-2025-05-09-110113.png[deployment]
+[plantuml, target=img/diagram-deployment-2025-05-09-110113, format=png]
+....
+@startuml
+
+node "Nginx 服务器" {
+    component "Nginx"
+}
+
+node "Web 服务器" {
+    component "Node.js"
+    component "Express.js"
+}
+
+node "数据库服务器" {
+    database "MySQL"
+}
+
+node "前端客户端" {
+    component "Vue.js"
+}
+
+"Vue.js" ..> "Nginx" : 访问网站
+"Nginx" ..> "Node.js" : 反向代理
+"Node.js" ..> "MySQL" : 读写数据
+
+@enduml
+....
+
+====
+- `node "Web 服务器"`：表示一个物理服务器。
+    * 在UML部署图中，Node 通常表示硬件或硬件平台，或者是一个可以执行软件的物理设备。
+- `component "Node.js"`：表示在该服务器上运行的 Node.js 应用。
+- `database "MySQL"`：表示数据库服务器上的 MySQL 实例。
+- 组件之间用 `..>` 连接，表示访问或交互关系。
+====
+//@+node:swot.20250509104746.2: *6* 某官网部署图
+.link:img/diagram-deployment-2025-05-09-110102.png[Official website deployment]
+[plantuml, target=img/diagram-deployment-2025-05-09-110102, format=png]
+....
+@startuml
+node "Ubuntu Linux" {
+
+    folder Webhook {
+        artifact "6 Language Front"
+        artifact "Admin"
+    }
+
+    package "Node.js 运行环境" {
+        package "Express Front" as express{
+            component "Express.js"
+            component "Templates"
+            "Templates" -> "Express.js": 强绑定
+        }
+        package "Nuxt Admin" as nuxt {
+            component "Vue.js"
+            component "Nitro.js"
+        }
+    }
+    component "Nginx"
+    database  "MySQL"
+
+    "Nginx" ..> "express": 反向代理
+    "Nginx" ..> "nuxt" : 反向代理
+
+    "Nitro.js" --> "MySQL"
+    "Express.js" --> "MySQL"
+
+    "Vue.js" .> "Nitro.js": restful
+    "Vue.js" ..> "Express.js": 访问部分api
+
+}
+
+cloud gitee
+component "浏览器" as browser
+
+Webhook --> gitee
+nuxt -> Webhook
+express -> Webhook
+
+browser --> Nginx
+@enduml
+....
+//@+node:swot.20250509111441.1: *5* WBS (Work Breakdown Structure)
+.link:img/diagram-wbs-2025-05-09-111742.svg[wbs]
+[plantuml, target=img/diagram-wbs-2025-05-09-111742, format=svg]
+....
+@startwbs
+scale 1.2
+* Business Process Modelling WBS
+** Launch the project
+*** Complete Stakeholder Research
+*** Initial Implementation Plan
+** Design phase
+*** Model of AsIs Processes Completed
+**** Model of AsIs Processes Completed1
+**** Model of AsIs Processes Completed2
+*** Measure AsIs performance metrics
+*** Identify Quick Wins
+** Complete innovate phase
+@endwbs
+....
+//@+node:swot.20250508232203.1: *5* mindmap
+.link:img/diagram-mindmap-2025-05-08-232219.png[mindmap]
+[plantuml, target=img/diagram-mindmap-2025-05-08-232219, format=png]
+....
+@startmindmap
+* Creole on Mindmap
+left side
+**:==Creole
+  This is **bold**
+  This is //italics//
+  This is ""monospaced""
+  This is --stricken-out--
+  This is __underlined__
+  This is ~~wave-underlined~~
+--test Unicode and icons--
+  This is <U+221E> long
+  This is a <&code> icon
+  Use image : <img:https://plantuml.com/logo3.png>
+;
+**: <b>HTML Creole 
+  This is <b>bold</b>
+  This is <i>italics</i>
+  This is <font:monospaced>monospaced</font>
+  This is <s>stroked</s>
+  This is <u>underlined</u>
+  This is <w>waved</w>
+  This is <s:green>stroked</s>
+  This is <u:red>underlined</u>
+  This is <w:#0000FF>waved</w>
+-- other examples --
+  This is <color:blue>Blue</color>
+  This is <back:orange>Orange background</back>
+  This is <size:20>big</size>
+;
+right side
+**:==Creole line
+You can have horizontal line
+----
+Or double line
+====
+Or strong line
+____
+Or dotted line
+..My title..
+Or dotted title
+//and title... //
+==Title==
+Or double-line title
+--Another title--
+Or single-line title
+Enjoy!;
+**:==Creole list item
+**test list 1**
+* Bullet list
+* Second item
+** Sub item
+*** Sub sub item
+* Third item
+----
+**test list 2**
+# Numbered list
+# Second item
+## Sub item
+## Another sub item
+# Third item
+;
+@endmindmap
+....
+//@+node:swot.20250508225006.1: *5* Salt -> Draw the prototype diagram
+.link:img/diagram-salt-2025-05-08-225243.png[common prototype]
+[plantuml, target=img/diagram-salt-2025-05-08-225243, format=png]
+....
+@startsalt
+scale 1.5
+{
+  Just plain text
+  [This is my button]
+  ()  Unchecked radio
+  (X) Checked radio
+  []  Unchecked box
+  [X] Checked box
+  "Enter text here   "
+  ^This is a droplist^
+}
+@endsalt
+....
+
+.link:img/diagram-salt-2025-05-08-225302.png[prototype in flow]
+[plantuml, target=img/diagram-salt-2025-05-08-225302, format=png]
+....
+@startuml
+start
+repeat :read data;
+  :generate diagrams;
+repeat while (\n{{\nsalt\n{^"Next step"\n  Do you want to continue? \n[Yes]|[No]\n}\n}}\n)
+stop
+@enduml
+....
+//@+node:swot.20250508232842.1: *5* yaml
+plantuml show yaml structure， for example Spring Boot's application.yml.
+https://plantuml.com/zh/yaml
+
+.link:img/diagram-yaml-2025-05-08-232919.png[yaml]
+[plantuml, target=img/diagram-yaml-2025-05-08-232919, format=png]
+....
+@startyaml
+spring:
+  application:
+    name: mybatis_quickstart-crud
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/general_manager
+    username: root
+    password: root
+  servlet:
+    multipart:                  # 上传文件
+      max-file-size: 10MB     # 指定单个文件上传的大小
+      max-request-size: 100MB  # 指定单次请求上传文件的总大小
+
+mybatis:
+  configuration:
+    # 指定mybatis输出日志的位置, 输出控制台
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    #开启驼峰命名自动映射，即从经典数据库列名 a_column 映射到经典 Java 属性 名 aColumn
+    map-underscore-to-camel-case: true
+
+# --- 阿里云 OSS ---
+# 与之对应引用为 @Vaule("${aliyun.oss.endpoint}")
+aliyun:
+  oss:
+    endpoint: "https://oss-cn-beijing.aliyuncs.com"
+    accessKeyId: "LQAI5tJ3drn2qkNAGZrxwpnC"
+    accessKeySecret: "cMJ6XHSntg361NsN6swGVlyB0Sks84"
+    bucketName: "swot-learn"
+@endyaml
+....
+//@+node:swot.20250509113701.1: *4* mermaid
+//@+node:swot.20261013162411.1: *5* Example
+[source,txt]
+----
+[mermaid, target=img/mermaid-2025-05-09-113732, format=png]
+....
+graph TD;
+    A-->B;
+    A-->C;
+    B-->D;
+    C-->D;
+....
+----
+
+image::img/mermaid-2025-05-09-113732.png[]
+
+[source,txt]
+----
+[mermaid, target=img/mermaid_2025-05-09-113741, format=png]
+....
+sequenceDiagram
+    participant Client
+    participant Middleware
+    participant API Handler
+
+    Client->>Middleware: 发起请求
+    Middleware->>Middleware: 执行前置逻辑
+    Middleware->>API Handler: 自动路由匹配
+    API Handler->>Middleware: 返回原始数据
+    Middleware->>Middleware: 包装为标准格式
+    Middleware->>Client: 发送最终响应
+....
+----
+
+image::img/mermaid_2025-05-09-113741.png[]
+//@+node:swot.20250510115002.1: *4* graphviz
+https://graphviz.org/download/
+
+Install:
+
+    brew install graphviz
+
+
+.state machine 状态机
+[graphviz, target="img/graphviz-2025-05-10-115048", format=svg]
+....
+digraph finite_state_machine {
+    rankdir=LR;
+    node [shape = doublecircle]; 2;
+    node [shape = circle];
+
+    0 -> 1 [label = "ε"];
+    1 -> 2;
+}
+....
+
+***
+
+.instruction pipeline 指令流水线
+[graphviz, target="img/graphviz-2025-05-10-120508", format=svg]
+....
+digraph pipeline {
+    rankdir=LR;
+    node [shape=box];
+    start [label="", width=0, height=0, shape=none];
+    end   [label="", width=0, height=0, shape=none];
+
+    start -> dt1 -> dt2 -> dt3 -> dt4 -> end;
+    start [label=""];
+    dt1 [label="Δt"];
+    dt2 [label="2Δt"];
+    dt3 [label="3Δt"];
+    dt4 [label="Δt"];
+}
+....
+//@+node:swot.20250509155424.1: *4* Barcode
+https://docs.asciidoctor.org/diagram-extension/latest/diagram_types/barcode/
+
+Install:
+
+    gem install barby
+    gem install rqrcode
+    gem install chunky_png
+
+
+Barcdodes can be written codabar:A31117013206375A[target=img/codabar-2025-05-09-162333, format=png, height=15] inline or as blocks.
+link:img/codabar-2025-05-09-162333.png[Show codabar]
+
+
+.link:img/qrcode-2025-05-09-162345.png[Show qrcode]
+[qrcode, target=img/qrcode-2025-05-09-162345, format="png", xdim=4, foreground=#199, role="text-left"]
+....
+Hello World!
+....
+
+
+.link:img/code128-2025-05-09-162354.png[Show code128]
+[code128, target=img/code128-2025-05-09-162354, format="png", xdim=2, height=30, foreground=#199]
+....
+A31117013206375A
+....
+
+//@+node:swot.20250509164220.1: *4* vega & vegalite
+Install
+
+    npm install -g vega-cli vega-embed vega-lite vega-themes vega
+
+Edit ~/.zshrc
+
+    export PATH="$PATH:$(npm config get prefix)/bin"
+    export NODE_PATH=$(npm root -g)
+//@+node:swot.20250509164220.2: *5* vegalite_example1 -> values embedded
+.link:img/vegalite_2025-05-09-165945.png[vegalite_example1]
+[vegalite, target=img/vegalite_2025-05-09-165945, format=png]
+....
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "description": "A simple bar chart",
+  "data": {
+    "values": [
+      {"category": "A", "value": 28},
+      {"category": "B", "value": 55},
+      {"category": "C", "value": 43}
+    ]
+  },
+  "mark": "bar",
+  "encoding": {
+    "x": {"field": "category", "type": "nominal"},
+    "y": {"field": "value", "type": "quantitative"}
+  }
+}
+....
+
+//@+node:swot.20250509164220.3: *5* vegalite_example2 -> values embedded
+.link:img/vegalite-2025-05-09-170329.png[vegalite_example2]
+[vegalite, target=img/vegalite-2025-05-09-170329, format=png]
+....
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "config": {"view": {"stroke": ""}},
+  "width": 800,
+  "height": 200,
+  "data": {
+    "values": [
+      {"country": "Great Britain", "animal": "cattle", "col": 3},
+      {"country": "Great Britain", "animal": "cattle", "col": 2},
+      {"country": "Great Britain", "animal": "cattle", "col": 1},
+      {"country": "Great Britain", "animal": "pigs", "col": 2},
+      {"country": "Great Britain", "animal": "pigs", "col": 1},
+      {"country": "Great Britain", "animal": "sheep", "col": 10},
+      {"country": "Great Britain", "animal": "sheep", "col": 9},
+      {"country": "Great Britain", "animal": "sheep", "col": 8},
+      {"country": "Great Britain", "animal": "sheep", "col": 7},
+      {"country": "Great Britain", "animal": "sheep", "col": 6},
+      {"country": "Great Britain", "animal": "sheep", "col": 5},
+      {"country": "Great Britain", "animal": "sheep", "col": 4},
+      {"country": "Great Britain", "animal": "sheep", "col": 3},
+      {"country": "Great Britain", "animal": "sheep", "col": 2},
+      {"country": "Great Britain", "animal": "sheep", "col": 1},
+      {"country": "United States", "animal": "cattle", "col": 9},
+      {"country": "United States", "animal": "cattle", "col": 8},
+      {"country": "United States", "animal": "cattle", "col": 7},
+      {"country": "United States", "animal": "cattle", "col": 6},
+      {"country": "United States", "animal": "cattle", "col": 5},
+      {"country": "United States", "animal": "cattle", "col": 4},
+      {"country": "United States", "animal": "cattle", "col": 3},
+      {"country": "United States", "animal": "cattle", "col": 2},
+      {"country": "United States", "animal": "cattle", "col": 1},
+      {"country": "United States", "animal": "pigs", "col": 6},
+      {"country": "United States", "animal": "pigs", "col": 5},
+      {"country": "United States", "animal": "pigs", "col": 4},
+      {"country": "United States", "animal": "pigs", "col": 3},
+      {"country": "United States", "animal": "pigs", "col": 2},
+      {"country": "United States", "animal": "pigs", "col": 1},
+      {"country": "United States", "animal": "sheep", "col": 7},
+      {"country": "United States", "animal": "sheep", "col": 6},
+      {"country": "United States", "animal": "sheep", "col": 5},
+      {"country": "United States", "animal": "sheep", "col": 4},
+      {"country": "United States", "animal": "sheep", "col": 3},
+      {"country": "United States", "animal": "sheep", "col": 2},
+      {"country": "United States", "animal": "sheep", "col": 1}
+    ]
+  },
+  "mark": {"type": "point", "filled": true},
+  "encoding": {
+    "x": {"field": "col", "type": "ordinal", "axis": null},
+    "y": {"field": "animal", "type": "ordinal", "axis": null},
+    "row": {"field": "country", "header": {"title": ""}},
+    "shape": {
+      "field": "animal",
+      "type": "nominal",
+      "scale": {
+        "domain": ["person", "cattle", "pigs", "sheep"],
+        "range": [
+          "M1.7 -1.7h-0.8c0.3 -0.2 0.6 -0.5 0.6 -0.9c0 -0.6 -0.4 -1 -1 -1c-0.6 0 -1 0.4 -1 1c0 0.4 0.2 0.7 0.6 0.9h-0.8c-0.4 0 -0.7 0.3 -0.7 0.6v1.9c0 0.3 0.3 0.6 0.6 0.6h0.2c0 0 0 0.1 0 0.1v1.9c0 0.3 0.2 0.6 0.3 0.6h1.3c0.2 0 0.3 -0.3 0.3 -0.6v-1.8c0 0 0 -0.1 0 -0.1h0.2c0.3 0 0.6 -0.3 0.6 -0.6v-2c0.2 -0.3 -0.1 -0.6 -0.4 -0.6z",
+          "M4 -2c0 0 0.9 -0.7 1.1 -0.8c0.1 -0.1 -0.1 0.5 -0.3 0.7c-0.2 0.2 1.1 1.1 1.1 1.2c0 0.2 -0.2 0.8 -0.4 0.7c-0.1 0 -0.8 -0.3 -1.3 -0.2c-0.5 0.1 -1.3 1.6 -1.5 2c-0.3 0.4 -0.6 0.4 -0.6 0.4c0 0.1 0.3 1.7 0.4 1.8c0.1 0.1 -0.4 0.1 -0.5 0c0 0 -0.6 -1.9 -0.6 -1.9c-0.1 0 -0.3 -0.1 -0.3 -0.1c0 0.1 -0.5 1.4 -0.4 1.6c0.1 0.2 0.1 0.3 0.1 0.3c0 0 -0.4 0 -0.4 0c0 0 -0.2 -0.1 -0.1 -0.3c0 -0.2 0.3 -1.7 0.3 -1.7c0 0 -2.8 -0.9 -2.9 -0.8c-0.2 0.1 -0.4 0.6 -0.4 1c0 0.4 0.5 1.9 0.5 1.9l-0.5 0l-0.6 -2l0 -0.6c0 0 -1 0.8 -1 1c0 0.2 -0.2 1.3 -0.2 1.3c0 0 0.3 0.3 0.2 0.3c0 0 -0.5 0 -0.5 0c0 0 -0.2 -0.2 -0.1 -0.4c0 -0.1 0.2 -1.6 0.2 -1.6c0 0 0.5 -0.4 0.5 -0.5c0 -0.1 0 -2.7 -0.2 -2.7c-0.1 0 -0.4 2 -0.4 2c0 0 0 0.2 -0.2 0.5c-0.1 0.4 -0.2 1.1 -0.2 1.1c0 0 -0.2 -0.1 -0.2 -0.2c0 -0.1 -0.1 -0.7 0 -0.7c0.1 -0.1 0.3 -0.8 0.4 -1.4c0 -0.6 0.2 -1.3 0.4 -1.5c0.1 -0.2 0.6 -0.4 0.6 -0.4z",
+          "M1.2 -2c0 0 0.7 0 1.2 0.5c0.5 0.5 0.4 0.6 0.5 0.6c0.1 0 0.7 0 0.8 0.1c0.1 0 0.2 0.2 0.2 0.2c0 0 -0.6 0.2 -0.6 0.3c0 0.1 0.4 0.9 0.6 0.9c0.1 0 0.6 0 0.6 0.1c0 0.1 0 0.7 -0.1 0.7c-0.1 0 -1.2 0.4 -1.5 0.5c-0.3 0.1 -1.1 0.5 -1.1 0.7c-0.1 0.2 0.4 1.2 0.4 1.2l-0.4 0c0 0 -0.4 -0.8 -0.4 -0.9c0 -0.1 -0.1 -0.3 -0.1 -0.3l-0.2 0l-0.5 1.3l-0.4 0c0 0 -0.1 -0.4 0 -0.6c0.1 -0.1 0.3 -0.6 0.3 -0.7c0 0 -0.8 0 -1.5 -0.1c-0.7 -0.1 -1.2 -0.3 -1.2 -0.2c0 0.1 -0.4 0.6 -0.5 0.6c0 0 0.3 0.9 0.3 0.9l-0.4 0c0 0 -0.4 -0.5 -0.4 -0.6c0 -0.1 -0.2 -0.6 -0.2 -0.5c0 0 -0.4 0.4 -0.6 0.4c-0.2 0.1 -0.4 0.1 -0.4 0.1c0 0 -0.1 0.6 -0.1 0.6l-0.5 0l0 -1c0 0 0.5 -0.4 0.5 -0.5c0 -0.1 -0.7 -1.2 -0.6 -1.4c0.1 -0.1 0.1 -1.1 0.1 -1.1c0 0 -0.2 0.1 -0.2 0.1c0 0 0 0.9 0 1c0 0.1 -0.2 0.3 -0.3 0.3c-0.1 0 0 -0.5 0 -0.9c0 -0.4 0 -0.4 0.2 -0.6c0.2 -0.2 0.6 -0.3 0.8 -0.8c0.3 -0.5 1 -0.6 1 -0.6z",
+          "M-4.1 -0.5c0.2 0 0.2 0.2 0.5 0.2c0.3 0 0.3 -0.2 0.5 -0.2c0.2 0 0.2 0.2 0.4 0.2c0.2 0 0.2 -0.2 0.5 -0.2c0.2 0 0.2 0.2 0.4 0.2c0.2 0 0.2 -0.2 0.4 -0.2c0.1 0 0.2 0.2 0.4 0.1c0.2 0 0.2 -0.2 0.4 -0.3c0.1 0 0.1 -0.1 0.4 0c0.3 0 0.3 -0.4 0.6 -0.4c0.3 0 0.6 -0.3 0.7 -0.2c0.1 0.1 1.4 1 1.3 1.4c-0.1 0.4 -0.3 0.3 -0.4 0.3c-0.1 0 -0.5 -0.4 -0.7 -0.2c-0.3 0.2 -0.1 0.4 -0.2 0.6c-0.1 0.1 -0.2 0.2 -0.3 0.4c0 0.2 0.1 0.3 0 0.5c-0.1 0.2 -0.3 0.2 -0.3 0.5c0 0.3 -0.2 0.3 -0.3 0.6c-0.1 0.2 0 0.3 -0.1 0.5c-0.1 0.2 -0.1 0.2 -0.2 0.3c-0.1 0.1 0.3 1.1 0.3 1.1l-0.3 0c0 0 -0.3 -0.9 -0.3 -1c0 -0.1 -0.1 -0.2 -0.3 -0.2c-0.2 0 -0.3 0.1 -0.4 0.4c0 0.3 -0.2 0.8 -0.2 0.8l-0.3 0l0.3 -1c0 0 0.1 -0.6 -0.2 -0.5c-0.3 0.1 -0.2 -0.1 -0.4 -0.1c-0.2 -0.1 -0.3 0.1 -0.4 0c-0.2 -0.1 -0.3 0.1 -0.5 0c-0.2 -0.1 -0.1 0 -0.3 0.3c-0.2 0.3 -0.4 0.3 -0.4 0.3l0.2 1.1l-0.3 0l-0.2 -1.1c0 0 -0.4 -0.6 -0.5 -0.4c-0.1 0.3 -0.1 0.4 -0.3 0.4c-0.1 -0.1 -0.2 1.1 -0.2 1.1l-0.3 0l0.2 -1.1c0 0 -0.3 -0.1 -0.3 -0.5c0 -0.3 0.1 -0.5 0.1 -0.7c0.1 -0.2 -0.1 -1 -0.2 -1.1c-0.1 -0.2 -0.2 -0.8 -0.2 -0.8c0 0 -0.1 -0.5 0.4 -0.8z"
+        ]
+      },
+      "legend": null
+    },
+    "color": {
+      "field": "animal",
+      "type": "nominal",
+      "legend": null,
+      "scale": {
+        "domain": ["person", "cattle", "pigs", "sheep"],
+        "range": [
+          "rgb(162,160,152)",
+          "rgb(194,81,64)",
+          "rgb(93,93,93)",
+          "rgb(91,131,149)"
+        ]
+      }
+    },
+    "opacity": {"value": 1},
+    "size": {"value": 200}
+  }
+}
+....
+//@+node:swot.20250509164220.4: *5* vegalite_example3 -> local Web server supply data
+如果数据太大，不方便嵌入，可以用本地 Web 服务器：
+
+    # 数据文件放在 data 目录下，所以需要在 data 的上层目录运行下面命令
+    python -m http.server 1919
+
+
+.link:img/vegalite_2025-05-09-170423.png[vegalite_example3]
+[vegalite, target=img/vegalite_2025-05-09-170423, format=png]
+....
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "repeat": ["Horsepower", "Miles_per_Gallon", "Acceleration", "Displacement"],
+  "columns": 2,
+  "spec": {
+    "data": {"url": "http://localhost:1919/data/cars.json"},
+    "mark": "bar",
+    "encoding": {
+      "x": {"field": {"repeat": "repeat"}, "bin": true},
+      "y": {"aggregate": "count"},
+      "color": {"field": "Origin"}
+    }
+  }
+}
+....
+//@+node:swot.20250509164220.5: *5* vega example1
+.link:img/vega-2025-05-09-170457.png[vega example1]
+[vega, target=img/vega-2025-05-09-170457, format=png]
+....
+{
+  "$schema": "https://vega.github.io/schema/vega/v5.json",
+  "description": "A basic grouped bar chart example.",
+  "width": 300,
+  "height": 240,
+  "padding": 5,
+
+  "data": [
+    {
+      "name": "table",
+      "values": [
+        {"category":"A", "position":0, "value":0.1},
+        {"category":"A", "position":1, "value":0.6},
+        {"category":"A", "position":2, "value":0.9},
+        {"category":"A", "position":3, "value":0.4},
+        {"category":"B", "position":0, "value":0.7},
+        {"category":"B", "position":1, "value":0.2},
+        {"category":"B", "position":2, "value":1.1},
+        {"category":"B", "position":3, "value":0.8},
+        {"category":"C", "position":0, "value":0.6},
+        {"category":"C", "position":1, "value":0.1},
+        {"category":"C", "position":2, "value":0.2},
+        {"category":"C", "position":3, "value":0.7}
+      ]
+    }
+  ],
+
+  "scales": [
+    {
+      "name": "yscale",
+      "type": "band",
+      "domain": {"data": "table", "field": "category"},
+      "range": "height",
+      "padding": 0.2
+    },
+    {
+      "name": "xscale",
+      "type": "linear",
+      "domain": {"data": "table", "field": "value"},
+      "range": "width",
+      "round": true,
+      "zero": true,
+      "nice": true
+    },
+    {
+      "name": "color",
+      "type": "ordinal",
+      "domain": {"data": "table", "field": "position"},
+      "range": {"scheme": "category20"}
+    }
+  ],
+
+  "axes": [
+    {"orient": "left", "scale": "yscale", "tickSize": 0, "labelPadding": 4, "zindex": 1},
+    {"orient": "bottom", "scale": "xscale"}
+  ],
+
+  "marks": [
+    {
+      "type": "group",
+
+      "from": {
+        "facet": {
+          "data": "table",
+          "name": "facet",
+          "groupby": "category"
+        }
+      },
+
+      "encode": {
+        "enter": {
+          "y": {"scale": "yscale", "field": "category"}
+        }
+      },
+
+      "signals": [
+        {"name": "height", "update": "bandwidth('yscale')"}
+      ],
+
+      "scales": [
+        {
+          "name": "pos",
+          "type": "band",
+          "range": "height",
+          "domain": {"data": "facet", "field": "position"}
+        }
+      ],
+
+      "marks": [
+        {
+          "name": "bars",
+          "from": {"data": "facet"},
+          "type": "rect",
+          "encode": {
+            "enter": {
+              "y": {"scale": "pos", "field": "position"},
+              "height": {"scale": "pos", "band": 1},
+              "x": {"scale": "xscale", "field": "value"},
+              "x2": {"scale": "xscale", "value": 0},
+              "fill": {"scale": "color", "field": "position"}
+            }
+          }
+        },
+        {
+          "type": "text",
+          "from": {"data": "bars"},
+          "encode": {
+            "enter": {
+              "x": {"field": "x2", "offset": -5},
+              "y": {"field": "y", "offset": {"field": "height", "mult": 0.5}},
+              "fill": [
+                {"test": "contrast('white', datum.fill) > contrast('black', datum.fill)", "value": "white"},
+                {"value": "black"}
+              ],
+              "align": {"value": "right"},
+              "baseline": {"value": "middle"},
+              "text": {"field": "datum.value"}
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
+....
+//@+node:swot.20250509171442.1: *3* asciidoctor-kroki server drawing
+https://github.com/asciidoctor/asciidoctor-kroki
+
+    $ gem install asciidoctor-kroki
+    $ asciidoctor -r asciidoctor-kroki doc.adoc
+
+
+[WARNING]
+====
+1. https://kroki.io 可能需要网络好，不然会报
+
+    [21597:34067:0202/000442.644492:ERROR:ssl_client_socket_impl.cc(982)] handshake failed; returned -1, SSL error code 1, net_error -101
+
+2. https://kroki.io 不能接受太大的 json 数据，会报错:
+
+    414 Request-URI Too Large
+    nginx/1.18.0 (Ubuntu) -> 应该是 nginx 的限制，所以可以尝试将数据文件放在公网可以访问的网上来避免该问题（未测试）。
+
+3. 网上 kroki 的图片，保存日期不是永久，可能在某个时刻就不能访问了。
+
+4. 所以还是在本地使用 docker 部署 kroki 服务比较好。
+   * 本地部署我还没有研究，文档在这儿 https://docs.kroki.io/kroki/setup/install/
+   * 本地部署 kroki 后，不用安装那么多包了，还是很爽的。
+====
+
+
+.nvim doc.adoc
+[vegalite, target=img/vegalite_kroki1, format=png]
+....
+{
+  "data": {
+    "values": [
+      {"category": "A", "value": 28},
+      {"category": "B", "value": 55},
+      {"category": "C", "value": 43}
+    ]
+  },
+  "mark": "bar",
+  "encoding": {
+    "x": {"field": "category", "type": "nominal"},
+    "y": {"field": "value", "type": "quantitative"}
+  }
+}
+....
+//@+node:swot.20260213153402.1: *3* github 条件判断渲染图片
+//@@language asciidoc
+在 github 上不会渲染 `mermaid`，所以只能使用加载图片的方式 `image::`，下面是判断的代码
+
+[source,java]
+----
+// 如果不是在 GitHub 环境（即本地渲染），执行 Mermaid 脚本
+\ifndef::env-github[]
+[mermaid, target=img/mermaid-2026-02-13-131950, format=svg]
+....
+graph LR
+    User((用户)) -- 点击保存 --> V[View: Svelte]
+    V -- HTTP Request --> C[Controller: Spring]
+    C -- 指挥调度 --> M_S[Model: Service]
+    M_S -- 持久化 --> M_D[(Database)]
+
+    M_S -- 返回结果 --> C
+    C -- JSON Response --> V
+    V -- 更新 UI --> User
+....
+\endif::[]
+
+// 如果是在 GitHub 环境，引用你已经上传的图片
+\ifdef::env-github[]
+image::img/mermaid-2026-02-13-131950.svg[]
+\endif::[]
+....
+----
+
+IMPORTANT: 实际写的时候没有 source，也没有转义的 `\`，这里有只是为了能以代码的形式显示出来。
+//@+node:swot.20260413112205.1: *3* 生成 pdf 文件
+//@+node:swot.20260413111958.1: *4* 安装字体 font-noto-serif-sc
+[source,console]
+----
+brew install --cask font-noto-serif-sc
+----
+
+.操作结果
+....
+==> Fetching downloads for: font-noto-serif-sc
+✔︎ Cask font-noto-serif-sc (latest)                                                                                                        Verifying    25.1MB/ 25.1MB
+==> Installing Cask font-noto-serif-sc
+==> Moving Font 'NotoSerifSC[wght].ttf' to '/Users/swot/Library/Fonts/NotoSerifSC[wght].ttf'
+font-noto-serif-sc was successfully installed!
+....
+//@+node:swot.20261020141450.1: *4* 编辑配置文件
+.vim my-theme.yml
+[source,yaml]
+----
+//@+others
+//@+node:swot.20260413111953.1: *5* vim my-theme.yml
+//@@language yaml
+extends: default
+font:
+  catalog:
+    # 注册你刚刚安装的这个可变字体
+    Noto Serif SC:
+      normal: /Users/swot/Library/Fonts/NotoSerifSC[wght].ttf
+      bold: /Users/swot/Library/Fonts/NotoSerifSC[wght].ttf
+      italic: /Users/swot/Library/Fonts/NotoSerifSC[wght].ttf
+      bold_italic: /Users/swot/Library/Fonts/NotoSerifSC[wght].ttf
+    # 解决 M+ 1mn 报错
+    M+ 1mn:
+      normal: /System/Library/Fonts/Monaco.ttf
+  fallbacks:
+    - Noto Serif SC
+base:
+  font_family: Noto Serif SC
+  # 1. 稍微调大正文，11pt 在打印件上很清楚
+  font_size: 11
+  line_height: 1.6
+  font_color: #333333
+
+heading:
+  font_family: Noto Serif SC
+  font_color: #222222
+  # 2. 核心：大幅调低一、二级标题的字号
+  # h1 是文档大标题
+  h1_font_size: 22
+  # h2 是章节标题 (==)
+  h2_font_size: 16
+  # h3 是小节标题 (===)
+  h3_font_size: 13
+  # 3. 降低标题的厚重感
+  font_style: bold
+
+code:
+  font_family: M+ 1mn
+  font_size: 9
+//@-others
+----
+//@+node:swot.20260413112200.1: *4* 生成 pdf 文件
+[source,console]
+----
+asciidoctor-pdf -a pdf-theme=my-theme.yml -a scripts=cjk "数据库开发技术大作业要求-学生版本.adoc"
+----
+//@+node:swot.20261020140918.1: *3* 公式书写 LaTeX & AsciiMath 对比后选择 LaTex 
+我比较纠结，这次对比让我决定使用 LaTex。
+
+[discrete]
+=== 网络写作用哪个？结论先行
+
+*主用 LaTeX（MathJax 解析），必要时用 AsciiMath 做速记。* 但如果你的平台/工具链支持，实际最优解往往是 *两者混合*：日常快速敲用 AsciiMath，正式发布前转成 LaTeX。
+
+[discrete]
+=== 为什么网络写作更推荐 LaTeX
+
+*1. 平台兼容性最好* 几乎所有支持数学的写作平台都以 LaTeX 为”一等公民”：
+
+* 知乎、微信公众号（部分插件）、CSDN、掘金、Notion、Obsidian、Typora、Hugo/Jekyll、GitHub README
+* MathJax / KaTeX 默认解析 LaTeX
+* AsciiMath 通常需要额外配置或插件，很多平台根本不支持
+
+*2. 复制粘贴生态成熟* 网上搜到的公式、论文里的公式、AI 生成的公式，绝大多数是 LaTeX。用 LaTeX 可以无缝复用；用 AsciiMath 则经常要转换。
+
+*3. 复杂公式不会卡壳* 网络文章一旦涉及矩阵、多行推导、分段函数、对齐，AsciiMath 表达力就吃紧，而 LaTeX 从容应对。
+
+*4. 长期可维护* LaTeX 语义明确、工具链成熟（格式化、校验、转换），文章多年后仍能正常渲染。
+
+[discrete]
+=== 什么情况下 AsciiMath 更合适
+
+* *纯速记/草稿*：在支持 AsciiMath 的编辑器（如某些 MathJax 配置、部分笔记软件）里，`a/b`、`sqrt x` 敲起来确实快。
+* *教学/科普场景*：读者可能想”看懂源码”，AsciiMath 源码更接近自然书写。
+* *平台明确只支持 AsciiMath*：少数轻量工具链如此，那就入乡随俗。
+
+[discrete]
+=== 实操建议
+
+*推荐工作流：*
+
+[arabic]
+. *写作时*：在 Obsidian/Typora 等支持 LaTeX 的编辑器里直接写 LaTeX（它们有实时预览，`++\++frac++{++}++{++}` 也不算慢）。
+. *追求输入速度*：用编辑器 snippet/宏（如 VS Code 的 LaTeX snippet、Typora 的快捷输入），把 `++\++frac` 映射成几个键，比切到 AsciiMath 更省心。
+. *平台不支持 LaTeX 时*：优先换平台或装 MathJax/KaTeX 插件，而不是退回 AsciiMath。
+. *需要 AsciiMath 时*：只用于临时草稿，发布前转 LaTeX（MathJax 和在线转换器都能做）。
+
+*一句话：* 网络写作的”通用货币”是 LaTeX，选它就对了；AsciiMath 当草稿纸用，别当发布格式。
+//@-others
+//@-leo

@@ -1,0 +1,420 @@
+//@+leo-ver=5-thin
+//@+node:swot.20261216170359.1: * @file Fix-Chinese-IME-input-in-body-pane.sadoc
+//@@language asciidoc
+//@@tabwidth -4
+//@+others
+//@+node:swot.20261214114317.1: ** @adoc Fix-Chinese-IME-input-in-body-pane.adoc
+= Fix Chinese IME input in body pane
+
+A note on the Chinese input issues encountered while using leo-web, offered as a technical article for non-English input in web development.
+
+- ref: https://github.com/boltex/leo-web/pull/71
+- ref: https://github.com/boltex/leo-web/pull/75
+//@+node:swot.20261215160510.1: *3* 1. Background
+
+The body-pane is a `contenteditable` region through which all of the user's body text input enters. To allow the caret to land in an empty document or empty line, a **sentinel** is permanently attached at the end of the body:
+
+```html
+<span class="leo-sentinel" contenteditable="false">&#8203;</span>
+```
+
+Here `&#8203;` is a zero-width space (`U+200B`), and the CSS sets `.leo-sentinel { color: transparent; }`, so the sentinel is invisible but still occupies a position.
+
+The devel branch this fix targets (PR #71) performs highlighting via `setBodyLanguage → _renderHighlightedBody → innerHTML = Prism.highlight(...)`, meaning **every highlight refresh rebuilds the entire DOM**. This leads to the following problem:
+
+> During composition, any `innerHTML` / `appendChild` / `insertNode` can interrupt the IME, causing the pre-edit characters to be committed as literal text and the selection to be lost.
+
+//@+node:swot.20261215161010.1: *3* 2. Symptoms
+The following Chinese input problems were observed in the body text:
+
+[width="100%",cols="3%,62%,35%",options="header",]
+|===
+|# |Scenario |Symptom
+|1 |Entering "`发`" with Wubi (code `v`) on the first line of an empty document / an empty (also last) line |Becomes `v发`, with the pre-edit letter left behind
+|2 |Pressing Enter during or after composition |The previous line is cleared and the input is lost
+|3 |Entering a *single* character on the last line |The caret stops to the *left* of the character (right)
+|4 |*During composition* of the first character of a line |Both the pre-edit letter and the caret are invisible
+|===
+//@+node:swot.20261215160451.1: *3* 3. Root Cause Analysis
+//@+node:swot.20261215161148.1: *4* 3.1 Debugging Evidence
+
+Debug logs printing the actual DOM at the `input` event:
+
+```
+input isComposing=true   body="\nv"    html="\n<span class="leo-sentinel" contenteditable="false"></span>v"
+input isComposing=false  body="\nv发"  html="\nv发<span class="leo-sentinel" contenteditable="false"></span>"
+```
+
+Key observations:
+
+- The pre-edit letter `v` lands **after** the `contenteditable="false"` sentinel instead of at the caret;
+- The zero-width space `&#8203;` inside the sentinel is swallowed (`<span></span>` becomes empty);
+- On commit, Chromium / Chrome **cannot replace `v` with "发"** and instead appends "发" after `v`.
+
+
+This is a known Chromium behavior (issue 41319069):  +
+https://issues.chromium.org/issues/41319069
+
+- when the caret sits immediately next to a `contenteditable=false` element, the IME cannot replace the pre-edit text with the committed character and can only append it (`v发`). 
+
+- When the document has a single empty line, the caret is at `(BODY_PANE, 0)`; with a trailing empty line, it is right after `\n`. In both cases the caret is adjacent to the sentinel, so the bug triggers. 
+
+- When the first line is followed by other lines, the caret is followed by a normal text node instead of the sentinel, so the problem does not occur.
+
+//@+node:swot.20261215161754.1: *4* 3.2 Causes of the Other Three Symptoms
+[width="100%",cols="21%,79%",options="header",]
+|===
+|Symptom |Root Cause
+|Enter loses the input |An early fix skipped `callback()` along with everything else during composition → `_editorTouched` was never set → `triggerBodySave()` did not save → `insert-newline` rebuilt from the stale model + `REFRESH_NODE_BODY`, losing the just-typed character.
+|Caret to the left of a single last-line character |Re-attaching the sentinel via `_ensureSentinel()` (`appendChild`) flips the caret’s affinity to upstream (drawn to the left of the character). The original author already documented this side effect in a code comment.
+|First character invisible during composition |On an empty line the caret falls inside the sentinel, and the sentinel’s `color: transparent` hides both the pre-edit text and the caret.
+|===
+//@+node:swot.20261215161134.1: *4* 3.3 Ruled-Out Approaches (to Avoid Repeating Mistakes)
+
+- **Unconditional `appendChild` vs `lastChild` early return**: A/B tests showed both leave `v发` behind, so the early return is not to blame.
+
+- **Removing the sentinel during composition (`remove()`)**: the selection was reset and `v` jumped to the first line.
+
+- **Toggling the `contenteditable` attribute during composition**: selection reset / the character was written into the sentinel, requiring a window switch to redraw.
+
+- **Wrapping the save path in an explicit `isComposing` check**: this breaks the original code's implicit mechanism of skipping redundant saves via `leoChanged`, introducing regressions instead.
+
+- **Commenting out `debouncedRefreshBodyStates(750)`**: ineffective and should not be changed. Now that `_onDocumentChanged` returns early during composition, the debounce is never triggered, so leave it as is.
+
+//@+node:swot.20261215161900.1: *3* 4. The Fix
+Core idea: *eliminate the `contenteditable=false` boundary during composition and freeze all paths that touch the DOM; once composition ends, save once and re-attach the sentinel.*
+
+[width="100%",cols="18%,9%,74%",options="header",]
+|===
+|File |Location |Change
+|`src/body-manager.ts` |`:137` |Added the `_isComposing` flag
+|`src/body-manager.ts` |`:453-469` |`compositionstart`: set the flag; temporarily remove `contenteditable` from the sentinel and set `color: inherit`
+|`src/body-manager.ts` |`:471-496` |`compositionend`: reset the flag; move the text committed into the sentinel back out, restore the sentinel, place the caret; `callback(false)` performs the full save
+|`src/body-manager.ts` |`:480` |`compositionend`: guard `parentElement === _bodyPane` before `insertBefore` — a focus-out DOM rebuild detaches the sentinel, so skip the text move instead of throwing `NotFoundError`
+|`src/body-manager.ts` |`:498-506` |`input`: skip `_ensureSentinel()` during composition; pass the composing state to `callback`
+|`src/body-manager.ts` |`:226-254` |`_ensureSentinel`: early return during composition + `lastChild` early return + restore caret with `collapse` after re-attaching
+|`src/body-manager.ts` |`:317-320` |`_correctCaretScroll`: early return during composition (no probe span inserted)
+|`src/leo-ui.ts` |`:199-201` |Callback signature includes `isComposing`
+|`src/leo-ui.ts` |`:615-626` |`_onDocumentChanged`: during composition only set `_editorTouched` and return
+|===
+
+Key constraint: `callback()` (that is, setting `_editorTouched`) *must still run during composition*, otherwise Enter loses the input; but the actual save/rebuild must be deferred to `compositionend`.
+//@+node:swot.20261215160422.1: *3* 5. Processing Flow
+//@+node:swot.20261215162150.1: *4* 5.1 Full Sequence of the Chinese Input Composition Events
+.src/body-manager.ts -> class BodyManager -> public setEditorTouchedCallback( callback: (isComposing: boolean) => void ) {}
+[mermaid, target=img/mermaid-ime-2026-12-15-163921, format=svg]
+....
+sequenceDiagram
+    actor U as User (Wubi input "发")
+    participant D as DOM / body-pane
+    participant BM as BodyManager
+    participant UI as LeoUI
+    participant M as LeoModel
+
+    U->>D: ① Press key v
+    D->>BM: ② event: compositionstart
+    BM->>BM: _isComposing = true
+    BM->>D: _sentinel <br/> removeAttribute('contenteditable') <br/> style.color = inherit (display now)
+    D->>D: ③ compositionupdate (v)
+    D->>BM: ④ event: input (v, isComposing=true)
+    BM->>BM: skip _ensureSentinel (does not touch DOM)
+    BM->>UI: callback(true)
+    UI->>UI: _editorTouched = true → early return<br/>(no save, no innerHTML)
+
+    alt ⑤ A: press space to select "发" (normal commit)
+        U->>D: ⑤ press space key, select "发"
+        D->>D: ⑥ compositionupdate (发)
+        D->>BM: ⑦ event: input (发, isComposing=true)
+        BM->>BM: skip _ensureSentinel (does not touch DOM)
+        BM->>UI: callback(true)
+        UI->>UI: _editorTouched = true → early return<br/>(no save, no innerHTML)
+    else ⑤ B: click outside while composing (focus lost)
+        U->>D: ⑤ click outside body-pane
+        D->>BM: event: blur
+        BM->>UI: callback() → triggerBodySave <br/>not necessarily before ⑧
+        Note over D,BM: Chromium still fires compositionend on focus loss<br/>（confirmed: e.data printed in console）<br/>uncommitted intermediate text（e.g. v）may stay as literal text <br/> same in leo-editor (Qt6) → not leo-web-specific, no workaround
+    end
+
+    D->>BM: ⑧ event: compositionend
+    BM->>BM: _isComposing = false (never stuck on focus loss)
+    BM->>D: get committed from _sentinel<br/>restore _sentinel → <br/>ZWSP + contentEditable=false + transparent
+    BM->>D: insertBefore(textNode, _sentinel) + collapse caret<br/>guard: parentElement === _bodyPane
+    BM->>UI: callback(false)
+    UI->>M: _bodySaveDocument() <br/> → save body to model
+    Note over D,M: No further input event after compositionend<br/>the final save relies solely on this callback(false)
+....
+
+//@+node:swot.20261215162518.1: *5* Description
+The two `alt` branches above converge at `compositionend`: on focus loss Chrome still dispatches `compositionend` (verified: `e.data` is printed in the console), so `_isComposing` never stays stuck at true. The `blur` side does not reset any state; it only runs the existing save callback. Uncommitted pre-edit text (such as `v`) being left as literal text occurs on both Qt6 (leo-editor) and Chromium, so it is a general behavior of the input-method framework layer, not something introduced by leo-web; this project applies no workaround for it. The `parentElement === _bodyPane` guard (commit `d271bb3`, the focus-out fix) prevents an error when the sentinel has been replaced by a redraw: `blur` fires `triggerBodySave` → `_bodySaveDocument` → `setAllText`, rebuilding the DOM. If that happens before `compositionend`, the stored `_sentinel` is a detached node; calling `insertBefore(textNode, _sentinel)` on it throws `NotFoundError: The node before which the new node is to be inserted is not a child of this node`. The guard skips moving the text in that case — `compositionend` still resets `_isComposing` and calls `callback(false)`.
+
+
+To work around Chromium's `contenteditable=false` boundary bug during composition, `compositionstart` (:453-469) temporarily makes the sentinel editable and visible. The cost is that Chromium writes the committed character inside the sentinel. So the job of `compositionend` is to move the character hiding inside the sentinel back into the body, restore the sentinel, place the caret, and finally save.
+
+
+:495 `callback(false);` calls the callback with false → `_onDocumentChanged(false)` (`@src/leo-ui.ts:615`) → `_bodySaveDocument()` → writes the final text into the Leo model and syncs the DOM. This is the only save point on the normal-commit path (branch A in Figure 5.1): every `input` during composition passes true, only sets `_editorTouched` and returns early without saving. On focus loss (branch B) there is a separate `blur → triggerBodySave` save path, and the spec does not guarantee which one arrives first.
+
+//@+node:swot.20261214150200.1: *5* source of knowledge
+.From MDN
+****
+We can test the IME sequence here: 
+https://developer.mozilla.org/en-US/docs/Web/API/Element/compositionupdate_event
+
+Add the code in JAVASCRIPT: 
+ 
+[source,javascript]
+----
+inputElement.addEventListener('input', handleEvent);
+----
+****
+//@+node:swot.20261215162145.1: *4* 5.2 `input` Event Branching
+[mermaid, target=img/mermaid-ime-2026-12-15-162925, format=svg]
+....
+flowchart TD
+    A[input event] --> B{_probingRect?}
+    B -- yes --> Z[ignore: probe in progress]
+    B -- no --> C[_lineStartsDirty = true]
+    C --> D{_isComposing or<br/>e.isComposing?}
+    D -- yes --> E[skip _ensureSentinel<br/>do not touch DOM]
+    D -- no --> F[_ensureSentinel<br/>lastChild early return + caret collapse]
+    E --> G[callback true]
+    F --> H[callback false]
+    G --> I[_onDocumentChanged<br/>set _editorTouched then return]
+    H --> J[_onDocumentChanged<br/>save + refresh highlighting]
+....
+
+//@+node:swot.20261215162142.1: *4* 5.3 Sentinel State Machine
+[mermaid, target=img/mermaid-ime-2026-12-15-163011, format=svg]
+....
+stateDiagram-v2
+    state "Idle State: _isComposing=false<br/>contentEditable=false, transparent" as Idle
+    state "Composing: _isComposing=true<br/>sentinel editable and visible" as Composing
+
+    [*] --> Idle
+    Idle --> Composing : compositionstart
+    Composing --> Idle : compositionend
+
+    note left of Composing
+    	Note:
+        _ensureSentinel: early return
+        _correctCaretScroll: early return
+        _onDocumentChanged: touched
+    end note
+....
+
+//@+node:swot.20261215162138.1: *4* 5.4 Symptom → Fix Mapping
+[mermaid, target=img/mermaid-ime-2026-12-15-163043, format=svg]
+....
+flowchart LR
+    subgraph P1["Symptom 1: v发 leftover"]
+        A1["contentEditable=false boundary<br/>Chromium replacement fails"] --> F1["make sentinel editable during composition"]
+    end
+    subgraph P2["Symptom 2: Enter loses input"]
+        A2["_editorTouched not set<br/>rebuild from stale model"] --> F2["callback still runs during composition"]
+    end
+    subgraph P3["Symptom 3: caret left of a single last-line character"]
+        A3["re-attaching sentinel flips affinity"] --> F3["restore with collapse after re-attach"]
+    end
+    subgraph P4["Symptom 4: first character invisible during composition"]
+        A4["transparent hides pre-edit text and caret"] --> F4["sentinel color = inherit during composition"]
+    end
+    F1 --> R[Chinese IME input works]
+    F2 --> R
+    F3 --> R
+    F4 --> R
+....
+
+//@+node:swot.20261215160357.1: *3* 6. Verification
+
+- `npm run type-check` passes.
+
+- Verified manually in the browser (macOS Chrome + Wubi):
+** Entering "发" in an empty document/line yields only "发", with no `v` leftover;
+** The pre-edit text and caret are visible during composition of the first character of each line;
+** On the last line, the caret is to the right of a single character; multiple characters work normally;
+** Pressing Enter after Chinese input does not lose the character.
+//@+node:swot.20261217221450.1: *3* 7. Work Flow
+//@+node:swot.20261217221457.2: *4* 7.1 Boot Flow
+//@+node:swot.20261217221457.3: *5* 7.1.1 index.ts
+//@+node:swot.20261217221457.4: *6* new LeoWebApp();
+//@+node:swot.20261217221457.5: *7* private async setupApp()
+[source,javascript]
+----
+await g.app.loadManager.load();
+----
+//@+node:swot.20261217221457.6: *5* 7.1.2 src/core/leoApp.ts
+//@+node:swot.20261217221457.7: *6* class LoadManager
+//@+node:swot.20261217221457.8: *7* public async load(): Promise<unknown> {}
+[source,javascript]
+----
+g.app.gui.runMainLoop()
+----
+//@+node:swot.20261217221457.9: *5* 7.1.3 src/leo-ui.ts
+//@+node:swot.20261217221457.10: *6* public runMainLoop()
+Pass an arrow function that will be called back later.
+
+[source,javascript]
+----
+workspace.body.setEditorTouchedCallback((isComposing) =>
+    this._onDocumentChanged(isComposing)
+);
+----
+//@+node:swot.20261217221457.11: *5* 7.1.4 src/body-manager.ts
+//@+node:swot.20261217221457.12: *6* export class BodyManager
+//@@language asciidoc
+* `callback` is thes arrow function which is _onDocumentChanged(isComposing)
+* Bind some addEventListeners in setEditorTouchedCallback method.
+
+.Code setEditorTouchedCallback(callback)
+[%collapsible]
+====
+[source,javascript]
+----
+//@+others
+//@+node:swot.20261217221457.13: *7* public setEditorTouchedCallback(callback: (isComposing: boolean) => void)
+//@@language typescript
+public setEditorTouchedCallback(callback: (isComposing: boolean) => void) {
+    const BODY_PANE = this._bodyPane;
+
+    BODY_PANE.addEventListener('compositionstart', () => {
+        this._isComposing = true;
+
+        // Callback to _onDocumentChanged with isComposing true only to clear _bodyStatesTimer so  
+        // any pending body state refresh is canceled during IME composition.
+        callback(true);
+
+        // Temporarily make the sentinel editable: with the caret right before a
+        // contenteditable=false element, Chromium places the composition text
+        // after it and fails to replace the raw code with the committed char
+        // (e.g. the Wubi 'v' stays as literal text). Making it editable lets the
+        // composition replace the sentinel's zero-width space normally.
+        // compositionend restores it.
+        if (this._sentinel) {
+            this._sentinel.removeAttribute('contenteditable');
+            // Also reveal the sentinel's text while composing: on an empty
+            // document or empty line the caret lands inside the sentinel, whose
+            // `color: transparent` would otherwise hide both the composition
+            // text and the caret. compositionend restores it.
+            this._sentinel.style.color = 'inherit';
+        }
+    });
+
+    BODY_PANE.addEventListener('compositionend', () => {
+        this._isComposing = false;
+        // Move any text committed into the sentinel back out before it, then
+        // restore the sentinel to its placeholder state.
+        if (this._sentinel) {
+            const content = this._sentinel.textContent ?? "";
+            const committed = content.split(SENTINEL_CHAR).join("");
+            this._sentinel.textContent = SENTINEL_CHAR;
+            this._sentinel.contentEditable = "false";
+            this._sentinel.style.color = '';  // restore `color: transparent` from CSS
+            if (committed) {
+                const textNode = document.createTextNode(committed);
+                this._bodyPane.insertBefore(textNode, this._sentinel);
+                const sel = window.getSelection();
+                if (sel) {
+                    const range = document.createRange();
+                    range.setStart(textNode, committed.length);
+                    range.collapse(true);
+                    sel.removeAllRanges();
+                    sel.addRange(range);
+                }
+            }
+        }
+        // Save the final, already-committed text.
+        callback(false);
+    });
+
+    BODY_PANE.addEventListener('input', (e) => {
+        if (this._probingRect) return;
+        this._lineStartsDirty = true;
+        const isComposing = this._isComposing || (e as InputEvent).isComposing;
+        if (!isComposing) {
+            this._ensureSentinel();
+        }
+        callback(isComposing);
+    });
+
+    BODY_PANE.addEventListener('paste', (e) => {
+        if (BODY_PANE.contentEditable !== "true") {
+            return;
+        }
+
+        const clipboardEvent = e as ClipboardEvent;
+        const plainText = clipboardEvent.clipboardData?.getData('text/plain') ?? "";
+
+        e.preventDefault();
+        if (plainText) {
+            document.execCommand('insertText', false, plainText);
+        }
+    });
+
+}
+//@-others
+----
+====
+
+//@+node:swot.20261217221457.14: *4* 7.2 Call Flowchart
+[mermaid, target=img/mermaid-test-2026-12-16-103707, format=svg]
+....
+---
+config:
+    themeVariables:
+        edgeLabelBackground: "#ffffff"
+---
+flowchart TD
+    subgraph S1["① Register callback function · leo-ui.ts runMainLoop()"]
+        A["runMainLoop()"] --> B["workspace.body.setEditorTouchedCallback((isComposing) => this._onDocumentChanged(isComposing)"]
+    end
+    subgraph S2["② addEventListener · body-manager.ts setEditorTouchedCallback"]
+        B --> C["BODY_PANE addEventListener"]
+        C --> D["compositionstart → callback(true)"]
+        C --> E["input → callback(isComposing)"]
+        C --> F["compositionend → callback(false)"]
+    end
+    subgraph S3["③ callback function · leo-ui.ts"]
+        D --> G["_onDocumentChanged(p_isComposing)"]
+        E --> G
+        F --> G
+        G --> H{"isComposing?"}
+        H -->|"true"| I["1._editorTouched=true <br/>2.clear _bodyStatesTimer <br/> 3.return"]
+        H -->|"false"| J["_bodySaveDocument()<br/>1.Refresh the outline/document panel on demand<br/>2.debouncedRefreshBodyStates(750)"]
+    end
+....
+
+//@+node:swot.20261217221457.15: *5* Chinese Explanation‌: 回调解释
+核心一句话：*`callback` 不是”自己会触发的东西”，它只是被当作参数传进去的一个函数。真正触发它的，是 `body-manager.ts` 里挂在 `BODY_PANE` 上的那些 DOM 事件监听器。* 事件来临时，监听器内部调用了 `callback(...)`，这才间接执行了你传进来的箭头函数，进而调用 `_onDocumentChanged`。
+
+我先画个图把”注册”和”触发”这两个阶段分开看，这是理解它的关键。 关键在于：*这段代码把”什么时候调用”和”调用后做什么”拆到了两个文件里。* 分两步看就通了。
+
+*第一步：注册（启动时执行一次）*
+
+`runMainLoop()` 里那句 `setEditorTouchedCallback(箭头函数)` 只是把箭头函数**当作参数传进去**，并没有立刻执行它。它对应的实现在 `body-manager.ts:450`，收到这个参数后：
+
+1. 存成局部变量 `callback`；
+2. 给 `BODY_PANE` 挂上 `compositionstart`、`compositionend`、`input` 三个 DOM 监听器。
+因为监听器写在同一个函数作用域里，它们**闭包捕获**了 `callback` 这个变量，所以以后随时能调用它。
+
+
+*第二步：触发（每次打字时）*
+
+用户一敲键盘，浏览器就派发 DOM 事件 → 对应的监听器执行 → 监听器内部调用 `callback(true/false)` → 这个 `callback` 正是当初传进来的箭头函数 → 于是 `this._onDocumentChanged(isComposing)` 被调用。
+所以不是”事件直接回调了你”，而是**事件先调用了监听器，监听器再调用了你存进去的函数**——中间隔了一层。
+三个监听器分别在不同时机传不同参数，这就是 `isComposing` 的来历：
+
+[width="100%",cols="25%,25%,25%,25%",options="header",]
+|===
+|事件 |触发时机 |传给 callback |`_onDocumentChanged` 的反应
+|`compositionstart` `:453` |开始输入法组字 |`true` |只标记 touched、*清掉待执行的刷新定时器就返回*，绝不保存/重建 DOM
+|`input`（组字中）`:503` |组字过程的每次输入 |`true`（`_isComposing \{vbar}\{vbar} e.isComposing`） |同上，不落盘
+|`compositionend` `:476` |候选上屏、组字结束 |`false` |走完整流程：保存正文、刷新大纲/文档面板、延迟刷新着色
+|`input`（普通输入）`:503` |英文/粘贴等非组字输入 |`false` |走完整流程
+|===
+
+*为什么这么绕？* 因为 DOM 事件只有 `body-manager` 能监听（它持有 `BODY_PANE` 节点），而”保存文档、刷新大纲”的业务逻辑在 `leo-ui`。用回调相当于 `body-manager` 说”我盯着输入框，有事通知你”，`leo-ui` 说”这是我的电话号码，到时打这个号”。两边不用互相 import，避免循环依赖，职责也干净。你回想一下 `setChangeTextEditorSelectionCallback`、`setBodyFocusOutCallback`（`:192`、`:203`）都是同一套路子。
+
+一个容易忽略的细节：传进去的是**箭头函数** `(isCompose) => this._onDocumentChanged(...)`，所以里面的 `this` 在定义时（也就是 `runMainLoop` 里）就绑定到了 `LeoUI` 实例；哪怕将来是 DOM 事件间接调用它，`this` 也不会丢。如果换成 `function(isComposing) { this._onDocumentChanged(...) }`，`this` 就会指向 `BODY_PANE` 而报错。
+
+一句话串起来：*你传的不是”结果”，是”电话号码”；事件不是直接找你，是找 `body-manager`，再由它拨打你留下的号码。*
+//@-others
+//@-leo

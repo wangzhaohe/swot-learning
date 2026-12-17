@@ -1,0 +1,115 @@
+//@+leo-ver=5-thin
+//@+node:swot.20261216171755.1: * @file AI.sadoc
+//@@language asciidoc
+//@@tabwidth -4
+//@+others
+//@+node:swot.20260213135117.1: ** @adoc AI.adoc
+= AI USE NOTES
+//@+node:swot.20260205181730.1: *3* 2026-02-05 aider -- install in aliyun ubuntu
+//@@language asciidoc
+安装 uv:
+
+    pip install uv
+
+先清理一下缓存再安装：
+
+    uv cache clean
+
+安装 aider：
+
+    UV_HTTP_TIMEOUT=300 uv tool install --force --python 3.12 --with pip aider-chat@latest --index-url https://mirrors.aliyun.com/pypi/simple/
+
+这个命令做了三件事：
+
+* UV_HTTP_TIMEOUT=300：把下载等待时间从 30 秒延长到 300 秒（5 分钟），解决网络抖动问题。
+* --index-url ...：强制 uv 去找阿里云的镜像服务器拿包，这通常比去官网快得多。
+* --python 3.12：继续让 uv 帮你搞定 Python 环境。
+
+---
+
+### 1. 激活 `aider` 命令
+
+为了让你能直接输入 `aider` 启动，你需要把这个路径加到系统搜索路径中。运行以下命令：
+
+```bash
+export PATH="/root/.local/bin:$PATH"
+
+```
+
+**如果你想以后每次登录都能直接用，不需要重新输入上面这行，请执行：**
+
+```bash
+echo 'export PATH="/root/.local/bin:$PATH"' >> ~/.bashrc
+source ~/.bashrc
+
+```
+
+---
+
+### 2. 验证安装
+
+执行以下命令，如果能看到版本号，说明大功告成：
+
+```bash
+aider --version
+
+```
+
+---
+
+### 3. “无痕”启动建议 (针对共享 root)
+
+担心别人看到 API Key，现在安装好了，我建议你用这种方式启动，既能隐藏 Key，又能隐藏你的项目路径：
+
+**第一步：设置 Key（屏幕不会显示你输入的内容）**
+
+```bash
+read -s DEEPSEEK_API_KEY
+# 粘贴你的 Key 然后回车
+
+```
+
+**第二步：带变量启动**
+
+```bash
+export DEEPSEEK_API_KEY=$DEEPSEEK_API_KEY
+aider --model deepseek
+
+```
+
+**第三步：用完即焚**
+当你输入 `/exit` 退出 `aider` 后，顺手清理一下：
+
+```bash
+unset DEEPSEEK_API_KEY
+history -d $(history 1 | awk '{print $1}')
+
+```
+//@+node:swot.20260530155937.1: *3* 2026-05-30 ai 写代码流程
+[upperalpha]
+. *Plan（谋定而后动）*
+** 遇到复杂业务逻辑时，绝不让 AI 盲目直接写代码。
+** 先命令 AI 生成详细的执行计划（Plan），从全局审视其技术方案。
+** 人工评审计划的合理性，不合理就打回让 AI 继续修改，直到方向完全正确。
+
+. *Craft（精准化落地）*
+** 方案明确后，明确对 AI 下达指令切换到编码模式（Craft）。
+** 让 AI 针对通过评审的 Plan 进行精准、定点的代码编写，严格控制改动范围。
+
+. *Review（反省与去冗）*
+** 代码生成后，让 AI 切换为严苛的评审员身份进行代码自查。
+** 重点排查逻辑漏洞，并利用“奥卡姆剃刀”反问 AI“是否存在过度设计”，砍掉无用代码。
+
+. *Harness（测试做基座）*
+** 在人工测试之前，要求 AI 针对复杂的业务逻辑编写自动化测试用例。
+** 必须让 AI 自己把测试跑通，用机器验证机器，建立起稳固的功能防线。
+
+. *Verify（人工精细盘点）*
+** 自动化测试通过后，接入人工测试，确保业务表面上的实际效果符合预期。
+** 最终在 Git 工具中仔细比对 Diff 差异，逐行肉眼评审 AI 的实际改动。
+
+. *Commit（落袋为安）*
+** 确认过程和结果都完美掌控、绝无投毒后，才最终执行 Git Commit。
+** 形成小步快跑、频繁存档的习惯，彻底锁死每一次的胜利果实。
+//@-others
+//@-leo

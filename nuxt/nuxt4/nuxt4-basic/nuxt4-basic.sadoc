@@ -1,0 +1,2060 @@
+//@+leo-ver=5-thin
+//@+node:swot.20261216203226.1: * @file nuxt4-basic.sadoc
+//@@language asciidoc
+//@@tabwidth -4
+//@+others
+//@+node:swot.20260511092421.1: ** @adoc nuxt4-basic.adoc
+= Nuxt4 Learning
+//@+node:swot.20260511142737.1: *3* 1. 参考资料
+1. 官方网站
+https://nuxt.com/[Nuxt官方文档]
+
+2. CodewithGuillaume 是个 next 高手，下面是他的 nuxt3 视频
+https://www.youtube.com/watch?v=hj3NNlTqIJg&list=PL8HkCX2C5h0XT3xWYn71TlsAAo0kizmVc&index=1&t=65s&ab_channel=CodewithGuillaume[Nuxt3教程 - CodewithGuillaume]
+
+3. Nuxt3 基础入门 -- 水哥澎湃
+https://space.bilibili.com/482016706/channel/collectiondetail?sid=864032[Nuxt3基础入门合集]
+
+4. Vue3项目-后台课程管理系统 -- 水哥澎湃
+https://space.bilibili.com/482016706/channel/collectiondetail?sid=1078022[Vue3后台课程管理系统合集]
+//@+node:swot.20260512090947.1: *4* 水哥vue3视频内容备注 -- vue3可以转化为nuxt3
+* 选择树 el-tree，check 复选框
+https://www.bilibili.com/video/BV1jo4y1h7hw/[查看视频]
+
+* 表格列加图片（例子中是头像）
+https://www.bilibili.com/video/BV1JM41137ZY/[查看视频]
+
+* 列表加开关按钮 switch
+https://www.bilibili.com/video/BV1Qs4y1X7gj/[查看视频]
+
+    ** 课程秒杀开关
+    https://www.bilibili.com/video/BV188411f7d8/[查看视频]
+
+* 列表加开关按钮 switch -- 不成功可以自己弹回去
+https://www.bilibili.com/video/BV1qX4y1C7ju/[查看视频]
+
+* 日期时间
+https://www.bilibili.com/video/BV1bg4y157SU/[查看视频]
+
+    ** 日期时间范围
+    https://www.bilibili.com/video/BV188411f7d8/[查看视频]
+
+* 多选框 el-select multiple
+https://www.bilibili.com/video/BV1EV4y1C72g/[查看视频]
+
+* vscode plugin: json to ts
+https://www.bilibili.com/video/BV1vg4y1V7eB/[查看视频]
+
+* 页头 el-page-header
+https://www.bilibili.com/video/BV13z4y1B7NH/[查看视频]
+https://www.bilibili.com/video/BV1Wu41187NN/[查看视频]
+
+* Steps 步骤条
+https://www.bilibili.com/video/BV1n24y1N7LL/[查看视频]
+
+    ** 实现步骤
+    https://www.bilibili.com/video/BV1gg4y1c7UT/[查看视频]
+
+* 小技巧：form 每次都是新值，不会受到 ref 或 reactive 的影响。之前这个功能让我好纠结了一阵。
+https://www.bilibili.com/video/BV1N24y1j7Ws/[查看视频]
+
+    const initData = () => ({
+        name: "",
+        categoryId: "",
+        url: "",
+    });
+
+    const form1 = ref(initData());
+    form1.value = initData();       //清空表单数据
+
+    const form2 = reactive(initData());
+    Object.assign(form2, initData());  //清空表单数据
+
+* 数字输入框 <el-input-number>
+https://www.bilibili.com/video/BV17z4y1B7dL/[查看视频]
+
+* 上传图片
+https://www.bilibili.com/video/BV1Ah4y1Z7LR/[查看视频]
+
+* vscode插件 Iconify IntelliSense 如何设置禁止将 el 转化为图标显示
+https://www.bilibili.com/video/BV1Ah4y1Z7LR/?p=97[查看视频]
+
+* 上传图片进度条
+https://www.bilibili.com/video/BV1LV4y1z74F/[查看视频]
+
+* vscode json to ts 插件 可以快速从 json 对象生成类型声明
+
+* 树形控件 el-tree
+https://www.bilibili.com/video/BV1Wu41187NN/?p=109[查看视频]
+
+* 结果组件 Result
+https://www.bilibili.com/video/BV1Ch411P7eF/[查看视频]
+//@+node:swot.20260511142737.3: *4* @ignore-tree 相关内容
+//@+node:swot.20260511142737.4: *5* 后台服务 nginx
+安装 nginx
+https://blog.csdn.net/m0_52985087/article/details/132063280
+
+//@+node:swot.20260511142737.5: *6* 配置 https
+ubuntu 配置 nginx https
+https://blog.csdn.net/daitianjun/article/details/129328986
+
+aliyun 配置示例
+https://help.aliyun.com/zh/ssl-certificate/user-guide/install-ssl-certificates-on-nginx-servers-or-tengine-servers
+
+//@+node:swot.20260511142737.6: *7* default
+# 配置 80端口
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    root /var/www/html;
+    
+    index index.html index.htm index.nginx-debian.html;
+    # 服务名
+    server_name xxx;
+
+    # 重定向到https
+    location / {
+        return 301 https://$host$request_uri;
+    } 
+}
+ 
+# 配置443端口
+server {
+     listen 443 ssl; 
+     # 上传的两个证书文件的路径
+     ssl_certificate /etc/nginx/xxx.crt; 
+     ssl_certificate_key /etc/nginx/xxx.key; 
+     ssl_session_timeout 5m;
+     ssl_protocols TLSv1.2 TLSv1.3; 
+     ssl_ciphers ECDHE-RSA-AES128-GCM-SHA256:HIGH:!aNULL:!MD5:!RC4:!DHE; 
+     ssl_prefer_server_ciphers on;
+     # 配置https服务默认路径  此处根据自己的服务而定
+     location / {
+        proxy_pass http://127.0.0.1:8069;
+     }
+ }
+ 
+//@+node:swot.20260511142737.7: *5* Bug
+//@+node:swot.20260511142737.8: *5* web pages
+element-plus
+https://element-plus.org/zh-CN/component/table.html#%E5%B8%A6%E8%BE%B9%E6%A1%86%E8%A1%A8%E6%A0%BC
+
+google searchnuxt3 crud
+https://www.google.com/search?q=nuxt+3+crud+example&newwindow=1&sca_esv=558569235&sxsrf=AB5stBiFO0FWfu3tM6dqE5CKncaT288RUQ%3A1692544639980&source=hp&ei=fy7iZPz3OfWExc8PweCM0As&iflsig=AD69kcEAAAAAZOI8j2Matv5zPpt73kBiUUJ0hg9fOugd&oq=nuxt3+crud&gs_lp=Egdnd3Mtd2l6IgpudXh0MyBjcnVkKgIIATIJEAAYExiABBgKMgkQABgTGIAEGApIySlQAFiYGnACeACQAQGYAZ4FoAHoH6oBBzMtNC4yLjO4AQPIAQD4AQHCAgUQABiABMICBxAAGIAEGArCAgYQABgeGAo&sclient=gws-wiz
+
+nuxt.com
+https://nuxt.com/docs/api/composables/use-router#userouter
+
+深入理解css中position属性及z-index属性
+https://www.cnblogs.com/zhuzhenwei918/p/6112034.html
+
+nuxt3 i18n
+https://juejin.cn/post/7220259003980447802
+https://element-plus.org/zh-CN/guide/i18n.html
+
+Nuxt3 服务端接口与客户端接口请求最佳实践
+https://juejin.cn/post/7199250953333522491
+
+Nuxt Server Utils
+https://nuxt-server-utils.jahid.dev/
+https://nuxt-server-utils.jahid.dev/introduction/authorization
+https://stackoverflow.com/questions/73735155/call-a-server-utilities-in-nuxt3
+
+Create API with Nuxt 3
+https://medium.com/@shahriarrahi/create-api-with-nuxt3-adcb7b6a17dd
+
+Global State Management with Pinia In Nuxt 3
+https://vueschool.io/articles/vuejs-tutorials/global-state-management-with-pinia-in-nuxt-3/
+https://dev.to/codybontecou/nuxt-3-and-pinia-473k
+
+Nuxt-Auth
+https://nuxt.com/modules/nuxt-auth
+https://github.com/damien-hl/nuxt3-auth-example
+https://dev.to/rafaelmagalhaes/authentication-in-nuxt-3-375o
+
+Auth in Nuxt 3: Protecting Routes in Nuxt 3 (3 of 4)
+https://masteringnuxt.com/blog/protecting-routes-in-nuxt-3
+
+爱五笔
+https://www.iwubi.net/
+
+Nuxt 3 for beginner
+https://www.youtube.com/watch?v=Bh5hLei0CF0&ab_channel=Kh%C3%A1nhMinh
+
+nuxt3中如何进行网络api接口请求
+https://blog.csdn.net/CXW1014/article/details/128916835
+
+NuxtJS CRUD 2: How to fetch data using API in Nuxt JS | get data from API with axios in Nuxt 3 Tuts
+https://www.youtube.com/watch?v=opzuyo7Fbuc&list=PLRheCL1cXHrtEvJOJ2T5p_fAFxdIT2kwi&index=3&ab_channel=FundaOfWebIT
+
+NuxtJS CRUD 3: How to edit & update data using API in Nuxt JS | edit update data using api in Nuxt 3
+https://www.youtube.com/watch?v=iqcFjvzwyII&list=PLRheCL1cXHrtEvJOJ2T5p_fAFxdIT2kwi&index=4&ab_channel=FundaOfWebIT
+
+NuxtJS CRUD 4: How to confirm & delete data using API in Nuxt JS | delete data using api in Nuxt 3
+https://www.youtube.com/watch?v=3ffttZmXNR4&list=PLRheCL1cXHrtEvJOJ2T5p_fAFxdIT2kwi&index=5&ab_channel=FundaOfWebIT
+
+https://gitee.com/samuelsx/hongfeng_web
+https://docs.qq.com/desktop/
+https://study.163.com/my?from=study#/
+
+咸虾米_ / 咸虾米大商城
+https://gitcode.net/qq_18798149/xxmBigMall/-/issues?spm=1033.2243.3001.5874
+
+//@+node:swot.20260511142737.9: *5* How to?
+//@+node:swot.20260511142737.10: *6* 如何调试 nuxt3 server 后端代码，比如打断点不管用的问题
+目前还没有找到解决方法，看看这里的讨论
+
+https://github.com/nuxt/nuxt/issues/21312
+
+https://nuxt.com/docs/guide/going-further/debugging#debugging-in-your-ide
+
+先用这个命令试试：
+
+    node --inspect node_modules/.bin/nuxt dev
+//@+node:swot.20260511142737.11: *5* directory-structure
+https://vueschool.io/articles/vuejs-tutorials/understanding-the-directory-structure-in-nuxt-3/
+//@+node:swot.20260511142737.12: *6* .env 如何使用变量
+还是看官网吧 https://nuxt.com/docs/guide/going-further/runtime-config#environment-variables
+
+因为我感觉下面的文档有点老了，不过需要运行来核实一下的：
+
+介绍了 publicRuntimeConfig & privateRuntimeConfig
+https://serversideup.net/using-environment-variables-in-nuxt-3/
+
+
+***
+这个文档应该是可以的
+https://javokhirbekkhaydarov.medium.com/e-env-using-environment-variables-in-nuxt-3-options-api-168633d202a8
+
+上面 link 的注释：现在要看 nuxt.com 官网文档了，应该是已经不再这么玩了。看我的项目吧，如 swizer.leo 集团官网中的使用方式。
+
+nuxt3 变化太快人了，烦人呀，跟不上。一直学都不行。2024-01-16 21:40:27
+
+//@+node:swot.20260511142737.13: *7* 在项目根目录新建 .env 文件
+.env 文件注释使用 #
+
+//@+node:swot.20260511142737.14: *5* proxy
+先参考一下
+https://blog.csdn.net/CXW1014/article/details/128916835
+
+
+//@+node:swot.20260511142737.15: *5* use mongoose
+https://jahid.dev/blog/nuxt-mongodb
+
+使用 nuxt-server-utils 好，集成了好多有用的方法
+https://nuxt-server-utils.jahid.dev/
+//@+node:swot.20260511142737.16: *5* pm2
+//@+node:swot.20260511142737.17: *6* 参考视频
+水哥澎湃 Nuxt3 基础入门
+https://www.bilibili.com/video/BV1N3411o7nm/?spm_id_from=333.999.0.0
+//@+node:swot.20260511142737.18: *6* 直接运行存在问题
+直接运行：
+
+    node server/index.mjs
+
+CAUTION: 这样只是在命令行下运行，不好用于部署在服务器上。下面介绍使用 pm2 运行构建好的项目。
+
+//@+node:swot.20260511142737.19: *6* 安装 pm2
+[source,console,]
+----
+npm i pm2 -g
+pm2 -v
+----
+//@+node:swot.20260511142737.20: *6* 管理 nuxt3 打包后的文件
+//@@language asciidoc
+编辑 pm2 配置文件：
+
+    vim ecosystem.config.js
+
+    module.exports = {
+        apps: [
+            {
+                name: 'RedMapleVisual',
+                port: '3001',
+                exec_mode: 'cluster',
+                instances: 'max',
+                script: './.output/server/index.mjs'
+            }
+        ]
+    }
+
+运行 pm2 (在会当前目录下查找 ecosystem.config.js)
+
+    pm2 start
+//@+node:swot.20260511142737.21: *6* 管理 express 未打包的项目文件
+//@@language asciidoc
+[source,console,]
+----
+cd "your express project"
+pm2 start app.js --name "express-app"
+pm2 save  // 将当前进程保存
+----
+
+--name 后面为在 pm2 中看到的名称
+//@+node:swot.20260511142737.22: *6* pm2 常用命令
+. 停止运行的项目
+
+    pm2 stop id
+    pm2 stop RedMapleVisual
+
+. 重新启动项目
+
+    pm2 restart id
+    pm2 restart RedMapleVisual
+
+. 删除项目管理
+
+    pm2 delete id
+    pm2 delete RedMapleVisual
+
+. 设置自动将应用加入列表，应该就不用执行 pm2 save 了
+
+    pm2 set pm2:autodump true
+//@+node:swot.20260511142737.23: *6* pm2 常见问题
+//@@language asciidoc
+https://github.com/Unitech/pm2/issues/4556
+
+ubuntu 重启后，报错为
+
+....
+"Current process list running is not in sync with saved list. npm differs. Type 'pm2 save' to synchronize."
+It does not start over at boot and sometimes gives different errors.
+....
+
+处理方式：
+
+* 手工执行 pm2 update 可以恢复运行列表，即用 pm2 list 可以查看到应用列表。但是再重启系统又不管用了
+
+* 设置成自动的方式
+....
+make sure you specify the user after the startup option
+
+    pm2 startup -u nodeuser
+
+for me I used root and reboot server, and voila !
+
+    pm2 startup -u root  我用的这个命令
+....
+
+//@+node:swot.20260511142737.24: *5* internationalization
+https://www.bilibili.com/video/BV1Y44y1w7KN/?spm_id_from=333.337.search-card.all.click&vd_source=392e2829ea8e40de989be86888026747
+//@+node:swot.20260511142737.25: *5* strapi 低代码
+//@+node:swot.20260511142737.26: *5* 404 500 如何设置
+调试时发现，如果 nitro 后台报错，会直接返回默认的 404 页面。
+//@+node:swot.20260511142909.1: *3* 2. 创建项目
+//@+node:swot.20260509145424.1: *4* 命令安装方式1 直接命令安装-- 推荐 *****
+https://nuxt.com/docs/4.x/getting-started/installation
+
+Prepare Directory
+
+    mkdir -p nuxt/nuxt4
+    cd nuxt/nuxt4
+    pnpm create nuxt@latest nuxt4-basic
+
+.命令执行结果
+....
+┌  Welcome to Nuxt!
+│
+◇  Templates loaded from cache
+│
+◇  Which template would you like to use?
+│  minimal – Minimal setup for Nuxt 4
+│
+◇  Creating project in nuxt4-basic
+│
+◇  Downloaded minimal template
+│
+◇  Which package manager would you like to use?
+│  pnpm
+│
+◇  Initialize git repository?
+│  No
+│
+◇  Dependencies installed
+│
+◇  Would you like to browse and install modules?
+│  No
+│
+└  ✨ Nuxt project has been created with the minimal template.
+
+╭── 👉 Next steps ─────╮
+│                      │
+│   › cd nuxt4-basic   │
+│   › pnpm run dev     │
+│                      │
+╰──────────────────────╯
+....
+
+.下载模板直接使用项目
+****
+如果您在执行命令 `pnpm create nuxt@latest nuxt4-basic` 时报 raw.github.com 超时或者无法访问，可以去 gitee.com 上下载一个已经生成的模板项目。
+
+下载后进入模板项目后，执行 pnpm install 即可。
+****
+
+//@+node:swot.20260511142909.3: *4* 命令安装方式2 指定模板的安装方式
+https://github.com/nuxt/starter
+
+下载 nuxt3 模板
+
+    $ npx nuxi init -t v4 nuxt-app  // nuxt-app 是自己起的项目名称
+
+. cd nuxt-app 安装相应的包
+
+    $ pnpm install
+
+. 启动开发服务器
+
+    $ pnpm run dev
+//@+node:swot.20260511142909.4: *4* 命令安装方式3 集成到现有项目
+//@@language asciidoc
+进入现有项目：
+
+    cd 项目
+
+初始化 package.json
+
+    npm init -y
+
+安装 nuxt
+
+    npm install nuxt
+
+创建 nuxt.config.ts
+
+    import { defineNuxtConfig } from "nuxt/config"
+    export default defineNuxtConfig({})
+
+创建 tsconfig.json
+
+    {
+        "extends": "./.nuxt/tsconfig.json"
+    }
+
+添加启动开发命令 - 编辑 package.json
+
+    "scripts": {
+        "dev": "nuxi dev",
+    },
+
+启动项目
+
+    npm run dev
+
+NOTE: 启动项目后会自动生成 "./.nuxt/tsconfig.json"
+
+手工创建 app.vue
+
+    <template>
+        <h1>Hello World!</h1>
+    </template>
+//@+node:swot.20260511092923.1: *3* 3. 安装项目开发需要的依赖
+比如安装写 html 代码的 pug 依赖
+
+    pnpm add pug
+
+.package.json
+[source,json]
+----
+//@+others
+//@+node:swot.20260511102918.1: *4* @edit package.json
+//@@language json
+{
+  "name": "nuxt4-basic",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "nuxt build",
+    "dev": "nuxt dev",
+    "generate": "nuxt generate",
+    "preview": "nuxt preview",
+    "postinstall": "nuxt prepare"
+  },
+  "dependencies": {
+    "@pinia/nuxt": "^0.11.3",
+    "dayjs": "^1.11.20",
+    "nuxt": "^4.4.6",
+    "pinia": "^3.0.4",
+    "pinia-plugin-persistedstate": "^4.7.1",
+    "pug": "^3.0.4",
+    "vue": "^3.5.33",
+    "vue-router": "^5.0.6"
+  },
+  "devDependencies": {
+    "@element-plus/nuxt": "^1.1.5",
+    "element-plus": "^2.14.0",
+    "sass-embedded": "^1.99.0"
+  }
+}
+//@-others
+----
+//@+node:swot.20260511103414.1: *3* 4. 配置文件 nuxt.config.ts
+.默认配置
+[source,javascript]
+----
+export default defineNuxtConfig({
+    compatibilityDate: '2025-07-15',
+    devtools: { enabled: true },
+})
+----
+//@+node:swot.20260511145724.1: *3* 5. 根组件入口 app.vue
+.默认入口文件
+[source,xml]
+----
+<template lang="pug">
+div
+    NuxtRouteAnnouncer
+    NuxtWelcome
+</template>
+----
+//@+node:swot.20260511150547.1: *3* 6. 配置全局 scss
+创建目录
+
+    mkdir assets
+
+.nuxt.config.ts
+[source,javascript]
+----
+//@+others
+//@+node:swot.20260511150547.3: *4* css 配置全局scss
+// https://nuxt.com/docs/getting-started/styling#the-css-property
+css: ["~/assets/main.scss"],
+//@-others
+----
+
+.app/app.vue
+[source,javascript]
+----
+//@+<< 测试全局 main.scss >>
+//@+node:swot.20260511152359.1: *4* << 测试全局 main.scss >>
+//@@language xml
+div Hello Nuxt 3
+
+//@-<< 测试全局 main.scss >>
+----
+
+.app/assets/main.scss
+[source,html]
+----
+//@+<< body >>
+//@+node:swot.20260512090015.1: *4* << body >>
+body {
+    color: red;
+}
+//@-<< body >>
+----
+//@+node:swot.20260512091435.1: *3* 7. 配置全局 elementUI plus
+//@@language asciidoc
+https://www.bilibili.com/video/BV1G14y1z7KF/?spm_id_from=333.337.search-card.all.click&vd_source=392e2829ea8e40de989be86888026747[视频课：安装和使用Element Plus组件库] | 
+https://www.bilibili.com/video/BV1pd4y1W7eX/?spm_id_from=333.788&vd_source=392e2829ea8e40de989be86888026747[水哥澎湃]
+
+https://nuxt.com/modules/element-plus/?[官网安装说明]
+
+在命令行安装：
+
+    pnpm add dayjs
+    pnpm i element-plus @element-plus/nuxt -D
+    
+
+配置：nuxt.config.ts
+[source,javascript,linenums]
+----
+export default defineNuxtConfig({
+    modules: [
+        '@element-plus/nuxt'
+    ],
+    elementPlus: { /** Options */ }
+})
+----
+
+
+使用：app.vue
+[source,html,linenums]
+----
+//@+<< 测试 element plus >>
+//@+node:swot.20260512093331.1: *4* << 测试 element plus >>
+//@@language pug
+div
+    el-button(@click="ElMessage('hello')") button
+
+    ElButton(:icon="ElIconEditPen" type="success") button
+
+    LazyElButton(type="warning") lazy button
+
+    el-icon
+        ElIconDeleteFilled
+
+    el-icon
+        ElIconBell
+//@-<< 测试 element plus >>
+----
+
+
+////
+[TIP]
+====
+最新版本不用再写下面的 css 配置:
+
+    css: [
+        'element-plus/dist/index.css',
+        'element-plus/theme-chalk/display.css'
+    ]
+====
+////
+//@+node:swot.20260512103112.1: *3* 8. 配置路由 pages
+.更改 app.vue 文件
+[source,xml]
+----
+<template>
+<div>
+    <NuxtPage />
+</div>
+</template>
+----
+
+.创建目录 pages
+[source,console]
+----
+mkdir pages
+----
+//@+node:swot.20260512103752.1: *4* 8.1 单文件路由
+[upperalpha]
+. 创建 app/pages/index.vue，会作为根路由 -> /
++
+[source,html]
+----
+//@+<< template index >>
+//@+node:swot.20260512104546.1: *5* << template index >>
+<template>
+<div>
+    index pages
+</div>
+</template>
+//@-<< template index >>
+----
+
+. 创建其它路由 app/pages/about.vue -> /about
++
+[source,html]
+----
+//@+<< template about >>
+//@+node:swot.20260512105109.1: *5* << template about >>
+<template>
+    <div>
+        about pages
+    </div>
+</template>
+//@-<< template about >>
+----
+//@+node:swot.20260512105521.1: *4* 8.2 子目录路由
+[upperalpha]
+. 路由：/example1
++
+[source,console]
+----
+mkdir example1
+touch example1/index.vue
+----
++
+.example1/index.vue
+[source,html]
+----
+//@+<< template example1 >>
+//@+node:swot.20260512110114.1: *5* << template example1 >>
+<template>
+<div>
+    I am Example1
+</div>
+</template>
+//@-<< template example1 >>
+----
+
+
+. 路由：/example1/sub-page
++
+[source,console]
+----
+touch example1/sub-page.vue
+----
++
+.example1/sub-page.vue
+[source,html]
+----
+//@+<< template example1/sub-page >>
+//@+node:swot.20260512110308.1: *5* << template example1/sub-page >>
+<template>
+<div>
+    I am example1/sub-page
+</div>
+</template>
+//@-<< template example1/sub-page >>
+----
+
+NOTE: 子目录可以嵌套多层，实际开发中不建议，因为太深了，不利于 SEO 时爬虫的爬取。
+//@+node:swot.20260513082620.1: *4* 8.3 父子包含路由(嵌套)
+[upperalpha]
+. 创建文件 roles.vue，路由为 /roles
++
+.touch pages/roles.vue
+[source,xml]
+----
+//@+<< template roles >>
+//@+node:swot.20260513082924.1: *5* << template roles >>
+//@@language html
+<template>
+    <div>
+        <h1>角色信息汇总</h1>
+
+        <!-- 给子路由留下显示区域 -->
+        <nuxt-page />
+    </div>
+</template>
+//@-<< template roles >>
+----
+
+. 创建目录
++
+[source,console]
+----
+mkdir pages/roles
+----
+
+
+. 创建文件:
++
+.touch pages/roles/admin.vue
+[source,xml]
+----
+//@+<< template admin >>
+//@+node:swot.20260513083415.1: *5* << template admin >>
+<template>
+    <div>
+        <h2>管理员</h2>
+    </div>
+</template>
+//@-<< template admin >>
+----
++
+.touch pages/roles/normal.vue
+[source,xml]
+----
+//@+<< template normal >>
+//@+node:swot.20260513083613.1: *5* << template normal >>
+<template>
+    <div>
+        <h2>普通用户</h2>
+    </div>
+</template>
+//@-<< template normal >>
+----
+
+在访问路由时，<nuxt-page> 位置会被相应 admin.vue 或者 normal.vue 内容填充。
+//@+node:swot.20260513084452.1: *4* 8.4 有参数路由
+有动态参数的路由，如: `/example1/1234`，其中 1234 为动态变化的参数
+
+[upperalpha]
+. 创建文件: `touch example1/[id].vue`，其中 id 为动态变化的参数
++
+[source,xml]
+----
+//@+<< template [id] >>
+//@+node:swot.20260513085035.1: *5* << template [id] >>
+<template>
+<div>
+    example id: {{ $route.params.id }}
+</div>
+</template>
+//@-<< template [id] >>
+----
+
+. 在 <srcipt> 中使用:
++
+[source,javascript,]
+----
+//@+<< script [id] >>
+//@+node:swot.20260513085643.1: *5* << script [id] >>
+<script setup>
+const route = useRoute()
+console.log("route.params.id:", route.params.id)  // 在js中捕获参数
+</script>
+//@-<< script [id] >>
+----
+
+
+关于路由的引入使用，nuxt3/4 和 vue3 是一样的
+====
+. 下面两个实例只能用在 <template> 中
+* $route  当前页的路由实例
+* $router 全局路由实例
+
+. 如果想要用在 <script> 中，需要这样引入
+* [gray line-through]*import { useRoute, useRouter } from 'vue-router'* 不用写这行
+* const route = useRoute()
+* const router = useRouter()
+
+. 当前路由实例两种路由参数的获取：
+* useRoute().params / $route.params -> url 路径中的参数
+* useRoute().query  / $route.query  -> ? 后的参数
+====
+
+参考链接：
+
+. https://nuxt.com/docs/getting-started/routing#route-parameters
+
+. https://nuxt.com/docs/api/composables/use-route
+
+. https://nuxt.com/docs/api/composables/use-router
+//@+node:swot.20260513091003.1: *4* 8.5 路由跳转 Nuxt-link
+https://nuxt.com/docs/getting-started/routing#navigation
+
+在 template 中的路由跳转语法：
+
+    <NuxtLink to="路由">链接描述</NuxtLink>
+
+.app/pages/nuxtlink.vue
+[source,xml]
+----
+//@+<< template nuxtlink >>
+//@+node:swot.20260513091553.1: *5* << template nuxtlink >>
+//@@language pug
+<template lang="pug">
+header
+    nav
+        ul
+            li
+                NuxtLink(to="/roles") roles
+            li
+                NuxtLink(to="/roles/admin") admin
+            li
+                NuxtLink(to="/roles/normal") normal
+</template>
+//@-<< template nuxtlink >>
+----
+
+[NOTE]
+====
+* 不要使用 <a> 标签，因为会使整个页面重新渲染，属于服务端渲染。
+* Nuxtlink 不会刷新整个页面，属于客户端渲染
+====
+//@+node:swot.20260513102653.1: *4* 8.6 Catch-all Route
+https://nuxt.com/docs/guide/directory-structure/pages/#catch-all-route
+
+.app/pages/[...slug].vue
+[source,xml]
+----
+//@+<< template catch-all >>
+//@+node:swot.20260513103035.1: *5* << template catch-all >>
+<template>
+    <p>catch-all Example:</p>
+    <p>{{ $route.params.slug }}</p>
+</template>
+//@-<< template catch-all >>
+----
+
+在浏览器中测试路由 /a/b/c，得到结果：[ "a", "b", "c" ]
+//@+node:swot.20260513104409.1: *4* 8.7 CRUD 增删改查
+前端：可以部分参考 RESTful 风格的资源路径 + 描述性视图动作（/new, /edit, /detail）
+
+TIP: 因为前端页面不能写 POST/PUT/PATCH/DELETE，所以应该部分参考。
+
+Example:
+
+    /users           → 列表
+    /users/new       → 新建页面
+    /users/123       → 详情
+    /users/123/edit  → 编辑
+
+
+NOTE: 后端：严格 RESTful（方法 + 资源）
+//@+node:swot.20260513105224.1: *4* 8.8 高级 -- 自定义路由
+//@+node:swot.20260513105247.1: *5* typescript 方式
+创建文件：
+
+    mkdir app
+    touch app/router.options.ts
+
+
+编辑 router.options.ts
+
+    import type { RouterConfig } from '@nuxt/schema';
+
+    // https://router.vuejs.org/api/interfaces/routeroptions,html
+    export default <RouterConfig> {
+        routes: (_routes) => [
+            ...routes,
+            {
+                name: 'home'
+                path:'/',
+                component; () => import('~/pages/home.vue')
+            }
+        ]
+    }
+
+//@+node:swot.20260513105315.1: *5* javascript 方式
+创建文件：
+
+    mkdir app
+    touch app/router.options.js
+
+
+编辑 router.options.js
+
+    const customRoutes = [
+        {
+            path: '/xxx',
+            name: 'xxx',
+            component: () => import('@/pages/user/index.vue')
+        },
+        {
+            path: '/yyy',
+            name: 'yyy',
+            component: () => import('@/pages/user/create-or-edit.vue')
+        },
+        {
+            path: '/zzz',
+            redirect: '/user'
+        }
+    ]
+
+    export default {
+        routes: (_routes) => _routes.contact(cestomRoutes)
+    }
+//@+node:swot.20260513142924.1: *3* 9. 组件 components -- 是自动导入的全局组件
+//@+node:swot.20260513144934.1: *4* 普通组件结构
+[upperalpha]
+. 创建组件目录 app/components
++
+[source,console]
+----
+mkdir app/components
+----
+
+. 创建组件
++
+.app/components/ExampleComponent1.vue
+[source,xml]
+----
+//@+<< template Component1 >>
+//@+node:swot.20260513143523.1: *5* << template Component1 >>
+<template>
+    <div>
+        This is  an Example Component1
+    </div>
+</template>
+//@-<< template Component1 >>
+----
+
+. 使用组件：在页面文件 app/pages/UseExampleComponent1.vue 中使用组件
++
+[source,xml]
+----
+//@+<< template use ExampleComponent1 >>
+//@+node:swot.20260513143729.1: *5* << template use ExampleComponent1 >>
+<template>
+    <div>
+        <!--直接使用即可，不用导入-->
+        <ExampleComponent1 />
+    </div>
+</template>
+//@-<< template use ExampleComponent1 >>
+----
+
+[NOTE]
+====
+* 组件 components 与 页面 pages 中的 .vue 文件区别：组件不会自动生成路由。
+* 组件是自动导入的全局组件，无需手工导入
+====
+
+详情参: https://nuxt.com/docs/guide/directory-structure/components
+//@+node:swot.20260513142924.2: *4* 子目录组件
+在 components 目录创建子目录：
+
+    mkdir components/Header
+    touch components/Header/index.vue
+    使用组件方式：<Header />
+
+NOTE: 可以如此再创建子目录，形成更多层级。如下：
+
+    mkdir components/Header/Left
+    touch components/Header/Left/index.vue
+    使用组件：<HeaderLeft />
+
+NOTE: 如果不是 index.vue，则直接组合文件名即可。
+
+    touch components/Header/Left/Avatar.vue
+    使用组件：<HeaderLeftAvatar />
+
+IMPORTANT: 请记住，不要把组件设置的太深，这样文件名会很长。
+//@+node:swot.20260513161859.1: *3* 10. 布局 layouts
+//@+node:swot.20260513163635.1: *4* 默认布局
+https://nuxt.com/docs/guide/directory-structure/layouts#enabling-the-default-layout
+
+[upperalpha]
+. 创建布局目录
++
+[source,console]
+----
+mkdir app/layouts
+----
+
+
+. 创建布局文件
++
+.touch app/layouts/default.vue 默认的布局文件
+[source,xml]
+----
+//@+<< template DefaultLayout >>
+//@+node:swot.20260513162131.1: *5* << template DefaultLayout >>
+<template>
+<div class="DefaultLayout">
+    <p>Default layout</p>
+    <slot />
+</div>
+</template>
+//@-<< template DefaultLayout >>
+----
++
+NOTE: <slot /> 用于接收页面信息。
+
+
+. 使用默认布局
++
+.app/app.vue
+[source,xml]
+----
+//@+<< template app.vue >>
+//@+node:swot.20260513163345.1: *5* << template app.vue >>
+<template lang="pug">
+    NuxtRouteAnnouncer
+    //- 启用默认布局
+    NuxtLayout
+        NuxtPage
+</template>
+//@-<< template app.vue >>
+----
+
+IMPORTANT: 如果没有 App.vue 文件，则会找 layouts/default.vue 文件。即 app.vue 文件不是必须存在的。
+//@+node:swot.20260513161859.2: *4* 定制布局
+[upperalpha]
+. 创建定制布局文件
++
+.app/layouts/custom.vue
+[source,xml]
+----
+//@+<< template Custom layout >>
+//@+node:swot.20260513163945.1: *5* << template Custom layout >>
+<template>
+<div class="CustomLayout">
+    <p>Custom layout</p>
+    <slot />
+</div>
+</template>
+//@-<< template Custom layout >>
+----
+
+
+. 使用方式之一：可以在 pages 中的页面 .vue 文件中使用定制布局文件
++
+.pages/UseCustomLayout.vue
+[source,javascript]
+----
+//@+<< script layout >>
+//@+node:swot.20260513164252.1: *5* << script layout >>
+<script setup>
+    definePageMeta({
+      layout: 'custom',
+    })
+</script>
+//@-<< script layout >>
+----
+//@+node:swot.20260514080708.1: *3* 11. 静态目录 assets & public
+https://nuxt.com/docs/getting-started/assets
+
+assets: 一般用该目录来存放在 #构建阶段# 需要使用的静态文件，还会做一些特殊处理，比如压缩 js 文件。
+
+引用 assets 文件的方式：
+
+    <img src="~/assets/1.jpeg" alt="pinia" />
+
+
+***
+public: 该目录下的内容不会被作压缩等处理，目录下内容相当于在服务器中的静态资源。
+
+* public 下的文件直接被从根目录访问
+. 浏览器访问：http://localhost:3000/2.jpeg
+. 网页代码访问：<img src="/2.jpeg" alt="" />
+
+
+TIP: 实际上任何目录都可以，如何更改参下面节点说明。
+
+
+
+****
+media: 在实际开发中经常需要网站管理员上传一些资源，比如商品的图片等。一般会创建 media 目录，用户将资源上传。
+通常在服务器端进行处理，比如使用 nginx web 服务器提供静态资源服务。
+但是现代静态资源的部署，通常会使用 OSS 文件服务器进行托管。
+****
+//@+node:swot.20260514080708.2: *4* rename assets directory -> 特殊需求才会改
+To rename the assets directory in Nuxt 4, you need to update the appropriate
+configuration file: #nuxt.config.ts#. Specifically, you need to update the
+#dir.assets# property to reflect the new directory name.
+
+.nuxt.config.ts
+[source,typescript,linenums]
+----
+export default defineNuxtConfig({
+  dir: {
+    assets: 'new-assets-directory-name'
+  }
+})
+----
+
+In this example, the `dir.assets` property is set to `'new-assets-directory-name'`.
+Replace `'new-assets-directory-name'` with the desired name for your assets directory.
+
+After updating the `nuxt.config.ts` file, make sure to restart your Nuxt development
+server for the changes to take effect.
+
+//@+node:swot.20260514080708.3: *4* rename public directory -> 特殊需求才会改
+To rename the public directory in Nuxt 4, update the #dir.public# property
+in #nuxt.config.ts#.
+
+.nuxt.config.ts
+[source,typescript,linenums]
+----
+export default defineNuxtConfig({
+  dir: {
+    public: 'new-public-directory-name'
+  }
+})
+----
+
+Replace `'new-public-directory-name'` with the desired name for your public directory.
+After updating the configuration, move your existing `public/` directory to the new
+location and restart your Nuxt development server for the changes to take effect.
+//@+node:swot.20260514080708.4: *4* SVG 图片
+SVG 可缩放矢量图形
+https://developer.mozilla.org/zh-CN/docs/Web/SVG
+//@+node:swot.20260514080708.5: *5* Vite SVG loader -- 未测试
+//@@language asciidoc
+https://www.npmjs.com/package/vite-svg-loader
+
+Vite SVG loader
+
+    npm install vite-svg-loader --save-dev
+
+Usage: 如在页面中使用 svg 图片如下
+
+    <template>
+        <MyIcon />
+    </template>
+
+    <script setup>
+        import MyIcon from './my-icon.svg'
+    </script>
+
+//@+node:swot.20260514080708.6: *5* SVG 组件 -- 比较快捷
+//@@language asciidoc
+https://icones.js.org/[SVG资源]
+
+IMPORTANT: 可以把 SVG 图片作为组件使用
+
+    mkdir components/icons
+    touch components/icons/Bell.vue
+
+[source,xml]
+----
+<template>
+    <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
+        <path fill="currentColor" d="M11 15h2v-2h2v-2h-2V9h-2v2H9v2h2v2Zm-7 4v-2h2v-7q0-2.075 1.25-3.688T10.5 4.2v-.7q0-.625.438-1.063T12 2q.625 0 1.063.438T13.5 3.5v.7q2 .5 3.25 2.113T18 10v7h2v2H4Zm8-7.5ZM12 22q-.825 0-1.413-.588T10 20h4q0 .825-.588 1.413T12 22Zm-4-5h8v-7q0-1.65-1.175-2.825T12 6q-1.65 0-2.825 1.175T8 10v7Z">
+        </path>
+    </svg>
+</template>
+----
+
+
+[source,javascript]
+----
+<script lang="ts">
+    export default {
+      name: 'MaterialSymbolsAddAlertOutline'
+    }
+</script>
+----
+//@+node:swot.20260515082710.1: *3* 12. 组合 composables
+创建目录
+
+    mkdir composables
+
+NOTE: 按照惯例一般 composables 目录里的文件是以 use 开头，如文件名 useFoo.ts
+
+.app/composables/useFoo.ts
+[source,javascript]
+----
+//@+<< composables useFoo >>
+//@+node:swot.20260515103821.1: *4* << composables useFoo >>
+export const useFoo = () => {
+  return useState('foo', () => 'bar')
+}
+//@-<< composables useFoo >>
+----
+
+
+使用组合函数：在 pages or components 中使用
+
+.app/pages/use-foo.vue
+[source,html]
+----
+//@+<< page use-foo >>
+//@+node:swot.20260515104330.1: *4* << page use-foo >>
+//@@language html
+<script setup lang="ts">
+const foo = useFoo()
+</script>
+
+<template>
+  <div>
+    {{ foo }}
+  </div>
+</template>
+//@-<< page use-foo >>
+----
+
+
+NOTE：只有在使用 #默认导出# 时才与文件名有关系，因为此时没有函数名，就从文件名进行推断。
+https://nuxt.com/docs/guide/directory-structure/composables#usage
+
+
+建议更多地去使用 vueuse：
+
+* https://vueuse.org/
+* https://www.vueusejs.com/
+//@+node:swot.20260515140851.1: *3* 13. 插件 plugins
+//@@language asciidoc
+https://nuxt.com/docs/guide/directory-structure/plugins
+
+创建插件目录
+
+    mkdir plugins
+
+书写插件：
+
+.app/plugins/myPlugin.ts
+[source,javascript]
+----
+//@+<< defineNuxtPlugin >>
+//@+node:swot.20260515143229.2: *4* << defineNuxtPlugin >>
+//@@language javascript
+export default defineNuxtPlugin(
+    nuxtApp => {
+        // console.log("nuxtApp", nuxtApp);
+
+        // Automatically Providing Helpers
+        return {
+            provide: {
+                hello: (msg: string) => `Hello ${msg}`
+            }
+        }
+        // 具体使用参下面 test-plugins.vue
+    }
+);
+//@-<< defineNuxtPlugin >>
+----
+
+在页面中使用插件
+
+.app/pages/test-myPlugins.vue
+[source,html]
+----
+//@+<< pages test-myPlugins >>
+//@+node:swot.20260515143729.1: *4* << pages test-myPlugins >>
+//@@language pug
+<template lang="pug">
+//- 模板中可以直接使用 $hello
+div
+    h2 test-myPlugins.vue
+    div {{ $hello('world') }}
+</template>
+
+//@@language typescript
+<script setup>
+// 也可以在 script 中使用 $hello
+const { $hello } = useNuxtApp();
+console.log($hello('world'));
+</script>
+//@-<< pages test-myPlugins >>
+----
+
+//@+node:swot.20260515160945.1: *3* 14. 工具 utils
+https://nuxt.com/docs/4.x/directory-structure/app/utils
+
+专门用来存放 #前端# 工具类的目录，会被 nuxt3/4 自动导出。
+
+The utils/ directory helps you semantically separate different types of auto-imported functions:
+
+* Composables (composables/) → Vue-reactive logic (refs, lifecycle, Vue-specific features)
+* Utils (utils/) → Pure utility functions (formatting, calculations, helpers #with no Vue reactivity#)
+
+
+创建插件目录
+
+    mkdir utils
+
+创建工具函数文件 app/utils/format.js
+
+[source,javascript]
+----
+//@+<< utils format >>
+//@+node:swot.20260515161303.1: *4* << utils format >>
+//@@language javascript
+// 格式化日期
+export const formatDate = (date) => {
+  const d = new Date(date)
+  return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`
+}
+
+// 首字母大写
+export const capitalize = (str) => {
+  if (!str) return ''
+  return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase()
+}
+
+// 截断文本
+export const truncate = (str, length = 20) => {
+  if (!str) return ''
+  return str.length > length ? str.slice(0, length) + '...' : str
+}
+//@-<< utils format >>
+----
+
+使用工具函数
+
+[source,html]
+----
+//@+<< pages test-format >>
+//@+node:swot.20260515161731.1: *4* << pages test-format >>
+<template>
+  <div style="padding: 20px;">
+    <h1>Utils 自动导入示例</h1>
+    
+    <div style="margin: 20px 0;">
+      <h3>日期格式化：</h3>
+      <p>{{ formatDate('2024-12-25') }}</p>
+      <p>{{ formatDate(new Date()) }}</p>
+    </div>
+
+    <div style="margin: 20px 0;">
+      <h3>首字母大写：</h3>
+      <p>{{ capitalize('hello world') }}</p>
+      <p>{{ capitalize('VUE') }}</p>
+      <p>{{ capitalize('nUXt') }}</p>
+    </div>
+
+    <div style="margin: 20px 0;">
+      <h3>文本截断：</h3>
+      <p>{{ truncate('这是一段很长的文本内容，超过20个字符就会被截断', 20) }}</p>
+      <p>{{ truncate('短文本', 20) }}</p>
+    </div>
+  </div>
+</template>
+
+<script setup>
+// 注意：这里没有任何 import 语句！
+// formatDate、capitalize、truncate 可以直接使用
+
+// 也可以在逻辑中直接调用
+const message = capitalize('auto-import works!')
+console.log(message) // "Auto-import works!"  // 不够 20 个字符全部输出
+</script>
+//@-<< pages test-format >>
+----
+//@+node:swot.20260518082611.1: *3* 15. 中间件 middleware -- 用于路由 pages 切换时执行
+//@@language asciidoc
+创建中间件目录
+
+    mkdir middleware
+
+//@+node:swot.20260518082611.3: *4* 局部中间件 -- auth.ts
+.app/middleware/auth.js
+[source,javascript]
+----
+//@+<< middleware auth >>
+//@+node:swot.20260518091654.1: *5* << middleware auth >>
+//@@language javascript
+export default defineNuxtRouteMiddleware((to, from) => {
+    console.log("hello from middleware auth.ts");
+})
+//@-<< middleware auth >>
+----
+
+.app/pages/test-auth-middleware.vue
+[source,html]
+----
+//@+<< pages middleware auth >>
+//@+node:swot.20260518091814.1: *5* << pages middleware auth >>
+<script setup>
+// 在页面页面中使用局部中间件
+definePageMeta({
+    middleware: ['auth'],
+})
+</script>
+
+<template>
+<h3>Test 局部中间件</h3>
+</template>
+//@-<< pages middleware auth >>
+----
+//@+node:swot.20260518082611.2: *4* 全局中间件 -- auth.global.ts -> 这是反例(我设计的不好,当作反例教学)
+.auth.global.ts
+[source,javascript]
+----
+//@@language javascript
+// 此例是反例，不能用于实际开发中……
+export default defineNuxtRouteMiddleware((to, from) => {
+    // console.log(from.path);
+    // console.log(to.path);
+
+    let isLoggedIn = true;  // 假设已经登录成功，按常理不应该这样设计
+
+    // 如果登录成功且路由不是去 /login
+    if (isLoggedIn && to.path !== '/login') {
+        // 想去哪就去哪儿吧
+        return navigateTo(to.fullPath);  // 完蛋了，又会进入此 if 语句，造成死循环
+        // 请参考 auth-middleware.global.ts 国外大佬的逻辑
+    }
+    return navigateTo('/login');  // 省略 else
+})
+----
+//@+node:swot.20260518105629.1: *4* auth-middleware.global.ts -- BUG: 如果登录不成功会在地址栏中追加多个redirect
+[source,javascript]
+----
+//@@language javascript
+// 路由全局中间件
+export default defineNuxtRouteMiddleware((to, from) => {
+    // 用 storeToRefs 解构出响应式变量
+    const { authenticated, token } = storeToRefs(useAuthStore())
+
+    // 通过有无 token 来判断是否登录
+    if (token.value) {
+        authenticated.value = true
+    }
+
+    // 有 token，但目标是登录页面，则跳转到主页
+    if (token.value && to?.name === 'login') {
+        abortNavigation()
+        return navigateTo('/')
+    }
+
+    // 无 token，但目标不是登录页面，则跳转到登录页面
+    if (!token.value && to?.name !== 'login') {
+        abortNavigation()
+        // 存疑：
+        // 此处应该判断是否有 redirect
+        // 有则不加，没有则加 redirect
+        return navigateTo({
+            name: 'login',
+            query: { redirect: to.fullPath }  // 登录后的重定向url <1>
+        })
+    }
+})
+----
+
+* 这里暗含了一个逻辑：即已登录成功，访问路由不是 login，则直接通行。
+所以 nuxt3 不用 next() 挺香，可以不用处理这样的逻辑。
+
+* 还有一个逻辑，即无 token，目标是登录页面，则直接放行。
+
+<1> Bug: 如果登录不成功可能会在地址栏中追加多个 redirect
+http://localhost:3000/login?redirect=/login?redirect=/
+//@+node:swot.20260518141020.1: *3* 16. 模块 modules -- 可以在官网模块库中找现成模块来解决实际问题
+https://nuxt.com/modules
+//@+node:swot.20260518141020.2: *4* @nuxt/content 模块适用于管理和展示动态内容
+//@@language asciidoc
+content 是另一个 Nuxt 3 的模块，用于管理和展示动态内容。它提供了一个易于使用的 API，可以方便地从各种数据源（如 Markdown 文件、JSON 文件、API 等）获取内容，并将其渲染到页面上。你可以使用 content 模块来构建博客、新闻网站、产品目录等需要动态内容的应用。
+
+https://content.nuxtjs.org/get-started
+
+// 直接看上面的网站就行:
+// https://nuxt.com/modules/content
+
+安装：
+
+    pnpm add -D @nuxt/content
+
+配置：nuxt.config.ts
+
+    export default defineNuxtConfig({
+      modules: [
+        '@nuxt/content'
+      ],
+      content: {
+        // https://content.nuxtjs.org/api/configuration
+      }
+    })
+
+创建目录：
+
+    mkdir content
+
+创建内容：
+
+    touch content/index.md
+
+
+使用内容：在 pages 下的 .vue 文件中
+
+    <main>
+        <ContentDoc />
+    </main>
+
+IMPORTANT: content 中的目录与 pages 中的路由是一一对应的。
+
+***
+直接生成 markdown 的内容站点
+https://www.youtube.com/watch?v=5mTQLWyyVNM&list=PL8HkCX2C5h0XT3xWYn71TlsAAo0kizmVc&index=19&pp=iAQB
+//@+node:swot.20260518141020.3: *4* @nuxt-themes/docus 模块适用于构建文档网站
+docus 是一个用于创建文档网站的模块。它提供了一组工具和功能，可以方便地创建、组织和展示文档内容。你可以使用 Markdown 或 Vue 组件编写文档，并使用 docus 的主题和布局来美化和自定义文档网站的外观。
+
+值得一学：用 markdown 建站
+https://docus.dev/
+
+//@+node:swot.20260518142645.1: *4* @nuxt/image 提供很多<img>无法轻松实现的功能
+//@+node:swot.20260518160505.1: *3* 17. 状态管理 useState & pinia
+pinia vs useState 两者对比
+https://www.vuemastery.com/blog/nuxt-3-state-mangement-pinia-vs-usestate
+
+1. 简单项目使用 useState
+2. 复杂项目使用 pinia
+
+IMPORTANT: 推荐 pinia
+//@+node:swot.20260518160505.2: *4* 方式一 nuxt3 内置 useState composable
+https://nuxt.com/docs/getting-started/state-management#state-management
+
+[upperalpha]
+. 创建状态文件
++
+.app/composables/states.ts
+[source,javascript]
+----
+//@+<< useState >>
+//@+node:swot.20260518160505.3: *5* << useState >>
+//@@language typescript
+export const useCounter = () => useState<number>(
+    "counter", () => 0);
+
+// useColor 在本例子中没有用到，只是写了此代码
+export const useColor = () => useState<string>(
+    "color", () => "pink");
+//@-<< useState >>
+----
++
+NOTE: 在 nuxt3/4 中 useCounter & useColor 可以全局使用。
+
+
+. 创建计数组件
++
+.app/components/Counter.vue
+[source,html]
+----
+//@+<< components Counter >>
+//@+node:swot.20260518161645.1: *5* << components Counter >>
+<template>
+    <div>
+        Counter: {{ counter }}
+        <button @click="counter++">Increment</button>
+        <button @click="counter--">Decrement</button>
+    </div>
+</template>
+
+<script setup>
+    const counter = useCounter();
+</script>
+//@-<< components Counter >>
+----
+
+
+. 创建页面使用计数组件
++
+.app/pages/test-useState.vue
+[source,html]
+----
+//@+<< pages test-useState >>
+//@+node:swot.20260518162448.1: *5* << pages test-useState >>
+<template>
+    <div>使用定义好的 Counter 组件</div>
+    <Counter />
+</template>
+
+<script setup>
+// 在此处也可以直接使用 useState 定义状态变量，如下。
+const counter = useCounter();
+console.log("counter:", counter);
+</script>
+//@-<< pages test-useState >>
+----
+
+. 创建页面2使用计数组件
++
+.app/pages/test-useState.vue
+[source,html]
+----
+//@+<< pages test-useState2 >>
+//@+node:swot.20260518163855.2: *5* << pages test-useState2 >>
+<template>
+    <div>使用定义好的 Counter 组件</div>
+    <Counter />
+</template>
+
+<script setup>
+// 在此处也可以直接使用 useState 定义状态变量，如下。
+const counter = useCounter();
+console.log("counter:", counter);
+</script>
+//@-<< pages test-useState2 >>
+----
+
+小结：在同一浏览器的同一个 tab 页内，状态 useCounter 是可以共享的。
+//@+node:swot.20260518160505.8: *4* 方式二 使用模块 pinia module -- 推荐方式
+* https://nuxt.com/modules/pinia
+* https://pinia.vuejs.org/ssr/nuxt.html#nuxt-js
+
+[upperalpha]
+. 安装 pinia
++
+[source,console]
+----
+pnpm install pinia @pinia/nuxt
+pnpm add pinia-plugin-persistedstate 安装持久化插件
+# https://prazdevs.github.io/pinia-plugin-persistedstate/frameworks/nuxt
+# 现在更推荐 pinia-plugin-unstorage
+----
+
+. 配置 pinia
++
+[source,javascript]
+----
+//@+<< 配置模块 pinia >>
+//@+node:swot.20260518160505.10: *5* << 配置模块 pinia >>
+// https://prazdevs.github.io/pinia-plugin-persistedstate/frameworks/nuxt
+'@pinia/nuxt',
+'pinia-plugin-persistedstate/nuxt',
+//@-<< 配置模块 pinia >>
+----
+
+. 使用 pinia
++
+[source,console]
+----
+mkdir app/stores
+touch app/stores/myStore.ts -- use defineStore
+----
++
+.app/stores/myStore.ts 创建自定义 store
+[source,javascript]
+----
+//@+<< defineStore 组合式 >>
+//@+node:swot.20260518160505.11: *5* << defineStore 组合式 >>
+//@@language javascript
+// nuxt4 已经支持自动导入 defineStore、storeToRefs 等等
+export const useCounterStore = defineStore(
+    'mycounter',
+    () => {
+        const count = ref(0)
+        const name = ref('Swot')
+        const doubleCount = computed(
+            () => count.value * 2
+        )
+        function increment() {
+            count.value++
+        }
+        return {
+            count,
+            name,
+            doubleCount,
+            increment,  // 函数不能持久化
+        }
+    },
+    {
+        // 持久化插件配置
+        // IMPORTANT: return 的函数不行，只能是变量才会是持久化。
+        persist: true,
+    },
+)
+//@-<< defineStore 组合式 >>
+----
+
+. app/pages/test-stores.vue 在页面中使用 store
++
+[source,html]
+----
+//@+<< use pinia store >>
+//@+node:swot.20260518160505.12: *5* << use pinia store >>
+<script setup>
+//@@language typescript
+import { useCounterStore } from '~/stores/myStore';
+
+const store = useCounterStore();
+
+</script>
+
+<template>
+<div>
+    <p>Count: {{store.count}}</p>
+    <button @click="store.increment()">
+        点我加1
+    </button>
+</div>
+</template>
+//@-<< use pinia store >>
+----
+
+//@+node:swot.20260518160505.14: *5* @ignore-tree 一些设置的技巧 -> nuxt4 已经自动导入了
+https://blog.csdn.net/qq_41581588/article/details/130052819
+
+* autoImports 自动导入 defineStore:
++
+需要在 nuxt.config.ts 文件中配置一下，这样就不用在每个定义 store 的文件里再写下面的导入了
+
+  import { defineStore } from 'pinia'
+
+
+IMPORTANT: Nuxt4 已经支持自动导入 defineStore、storeToRefs
+//@+node:swot.20260518160505.15: *6* pinia
+pinia: {
+  autoImports: [
+    'defineStore',  // import { defineStore } from 'pinia'
+    'storeToRefs',  // import { storeToRefs } from 'pinia'
+  ]
+},
+//@+node:swot.20260520082953.1: *3* 18. 后台服务 server
+//@+node:swot.20260520085046.1: *4* api -- /api 路由
+//@+node:swot.20260520103013.1: *5* 简单例子
+.server/api/hello.ts
+[source,javascript]
+----
+//@+<< api hello >>
+//@+node:swot.20260520085659.1: *6* << api hello >>
+//@@language javascript
+export default defineEventHandler((event) => {
+  return {
+    hello: 'world',
+  }
+})
+//@-<< api hello >>
+----
+
+.app/pages/test-api-hello.vue
+[source,html]
+----
+//@+<< test-api-hello >>
+//@+node:swot.20260520090215.1: *6* << test-api-hello >>
+//@@language html
+<script setup lang="ts">
+// 下面注释的条件 ssr: true
+
+// 浏览器不会再发请求
+const { data } = await useFetch('/api/hello')
+
+// 浏览器会发请求，所以 $fetch 适合用在事件处理中
+const res = await $fetch("/api/hello");
+
+</script>
+
+<template>
+  <pre>{{ data }}</pre>
+  <pre>{{ res }}</pre>
+</template>
+//@-<< test-api-hello >>
+----
+//@+node:swot.20260520103022.1: *5* 动态路由
+动态取路由参数
+
+https://nuxt.com/docs/4.x/directory-structure/server#route-parameters
+
+Server routes can use dynamic parameters within brackets in the file name like /api/hello/[name].ts and be accessed via event.context.params.
+
+.server/api/xxx/[name].ts
+[source,javascript]
+----
+//@+<< api [name] >>
+//@+node:swot.20260520102808.1: *6* << api [name] >>
+//@@language javascript
+export default defineEventHandler((event) => {
+
+    const name = getRouterParam(event, 'name')
+    return `Hello, ${name}!`
+
+    // 另一种返回方式
+    // return `[name]: ${event.context.params!.name}`
+})
+//@-<< api [name] >>
+----
+
+.app/pages/test-api-xxx-name.vue
+[source,html]
+----
+//@+<< test-apl-xxx-[name] >>
+//@+node:swot.20260520103456.1: *6* << test-apl-xxx-[name] >>
+//@@language typescript
+<script setup lang="ts">
+const resxyz = await useFetch("/api/xxx/xyz");
+// console.log("resxyz", resxyz);
+
+const resabc = await useFetch("/api/xxx/abc");
+// console.log("resabc", resabc);
+</script>
+
+<template>
+    <div>{{resxyz}}</div>
+    <div>{{resabc}}</div>
+</template>
+//@-<< test-apl-xxx-[name] >>
+----
+
+NOTE: /api/xxx/后面可以跟任何字符串
+//@+node:swot.20260520104310.1: *5* 查询参数
+.server/api/query.ts
+[source,javascript]
+----
+//@+<< api query >>
+//@+node:swot.20260520104431.1: *6* << api query >>
+//@@language typescript
+// Example: /api/query?a=10&b=20&c=30
+
+export default defineEventHandler((event) => {
+    const query = getQuery(event)
+    // 后端处理逻辑，已省略
+    return {
+        a: query.a,
+        b: query.b,
+        c: query.c,
+    };
+});
+//@-<< api query >>
+----
+
+.app/pages/test-query.vue
+[source,html]
+----
+//@+<< test-api-query >>
+//@+node:swot.20260520104657.2: *6* << test-api-query >>
+//@@language typescript
+<script setup lang="ts">
+const query = await useFetch("/api/query?a=10&b=20&c=30")
+
+// console.log("query", query);
+</script>
+
+<template>
+    <div>{{query}}</div>
+</template>
+//@-<< test-api-query >>
+----
+//@+node:swot.20260520105503.1: *5* 方法匹配
+下面例子只可接收 post 类型的请求。
+
+.server/api/hello.post.ts
+[source,javascript]
+----
+//@+<< api method >>
+//@+node:swot.20260520105452.1: *6* << api method >>
+//@@language typescript
+export default defineEventHandler(async (event) => {
+    const body = await readBody(event);
+    // console.log("body", body);
+    return {
+        api: "post_method",
+        body,
+    }
+})
+//@-<< api method >>
+----
+
+.app/pages/test-method.vue
+[source,html]
+----
+//@+<< test-api-method >>
+//@+node:swot.20260520105804.1: *6* << test-api-method >>
+<script setup lang="ts">
+//@@language typescript
+const post = await useFetch(
+    "/api/method",
+    {
+        method: "post",
+        body: {
+            name: "Swot",
+            age: 48,
+        }
+    }
+)
+console.log("post.data.value", post.data.value);
+</script>
+
+<template>
+<div>
+test-api-method
+</div>
+</template>
+//@-<< test-api-method >>
+----
+//@+node:swot.20260520145645.1: *5* 兜底匹配
+https://nuxt.com/docs/4.x/directory-structure/server#catch-all-route
+
+.server/api/[...slug].ts 
+[source,javascript]
+----
+//@+<< catch all >>
+//@+node:swot.20260520150003.1: *6* << catch all >>
+export default defineEventHandler((event) => {
+    
+ console.log('event.context.params.slug to get the route segment:',
+              event.context.params.slug);
+
+  return `NotMatch`
+})
+//@-<< catch all >>
+----
+
+测试兜底匹配：路由中随便输入乱七八糟的地址，会返回 "NotMatch"，比如下面不存在的路由
+
+http://127.0.0.1:3000/api/notmatchAnything
+
+//@+node:swot.20260520085056.1: *4* routes -- 直接根路由下
+.server/routes/hello.ts
+[source,javascript]
+----
+//@+<< routes hello >>
+//@+node:swot.20260522083326.1: *5* << routes hello >>
+export default defineEventHandler((event) => {
+    return {
+        routes: "works",
+    }
+})
+//@-<< routes hello >>
+----
+
+在浏览器中直接访问: /hello 返回内容如下:
+
+.返回结果
+....
+{
+    "routes": "works"
+}
+....
+
+//@+node:swot.20260520085107.1: *4* middleware -- 进入路由前执行
+https://nuxt.com/docs/4.x/directory-structure/server#server-middleware
+
+.server/middleware/logger.ts
+[source,javascript]
+----
+//@+<< middleware logger >>
+//@+node:swot.20240101100533.1: *5* << middleware logger >>
+//@@language javascript
+export default defineEventHandler((event) => {
+    // 不包含域名
+    console.log('New request1: ' + event.node.req.url);
+    // 包含域名
+    console.log('New request2: ' + getRequestURL(event));
+})
+//@-<< middleware logger >>
+----
+
+测试：随便请求一个后端的路由，查看终端的输出，比如 `/hello`。
+
+.http 是一个终端测试工具 httpie 的命令
+[source,javascript]
+----
+> http http://localhost:3000/hello
+HTTP/1.1 200 OK
+connection: keep-alive
+content-length: 23
+content-type: application/json
+date: Fri, 22 May 2026 00:52:18 GMT
+keep-alive: timeout=5
+
+{
+    "routes": "works"
+}
+----
+
+.服务端中间件打印的结果
+....
+New request1: /hello
+New request2: http://localhost:3000/hello
+....
+//@+node:swot.20260520085116.1: *4* utils -- 返回相应给前端之前执行
+https://nuxt.com/docs/4.x/directory-structure/server#server-utilities
+
+You can add more helpers yourself inside the ~~/server/utils directory. +
+在该目录下，可以增加多个帮助函数。
+
+For example, you can define a custom handler utility that wraps the original handler and performs additional operations before returning the final response. +
+比如，可以定制一个包含原始处理以及附加操作的帮助函数，在该帮助函数执行后再返回响应给前端。
+
+.定义 server/utils/handler.js
+[source,javascript]
+----
+//@+<< utils handler >>
+//@+node:swot.20260522091218.1: *5* << utils handler >>
+//@@language javascript
+export const defineWrappedResponseHandler = (handler) =>
+    defineEventHandler(async (event) => {
+        try {
+            // do something before the route handler
+            const response = await handler(event);
+            console.log('Test server/utils');
+            // do something after the route handler
+            return { response };
+        } catch (err) {
+            // Error handling
+            return { err };
+        }
+    });
+//@-<< utils handler >>
+----
+
+.使用上面的定义 server/routes/hello-utils.ts
+[source,javascript]
+----
+//@+<< routes hello utils >>
+//@+node:swot.20260522092909.2: *5* << routes hello utils >>
+//@@language javascript
+// 使用 defineWrappedResponseHandler，server/utils 下定义的函数才会被执行
+export default defineWrappedResponseHandler((event) => {
+    return {
+        routes: "works",
+    }
+})
+//@-<< routes hello utils >>
+----
+
+
+测试：随便请求一个后端的路由，查看终端的输出，比如 `/hello`。
+
+.http 是一个终端测试工具 httpie 的命令
+[source,javascript]
+----
+> http http://localhost:3000/hello
+HTTP/1.1 200 OK
+connection: keep-alive
+content-length: 23
+content-type: application/json
+date: Fri, 22 May 2026 01:17:37 GMT
+keep-alive: timeout=5
+
+{
+    "routes": "works"
+}
+----
+
+.服务端 utils 打印的结果
+....
+省略其他输出...
+Test server/utils
+....
+//@+node:swot.20260522094014.1: *4* plugins -- 定制 Nitro 服务的行为
+参考官网文档：
+https://nuxt.com/docs/4.x/directory-structure/server#server-plugins
+//@-others
+//@-leo

@@ -1,0 +1,272 @@
+//@+leo-ver=5-thin
+//@+node:swot.20261216211605.1: * @file Three.js.sadoc
+//@@language asciidoc
+//@@tabwidth -4
+//@+others
+//@+node:swot.20250812085446.1: ** @adoc Three.js.adoc
+= Three.js
+//@+node:swot.20250812084836.1: *3* MeshXxxMaterial 对比
+1. **MeshBasicMaterial**
+- **光照响应**：**不响应任何光照**（没有阴影、没有高光）。
+- **用途**：用于简单着色、贴图，或调试。
+- **性能**：**最快**。
+- **示例**：纯色物体、UI 元素、背景。
+
+2. **MeshLambertMaterial**
+- **光照响应**：支持 **漫反射（Diffuse）**，但 **不支持镜面反射**（无高光）。
+- **特点**：适合 **哑光材质**，如纸张、墙壁。
+- **性能**：中等，比 Basic 慢，比 Phong 快。
+- **限制**：不支持镜面高光（specular highlights）。
+
+3. **MeshPhongMaterial**
+- **光照响应**：支持 **漫反射 + 镜面反射（高光）**。
+- **特点**：适合 **有光泽的物体**，如塑料、金属。
+- **性能**：比 Lambert 慢，但效果更真实。
+- **高光控制**：可以通过 `shininess` 调整高光强度。
+
+4. **MeshStandardMaterial**
+- **光照响应**：使用 **PBR（基于物理的渲染）**。
+- **特点**：更真实，支持 **金属度（metalness）** 和 **粗糙度（roughness）**。
+- **性能**：比 Phong 慢，但效果更现代。
+- **用途**：现代 3D 应用、游戏、产品展示。
+
+5. **MeshPhysicalMaterial**
+- **光照响应**：是 **MeshStandardMaterial 的扩展**。
+- **额外特性**：
+  - **清漆层（clearcoat）**：模拟汽车漆、清漆。
+  - **透射（transmission）**：模拟玻璃、水。
+  - **更复杂的反射模型**。
+- **性能**：**最慢**，但效果最逼真。
+- **用途**：高端渲染、汽车、玻璃、液体等。
+
+---
+
+[caption=]
+.总结对比表：
+[cols="2,1,1,1,1,1",options="header"]
+|===
+| 材质类型 | 光照模型 | 高光  | 金属/粗糙度 | 性能  | 典型用途
+| MeshBasicMaterial | 无   | ❌   | ❌   | 快   | 纯色、UI、背景
+| MeshLambertMaterial | Lambert | ❌   | ❌   | 中   | 哑光表面（墙、纸）
+| MeshPhongMaterial | Phong | ✅   | ❌   | 中   | 塑料、低光泽金属
+| MeshStandardMaterial | PBR | ✅   | ✅   | 慢   | 现代材质、游戏
+| MeshPhysicalMaterial | 高级 PBR | ✅   | ✅ + 扩展 | 最慢  | 高端渲染、玻璃、车漆
+|===
+
+简单记忆法：
+
+- **Basic**：无光照，最快。
+- **Lambert**：哑光，无高光。
+- **Phong**：有高光，像塑料。
+- **Standard**：PBR，现代标准。
+- **Physical**：PBR+，最逼真。
+//@+node:swot.20250811160652.1: *3* pbr 物理的渲染材质网站
+PBR 是 Physically-Based Rendering 的缩写，中文通常翻译为“基于物理的渲染”。
+
+材质资源网站 https://freepbr.com/pbr-tutorials-resources/
+
+这个网站（freepbr.com）是一个专门提供免费PBR（Physically-Based Rendering，基于物理的渲染）材质资源的平台。
+
+商业用途需要支付一点点儿授权费用（16$ 2025-08-12 09:05:38）
+//@+node:swot.20250812210640.1: *4* use download pbr
+//@+node:swot.20250812210658.1: *5* @clean pbr_example/light-sofa.html
+//@@language xml
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>Three.js PBR 示例（修正 camera）</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #111; }
+    canvas { display: block; } /* 避免出现滚动条或空白边距 */
+  </style>
+</head>
+<body>
+  <!-- 请确保 three.min.js 在同一目录下；若没有，请先下载 three 到本地 -->
+  <script src="http://www.yanhuangxueyuan.com/threejs/build/three.min.js"></script>
+  <script>
+  // 基本场景
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xaaaaaa);
+
+  // 相机 — 放远一点并稍微抬高，便于观察
+  const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 100);
+  camera.position.set(0.0, 1.4, 3.0);
+  camera.up.set(0, 1, 0);
+
+  // 一定要让相机看向场景中心（或目标物体）
+  camera.lookAt(0, 0, 0);
+
+  // 渲染器
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  document.body.appendChild(renderer.domElement);
+
+  // 光照
+  const hemi = new THREE.HemisphereLight(0xffffff, 0x444444, 0.8);
+  hemi.position.set(0, 10, 0);
+  scene.add(hemi);
+
+  const dir = new THREE.DirectionalLight(0xffffff, 1.0);
+  dir.position.set(5, 10, 7.5);
+  dir.castShadow = false;
+  scene.add(dir);
+
+  // 纹理加载
+  const path = 'textures/light-sofa-upholstery-bl/';
+  const loader = new THREE.TextureLoader();
+
+  // 创建材质并延迟挂载纹理（保证不会在纹理未就绪时出现意外）
+  const material = new THREE.MeshStandardMaterial();
+
+  // 加载并赋值
+  const textures = {
+    map: loader.load(path + 'light-sofa-upholstery_albedo.png'),
+    normalMap: loader.load(path + 'light-sofa-upholstery_normal-ogl.png'),
+    roughnessMap: loader.load(path + 'light-sofa-upholstery_roughness.png'),
+    metalnessMap: loader.load(path + 'light-sofa-upholstery_metallic.png'),
+    aoMap: loader.load(path + 'light-sofa-upholstery_ao.png'),
+    displacementMap: loader.load(path + 'light-sofa-upholstery_height.png'),
+  };
+
+  // 把纹理应用到材质（如果你想等所有纹理都加载完再应用，可以使用 LoadingManager）
+  material.map = textures.map;
+  material.normalMap = textures.normalMap;
+  material.roughnessMap = textures.roughnessMap;
+  material.metalnessMap = textures.metalnessMap;
+  material.aoMap = textures.aoMap;
+  material.displacementMap = textures.displacementMap;
+  material.displacementScale = 0.03; // 视模型调整
+  material.needsUpdate = true;
+
+  // 几何体（测试用）
+  const geometry = new THREE.SphereGeometry(1, 64, 64);
+
+  // aoMap 需要第二套 UV
+  if (!geometry.attributes.uv2) {
+    geometry.setAttribute('uv2', geometry.attributes.uv.clone());
+  }
+
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.position.set(0, 0, 0);
+  scene.add(mesh);
+
+  // 简单旋转以观察材质
+  function animate() {
+    requestAnimationFrame(animate);
+    mesh.rotation.y += 0.003;
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  // 响应式
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+  </script>
+</body>
+</html>
+//@+node:swot.20250812215237.1: *5* @clean pbr_example/light-sofa_低功耗.html
+//@@language xml
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>Three.js PBR 低功耗版</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #111; }
+    canvas { display: block; }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./node_modules/three/build/three.module.js",
+        "three/": "./node_modules/three/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <script type="module">
+  import * as THREE from 'three';
+  import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+  // 场景
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xaaaaaa);
+
+  // 相机
+  const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 100);
+  camera.position.set(0, 1, 3);
+  camera.lookAt(0, 0, 0);
+
+  // 渲染器（低像素比）
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(1); // 强制像素比 1，减少 GPU 压力
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  document.body.appendChild(renderer.domElement);
+
+  // 控制器（只在变动时渲染）
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.addEventListener('change', render); // 触发渲染
+
+  // 光照
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 0.8));
+  const dir = new THREE.DirectionalLight(0xffffff, 1.0);
+  dir.position.set(5, 10, 7.5);
+  scene.add(dir);
+
+  // 纹理路径
+  const path = 'textures/light-sofa-upholstery-bl/';
+  const loader = new THREE.TextureLoader();
+
+  function loadTex(name) {
+    const tex = loader.load(path + name);
+    tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    return tex;
+  }
+
+  // 材质（无 displacementMap）
+  const material = new THREE.MeshStandardMaterial({
+    map: loadTex('light-sofa-upholstery_albedo.png'),
+    normalMap: loadTex('light-sofa-upholstery_normal-ogl.png'),
+    roughnessMap: loadTex('light-sofa-upholstery_roughness.png'),
+    metalnessMap: loadTex('light-sofa-upholstery_metallic.png'),
+    aoMap: loadTex('light-sofa-upholstery_ao.png'),
+    metalness: 1.0,
+    roughness: 1.0
+  });
+
+  // 低细分球体
+  const geometry = new THREE.SphereGeometry(1, 32, 32);
+  geometry.setAttribute('uv2', geometry.attributes.uv.clone());
+
+  const mesh = new THREE.Mesh(geometry, material);
+  scene.add(mesh);
+
+  // 仅在必要时渲染
+  function render() {
+    renderer.render(scene, camera);
+  }
+
+  // 初次渲染
+  render();
+
+  // 窗口自适应
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    render();
+  });
+  </script>
+</body>
+</html>
+//@-others
+//@-leo

@@ -1,0 +1,141 @@
+//@+leo-ver=5-thin
+//@+node:swot.20261216201237.1: * @file mermaid-animateMotion.sadoc
+//@@language asciidoc
+//@@tabwidth -4
+//@+others
+//@+node:swot.20261125115451.1: ** @adoc mermaid-animateMotion.adoc
+= mermaid 12.3.0 支持 svg 动画
+//@+node:swot.20261125115637.1: *3* 支持版本
+mmdc 12.2.0 的 dependencies.mermaid 为 ^12.2.0，锁文件解析到 12.3.0；步骤动画由 12.3.0 引入，故导出的 SVG 内嵌 <animateMotion> 等 SMIL 元素，浏览器打开即播放。
+//@+node:swot.20261125115444.2: *3* 基本动画
+[mermaid, target=img/mermaid-animate-2026-11-22-113447, format=svg]
+....
+---
+config:
+  theme: default
+  themeVariables:
+    edgeLabelBackground: '#ffffff'
+    fontSize: '15px'
+---
+flowchart LR
+  U["用户点击登录"] e1@-->|触发| L["wx.login 拿 code"]
+  L e2@-->|code| S["云函数换 openid"]
+  S e3@-->|token| V["setData 渲染登录态"]
+
+  e1@{ step: 1 }
+  e2@{ step: 2 }
+  e3@{ step: 3 }
+....
+
+[source,css]
+----
+---
+config:
+  theme: default
+  themeVariables:
+    edgeLabelBackground: '#ffffff'
+    fontSize: '15px'
+---
+flowchart LR
+  U["用户点击登录"] e1@-->|触发| L["wx.login 拿 code"]
+  L e2@-->|code| S["云函数换 openid"]
+  S e3@-->|token| V["setData 渲染登录态"]
+
+  e1@{ step: 1 }
+  e2@{ step: 2 }
+  e3@{ step: 3 }
+----
+//@+node:swot.20261125115444.3: *3* 加数字标
+[mermaid, target=img/mermaid-animate-2026-11-22-125752, format=svg]
+....
+---
+config:
+  theme: default
+  themeVariables:
+    edgeLabelBackground: '#ffffff'
+    fontSize: '15px'
+  flowchart:
+    stepNumbers: true
+---
+flowchart LR
+  U["用户点击登录"] e1@-->|触发| L["wx.login 拿 code"]
+  L e2@-->|code| S["云函数换 openid"]
+  S e3@-->|token| V["setData 渲染登录态"]
+
+  e1@{ step: 1 }
+  e2@{ step: 2 }
+  e3@{ step: 3 }
+....
+
+[source,css]
+----
+---
+config:
+  theme: default
+  themeVariables:
+    edgeLabelBackground: '#ffffff'
+    fontSize: '15px'
+  flowchart:
+    stepNumbers: true
+---
+flowchart LR
+  U["用户点击登录"] e1@-->|触发| L["wx.login 拿 code"]
+  L e2@-->|code| S["云函数换 openid"]
+  S e3@-->|token| V["setData 渲染登录态"]
+
+  e1@{ step: 1 }
+  e2@{ step: 2 }
+  e3@{ step: 3 }
+----
+//@+node:swot.20261125115444.4: *3* 并发动画
+[mermaid, target=img/mermaid-animate-2026-11-22-130426, format=svg]
+....
+---
+config:
+  theme: default
+  themeVariables:
+    edgeLabelBackground: '#ffffff'
+    fontSize: '15px'
+  flowchart:
+    stepNumbers: true
+---
+flowchart LR
+  Q["wx.request"] e1@--> S["云函数"]
+  S e2@--> A[(用户表)]
+  S e3@--> B[(订单表)]
+  A e4@--> M["合并响应"]
+  B e5@--> M
+
+  e1@{ step: 1 }
+  e2@{ step: 2 }
+  e3@{ step: 2 }
+  e4@{ step: 3 }
+  e5@{ step: 3 }
+....
+
+[source,css]
+----
+---
+config:
+  theme: default
+  themeVariables:
+    edgeLabelBackground: '#ffffff'
+    fontSize: '15px'
+  flowchart:
+    stepNumbers: true
+---
+flowchart LR
+  Q["wx.request"] e1@--> S["云函数"]
+  S e2@--> A[(用户表)]
+  S e3@--> B[(订单表)]
+  A e4@--> M["合并响应"]
+  B e5@--> M
+
+  e1@{ step: 1 }
+  e2@{ step: 2 }
+  e3@{ step: 2 }
+  e4@{ step: 3 }
+  e5@{ step: 3 }
+----
+//@-others
+//@-leo

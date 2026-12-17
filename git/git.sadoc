@@ -1,0 +1,304 @@
+//@+leo-ver=5-thin
+//@+node:swot.20261216180952.1: * @file git.sadoc
+//@@language asciidoc
+//@@tabwidth -4
+//@+others
+//@+node:swot.20250508161005.1: ** @adoc git.adoc
+= Git
+//@+node:swot.20260402093222.1: *3* git commit message convention
+[cols="1,3", options="header"]
+|===
+| 类型 (Type) | 描述 (Description)
+
+| feat
+| 引入新功能。
+
+| fix
+| 修复 Bug。
+
+| docs
+| 仅修改文档（如 README, API 文档等）。
+
+| style
+| 仅调整代码格式（如空格、分号、缩进等），不涉及业务逻辑修改。
+
+| refactor
+| 代码重构。既不修复 Bug 也不新增功能的代码更改。删除废弃的代码文件。
+
+| perf
+| 提升性能的代码修改。
+
+| test
+| 添加缺失的测试或修改现有测试。
+
+| chore
+| 对构建过程或辅助工具和库（如文档生成、依赖管理）的更改。
+|===
+//@+node:swot.20250520181051.1: *3* git worktree
+Git Worktree 是 Git 提供的一个强大功能，允许你在同一个仓库中同时检出多个分支，适合多任务开发、测试或部署等场景。
+
+IMPORTANT: 会用于测试多个不同的 nuxt3 功能模块。之前使用了 leo-editor，但是容易出现问题，比如 @file 文件被错误覆盖等等。
+
+[discrete]
+==== 添加新的 Worktree
+
+[source,shell]
+----
+git worktree add <path> <branch>
+----
+
+- `<path>`：新的工作目录位置。
+- `<branch>`：目标分支。若该分支不存在，可用 `-b` 选项创建。
+
+
+.新建一个 `feature-xyz` 的工作目录：
+[source,shell]
+----
+git worktree add ../feature-xyz feature-xyz
+----
+
+IMPORTANT: 注意这里的 `../` 很重要，即不和当前的代码在同一个目录下，因为会把当前的目录弄乱。
+
+
+.新建并基于 `origin/main` 分支创建 `feature-xyz` 分支：
+[source,shell]
+----
+git worktree add -b feature-xyz ../feature-xyz origin/main
+----
+
+[discrete]
+==== 查看所有 Worktree
+
+[source,shell]
+----
+git worktree list
+----
+
+输出示例：
+....
+/project/main         abcd123 [main]
+/project/feature-xyz  def4567 [feature-xyz]
+....
+
+
+[discrete]
+==== 移除 Worktree
+
+方式一（自动移除记录并删除目录）：
+
+[source,shell]
+----
+git worktree remove ../feature-xyz
+----
+
+方式二（手动删除后清理记录）：
+
+[source,shell]
+----
+rm -rf ../feature-xyz
+git worktree prune
+----
+
+[discrete]
+==== 使用场景
+
+.1)并行开发
+[source,shell]
+----
+git worktree add ../docs-update docs
+cd ../docs-update
+# 修改文档分支，主目录继续开发
+----
+
+.2)审核 Pull Request
+[source,shell]
+----
+git worktree add ../review-pr123 pr123
+----
+
+.3)构建多个版本
+----
+git worktree add ../v1.0-release v1.0
+git worktree add ../v2.0-release v2.0
+----
+
+注意事项
+
+* 每个分支只能同时存在于一个 worktree。
+* 所有 worktree 共享主仓库的 `.git` 数据，节省空间。
+* 每个 worktree 是独立的工作目录，可以单独执行 `git` 命令。
+//@+node:swot.20250520181057.1: *3* git subtree
+Git Subtree 是 Git 中用于管理子项目的一种机制，它允许你将一个 Git 仓库作为另一个仓库的子目录，并能够独立地同步更新子项目。
+
+IMPORTANT: 用来在一个 leo 文件中管理多个小的项目案例。
+
+[discrete]
+==== 添加子项目
+
+将一个外部仓库添加为子项目：
+
+[source,shell]
+----
+git subtree add --prefix=<子目录路径> <远程仓库地址> <分支名> --squash
+----
+
+示例：
+
+[source,shell]
+----
+git subtree add --prefix=vendor/libfoo https://github.com/example/libfoo.git main --squash
+----
+
+[discrete]
+==== 提交子项目的更改
+
+将子项目中的更改推送到远程仓库：
+
+[source,shell]
+----
+git subtree push --prefix=<子目录路径> <远程名称> <分支名>
+----
+
+示例：
+
+[source,shell]
+----
+git subtree push --prefix=vendor/libfoo https://github.com/example/libfoo.git main
+----
+
+[discrete]
+==== 拉取子项目的更新
+
+从远程仓库拉取子项目的更新并合并到当前项目中：
+
+[source,shell]
+----
+git subtree pull --prefix=<子目录路径> <远程仓库地址> <分支名> --squash
+----
+
+示例：
+
+[source,shell]
+----
+git subtree pull --prefix=vendor/libfoo https://github.com/example/libfoo.git main --squash
+----
+
+.使用 squash 的意义
+[TIP]
+====
+`squash` 选项会将子项目的历史压缩为一次提交，保持主项目历史简洁。
+====
+
+[discrete]
+==== 子项目也可以单独开发
+
+可以在主项目中开发子项目的代码，然后使用 `git subtree push` 将其推送回原仓库，实现双向同步。
+//@+node:swot.20260301082550.1: *3* git rm --cached
+//@@language asciidoc
+如果想要忽略的文件 `.DS_Store` 已经进入了版本库并推送到远端，简单的 `gitignore` 是不起作用的。你需要先从暂存区（Index）中将其删除，然后提交并推送。
+
+按照以下步骤操作即可：
+
+1. 从 Git 中移除跟踪
++
+使用 `git rm --cached` 命令。这会从 Git 的跟踪列表中删除文件，但**保留**你本地磁盘上的实际文件。
++
+```bash
+# 如果只想删除特定的 .DS_Store
+git rm --cached .DS_Store
++
+# 如果想删除项目中所有的 .DS_Store（推荐）
+find . -name .DS_Store -print0 | xargs -0 git rm --cached
+```
+
+2. 更新 .gitignore
++
+确保你的 `.gitignore` 文件中已经包含了 `.DS_Store`，防止它下次又被误传。
++
+```bash
+echo ".DS_Store" >> .gitignore
+# 如果是全局忽略，也可以针对所有项目生效
+echo "**/.DS_Store" >> .gitignore
+```
+
+3. 提交更改
++
+将这次“删除动作”提交到本地仓库。
++
+```bash
+git add .gitignore
+git commit -m "chore: 从版本控制中移除 .DS_Store 并添加到 gitignore"
+```
+
+4. 推送到远端
++
+将更改推送到服务器，这样其他协作成员在 `pull` 之后，他们本地的 `.DS_Store` 也会退出 Git 跟踪。
++
+```bash
+git push origin <你的分支名>
+```
+
+---
+
+.小提示
+[TIP]
+====
+如果你想一劳永逸，不再为每个项目手动添加 `.DS_Store`，可以设置一个**全局 Git 忽略文件**：
+
+```bash
+git config --global core.excludesfile ~/.gitignore_global
+echo ".DS_Store" >> ~/.gitignore_global
+```
+
+这样你电脑上所有的 Git 仓库都会默认忽略这个文件。
+====
+//@+node:swot.20261215145611.1: *3* git restore
+要丢弃一个文件在工作区中尚未暂存的修改，将其还原为最近一次提交（或暂存区）的版本：
+
+[source,console]
+----
+git restore <文件名>
+----
+
+根据 Git 官方文档，git restore 默认操作的就是工作区，不指定 --staged 时，它会用暂存区的内容覆盖工作区文件。
+//@+node:swot.20250508161032.1: *3* git-filter-repo -> delete file from all git commit
+https://github.com/newren/git-filter-repo
+
+Install:
+
+    git clone https://github.com/newren/git-filter-repo.git
+    cd git-filter-repo
+    pip install .
+    git-filter-repo --version
+
+To **delete a specific file from all commits in a Git repository**, you can use `git-filter-repo` which is a modern and faster replacement for `git filter-branch`.
+
+Here’s the command to delete a file from all commits:
+
+```bash
+git filter-repo --path <path/to/file> --invert-paths
+```
+
+Example:
+
+To delete `secret.txt` from all history:
+
+```bash
+git filter-repo --path secret.txt --invert-paths
+```
+
+Notes:
+
+* This permanently **removes the file from the entire Git history**, including all branches and tags.
+* `--invert-paths` means "remove this path instead of keeping it".
+* After running this command, you'll likely need to force-push to remote:
+
+```bash
+git push --force --all
+git push --force --tags
+```
+
+> ⚠️ Warning: This rewrites history. All collaborators will need to re-clone or rebase their work.
+
+//@-others
+//@-leo

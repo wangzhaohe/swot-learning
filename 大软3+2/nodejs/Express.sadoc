@@ -1,0 +1,79 @@
+//@+leo-ver=5-thin
+//@+node:swot.20261216200453.1: * @file Express.sadoc
+//@@language asciidoc
+//@@tabwidth -4
+//@+others
+//@+node:swot.20260417084047.1: ** @adoc Express.adoc
+= Express Learning
+//@+node:swot.20260417090853.1: *3* express 安装和运行
+.安装 express 4 的最新版本
+[source,console]
+----
+pnpm add express@4
+----
+
+
+.查看已安装的 express 版本
+[source,console]
+----
+pnpm list express
+----
+
+
+.运行 express 写的程序
+[source,console]
+----
+# 直接运行
+node app.js
+
+# 或使用 nodemon（自动重启，开发时推荐）
+pnpm add -D nodemon
+
+# 当前项目的 node_modules/.bin/（本地依赖）
+# 全局安装的模块（如果没找到本地版本）
+# 如果都没找到，会临时下载并执行（然后自动删除）
+npx nodemon app.js
+----
+
+NOTE: app.js 是你的应用程序
+//@+node:swot.20260417090436.1: *3* express 入门代码
+[source,javascript]
+----
+//@+others
+//@+node:swot.20260417084616.1: *4* @clean code/express/helloworld_express.js
+//@@language javascript
+/**
+ * @fileoverview Hello World 服务器示例 (Express)
+ * @description 使用 Express 框架创建简单的 HTTP 服务器
+ * @author swot
+ * @version 1.0.0
+ */
+
+import express from 'express';
+const app = express();
+
+app.get('/', (req, res) => {
+    res.send("Hello World!");  // Express 自动处理 Content-Type 和状态码
+});
+
+/**
+ * 启动服务器并监听指定端口
+ * @param {number} port - 监听端口号
+ * @param {function} [callback] - 服务器启动后的回调函数
+ */
+app.listen(8081, () => {
+    console.log('服务器正在 8081 端口上监听');
+});
+//@-others
+----
+
+运行 express 程序
+
+[source,console]
+----
+npx nodemon helloworld_express.js
+----
+
+打开浏览器测试: http://127.0.0.1:8081
+//@-others
+//@-leo

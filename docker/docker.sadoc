@@ -1,0 +1,109 @@
+//@+leo-ver=5-thin
+//@+node:swot.20261216180750.1: * @file docker.sadoc
+//@@language asciidoc
+//@@tabwidth -4
+//@+others
+//@+node:swot.20250906075354.1: ** @adoc docker.adoc
+= Learning Docker
+//@+node:swot.20250906082625.1: *3* Introduction Docker
+//@@language asciidoc
+Docker 是一个“**一次打包、随处运行**”的轻量级容器引擎，它把应用和依赖打成一个镜像，秒级启动、隔离运行，解决“我机器上能跑，别人机器上不能跑”的环境不一致问题。
+
+//@+node:swot.20250906075427.1: *3* Install Docker
+//@@language asciidoc
+* Linux Install docker
++
+https://docs.docker.com/engine/install/
+
+
+* Windows & Macos Install docker
++
+https://www.docker.com/get-started/
++
+image::img/dockerdesktop_install.png[]
+
+//@+node:swot.20250906084634.1: *3* Pull & Run Redis
+//@@language asciidoc
+.docker_pull_redis
+image::img/docker_pull_redis.png[]
+
+.docker_run_redis
+image::img/docker_run_redis.png[]
+
+.docker_run_port
+image::img/docker_run_port.png[,600]
+
+.docker_container_redis
+image::img/docker_container_redis.png[]
+
+.docker_container_redis_exec
+image::img/docker_container_redis_exec.png[]
+
+NOTE: save 落盘只是为了给学生发送已经有数据的容器打包。
+
+在宿主机测试连接到 redis 服务器::
+redis-cli
+
+//@+node:swot.20250906093952.1: *3* Commit & Save & Load & Run 把 redis 容器做成离线镜像包发给学生
+//@@language asciidoc
+1. 把正在跑的容器打成镜像
+
+    docker commit redis_8 redis_8-with-data:2025
+
+2. 导出为单个 tar 文件（几百 MB 到几 GB 不等）
+
+    docker save -o redis_8-with-data.tar redis_8-with-data:2025
+
+3. 学生导入镜像
+
+    docker load -i redis_8-with-data.tar
+
+4. 直接运行（端口、卷都不用再配）
+
+    docker run -d --name my-redis -p 6379:6379 redis_8-with-data:2025
+
+
+[NOTE]
+====
+1. 镜像文件较大，可先用 gzip redis-with-data.tar 压缩再传。压缩后的文件大小，要看镜像内容的实际情况。
+2. 如果数据还在内存、没触发过 SAVE/BGSAVE，先手动执行一次 SAVE，再 commit，否则镜像里可能没数据。
+====
+//@+node:swot.20250916164207.1: *3* Pull & Run MySQL
+//@@language asciidoc
+.docker pull MySQL
+image::img/docker_pull_mysql.png[]
+
+.docker_run_MySQL
+image::img/docker_run_mysql.png[]
+
+.docker_run_MySQL_port
+image::img/docker_run_mysql_port.png[,600]
+
+.docker_container_mysql
+image::img/docker_container_mysql.png[]
+
+在宿主机测试连接到 redis 服务器::
+mysql -h127.0.0.1 -P3307 -uroot -p
+
+[TIP]
+====
+MySQL 本身永远只监听容器内的 3306 端口，
+“连 3307” 其实是指连宿主机上映射出来的 3307 端口，
+宿主机再把流量转发到容器的 3306。
+====
+//@+node:swot.20250921231329.1: *3* Pull & Run Nginx
+//@@language asciidoc
+.docker_pull_nginx 
+image::img/docker_pull_nginx.png[]
+
+.docker_run_nginx
+image::img/docker_run_nginx.png[]
+
+.docker_run_nginx_port
+image::img/docker_run_nginx_port.png[,600]
+
+.docker_container_nginx
+image::img/docker_container_nginx.png[]
+
+//@-others
+//@-leo
