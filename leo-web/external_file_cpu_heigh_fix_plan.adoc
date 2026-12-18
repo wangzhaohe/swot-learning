@@ -1,0 +1,993 @@
+= external_file_cpu_heigh_fix_plan
+
+== Fix Plan
+Fix Plan: leo-web High CPU from External-File Polling
+
+=== Background
+Opening swot-learning.leo causes high CPU usage on my computer.
+
+The root cause is confirmed: with `check-for-changed-external-files=True`, `IdleTimeManager` fires `ExternalFilesController.on_idle()` every second to scan 235 `@file` nodes in the affected outline. `leoApp.ts:139` invokes this `async` callback without awaiting it, so a new scan can start before the previous one finishes. These overlapping scans create a busy loop and keep CPU usage high even when the user is idle.
+
+The browser's File System Access API provides no file-change event mechanism that can replace this polling. The core fix has two parts: **serialize scans and reduce the cost of each scan**. Lowering the polling frequency (Change 3) is **optional and conditional**; see its section below.
+
+=== Change 1: Prevent overlapping scans
+
+
+==== What
+Add a self-lock to `ExternalFilesController` so that `on_idle()` returns immediately when the previous scan is still running. Add exception handling and release the lock in `finally`.
+
+==== Why
+This restores the Python original's serial, non-reentrant behavior in leo-web's asynchronous environment. Preventing overlapping scans addresses the direct cause of sustained and increasing CPU usage.
+
+==== Where
+- `src/core/leoExternalFiles.ts:90`: add `public idle_checking = false;` near `on_idle_count`.
+- `src/core/leoExternalFiles.ts:192-243`: guard `on_idle()` and wrap its existing logic in `try/catch/finally`.
+
+[source,javascript]
+----
+public async on_idle(): Promise<void> {
+    if (
+        this.idle_checking ||
+        this.files_busy ||
+        !g.app ||
+        g.app.killed ||
+        g.app.restarting ||
+        g.app.reverting
+    ) {
+        return;
+    }
+
+    this.idle_checking = true;
+    try {
+        this.onIdlePromise = new Promise((resolve) => {
+            this.resolveOnIdle = resolve;
+        });
+
+        // Preserve the existing scan logic.
+    } catch (exception) {
+        g.es_exception(exception);
+    } finally {
+        this.idle_checking = false;
+        this.resolveOnIdle();
+    }
+}
+----
+
+Remove the old final `resolveOnIdle()` at approximately line 242 so that completion is handled consistently in `finally`.
+
+==== Existing behavior to preserve
+- Acquire the self-lock first, then replace `onIdlePromise` **inside the `try` block**. If promise creation were to fail, `finally` would still release the lock.
+
+- Keep the early `resolveOnIdle()` in `idle_check_leo_file()` at approximately line 343. It prevents a deadlock before `revertCommander`.
+
+- The additional `resolveOnIdle()` in `finally` is an idempotent fallback; resolving an already-resolved Promise is harmless.
+
+- When the self-lock causes an early return, do not replace `onIdlePromise`. File commands awaiting it will still wait for the currently running scan, whose `finally` block resolves it.
+
+==== Expected result
+CPU usage should change from continuously high to short, periodic activity that ends when each scan completes.
+
+=== Change 2: Merge three logical stat operations into one
+
+
+==== What
+Use the `FileStat` returned by `os_path_exists()` to obtain existence, file type, and modification time in one logical filesystem operation. Replace the separate `os_path_exists()`, `os_path_isdir()`, and `get_mtime()` calls in `has_changed()`.
+
+==== Why
+Each file currently requires three logical stat operations:
+
+- `os_path_exists()` — `src/core/leoGlobals.ts:4492`
+- `os_path_isdir()` — `src/core/leoGlobals.ts:4631`
+- `get_mtime()` — `src/core/leoGlobals.ts:4578`
+
+Each logical operation can itself involve several File System Access API promises. Reducing three logical operations to one should reduce filesystem IPC round-trips by roughly a factor of three for this part of each scan.
+
+==== Where
+- Full `has_changed()` scope: `src/core/leoExternalFiles.ts:910-953`
+- Lines primarily affected by this change: approximately `914-938`
+- `FileStat` shape: `src/types.ts:106-111`
+
+==== Critical requirement: mtime units and missing values
+- `os_path_getmtime()` returns **seconds** by calculating `w_stats.mtime / 1000`.
+
+- `os_path_exists()` returns the raw `FileStat.mtime` in **milliseconds**, originating from `file.lastModified` in `src/workspace.ts:146`.
+
+- `FileStat.mtime` is optional (`src/types.ts:109`), and the project enables TypeScript strict mode (`tsconfig.json:22`).
+
+Use a guarded conversion that exactly mirrors `os_path_getmtime()`'s `if (!w_stats.mtime) return 0`:
+
+[source,html]
+----
+const new_time = w_exists.mtime ? w_exists.mtime / 1000 : 0;
+----
+
+After merging, mtime must be in the same seconds unit as the value stored by `get_time()`. Missing the `/1000` conversion would make mtimes appear different on every scan, causing unnecessary checksum calculations and potentially repeated `refreshFromDisk()` calls.
+
+The missing-mtime guard is defensive and preserves existing semantics. It is not a confirmed production fault: `workspace.fs.stat()` currently always supplies `file.lastModified` for files, and only directories omit mtime; directories are already rejected before this comparison.
+
+==== Existing branches to preserve
+Keep the following behavior unchanged while merging the stat calls:
+
+- Missing path returns `false` (`leoExternalFiles.ts:914-917`).
+- Directory paths return `false` (`:918-921`).
+- The `.db` temporary fix returns `false` (`:923-926`).
+- First observation initializes the timestamp and returns `false` (`:930-936`).
+- Equal mtimes return `false` (`:937-939`).
+- Changed mtimes still require checksum confirmation (`:940-953`).
+
+==== Expected result
+Each polling round should complete faster and produce lower CPU usage without changing the existing "mtime changed, then confirm with checksum" decision logic.
+
+=== Change 3 (conditional): Lower the polling frequency from 1000 ms to 3000 ms
+
+
+==== Status: optional — apply only after measuring Change 2
+Do **not** apply this change by default. Keep the existing 1000 ms delay unless measurement after Change 1 and Change 2 shows that a single scan still takes about one second or longer.
+
+Polling frequency is not the root cause. Change 1 removes the overlapping scans, and Change 2 reduces the cost of each scan. With those two in place, a one-second interval normally produces only short periodic pulses, and keeping it preserves faster detection of external edits.
+
+==== Timing analysis: why detection latency is 2 × the delay
+Two separate mechanisms double the effective scan interval:
+
+[arabic]
+. `IdleTime.at_idle_time()` (`src/core/idle_time.ts:108-127`) calls the handler only on every second timer tick. One tick waits `delay`; the intermediate tick uses `0` and only toggles `waiting_for_idle` without calling the handler. The handler — and therefore `on_idle()` — runs once per `delay`.
+. Inside `on_idle()`, the `if / else if / else` branches (`src/core/leoExternalFiles.ts:218-242`) are mutually exclusive: one callback performs only one action. With a single commander and no open-with files, one tick populates the queues and the next tick performs the scan. The scan interval is therefore *2 × delay*.
+
+[width="100%",cols="10%,26%,21%,43%",options="header",]
+|===
+|delay |on_idle interval |scan interval |detection latency (normal)
+|1000 ms (current) |1 s |2 s |1–2 s
+|3000 ms (proposed) |3 s |6 s |3–6 s
+|===
+
+These figures assume one commander and no open-with files. More commanders, or an in-progress scan that causes the self-lock to skip ticks, increase the interval further.
+
+==== Decision rule
+1. After Change 1 and Change 2, measure the duration of a single scan.
+
+2. If a scan reliably completes well under one second, **keep 1000 ms**. Detection stays in the 1–2 s range and the CPU pulses are already short.
+
+3. Only if a single scan still takes about one second or longer, apply the change below to leave idle headroom between scans.
+
+==== What (if applied)
+Add an `IDLE_TIME_DELAY` constant with a value of `3000` in `src/constants.ts`, and use it when starting `IdleTimeManager` instead of the hardcoded `1000` value.
+
+==== Where (if applied)
+- Add the constant in `src/constants.ts` alongside the other timing constants.
+- Replace the delay at `src/core/leoApp.ts:161` with `Constants.IDLE_TIME_DELAY`.
+- `leoApp.ts` already imports `Constants`, so no new import is required.
+
+==== Side effect (if applied)
+`IdleTimeManager` is global, so this delay also affects plugin idle hooks. They will run approximately every three seconds instead of every second. This global impact is another reason to leave the value unchanged unless Change 3 is actually needed. If plugin hooks later prove too slow, `ExternalFilesController.on_idle()` can receive a dedicated timer; that is outside this minimal fix.
+
+Save-time protection is unaffected either way: `check_overwrite()` calls `has_changed()` directly and does not depend on this polling interval.
+
+=== Removed optimization: fullPath caching (former Change 2b)
+Do **not** add the proposed local `Map<VNode, string>` cache for `c.fullPath(p)` in `idle_check_commander()`.
+
+This removal applies to outlines both with and without clones:
+
+1. `all_unique_positions()` yields only the first Position for each VNode and skips subsequent cloned Positions (`src/core/leoCommands.ts:1024-1042`).
+
+2. Therefore, a scan-local `Map<VNode, string>` never receives a repeated lookup and has zero cache hits, regardless of whether the outline contains clones.
+
+3. A `Position`-keyed cache likewise has no repeated Position lookup to reuse within the same scan.
+
+4. Caching across scans would require invalidation for moves, clone changes, ancestor changes, `@path` edits, and outline reloads. That complexity is not justified by the remaining synchronous path-calculation cost.
+
+Under current behavior, a cloned `@file` node is checked only at its first Position. Preserve this existing clone-scanning behavior; do not change it as part of this CPU fix.
+
+If later profiling identifies `fullPath()` as a significant hotspot, design a separate path-cache solution with explicit invalidation. Do not include it in this minimal CPU fix.
+
+=== Execution order and verification
+[width="100%",cols="2%,6%,92%",options="header",]
+|===
+|Step |Change |Verification
+|1 |Prevent overlapping scans |Set `check-for-changed-external-files` back to `True`; confirm that CPU no longer stays high or climbs while idle. Activity should appear as short periodic pulses.
+|2 |Merge stat operations |Confirm that each pulse becomes shorter or lower, and measure the duration of a single scan to decide whether Change 3 is needed. Files with unchanged mtimes must not trigger checksums or refreshes. Files with changed mtimes but unchanged contents should trigger one checksum, update the stored time, and not refresh.
+|3 |Lower polling frequency (conditional) |Apply only if Step 2 shows a single scan still takes about one second or longer. If the delay stays at 1000 ms, confirm an external edit is detected in roughly 1–2 s under normal conditions; if changed to 3000 ms, roughly 3–6 s. Allow longer if a scan is still running or multiple commanders are queued. Confirm that saving still detects external modifications immediately.
+|===
+
+Also verify that external-file updates remain silent when `raise-file-update-dialogs=False`, matching the current leo-editor behavior.
+
+=== Boundaries
+- Do not change Leo's core data structures (VNode, TNode, or Position).
+- Do not change the semantics of `fullPath()` or `getPath()`.
+- Do not change the existing mtime-plus-checksum change-detection logic.
+- Do not change the external contract of `onIdlePromise`.
+- Do not add fullPath caching as part of this fix.
+
+== Work Flow
+
+
+=== npm start / npm run dev
+[source,json]
+----
+"scripts": {
+  "build": "npm run clean && webpack --mode=production",
+  "dev": "webpack serve --mode=development",
+  "start": "webpack serve --mode=development --open",
+  "clean": "rimraf dist",
+  "type-check": "tsc --noEmit"
+},
+----
+
+=== webpack
+src/index.ts
+
+- entry:  指定为 index.ts
+- output: 输出 dist/bundle.js；生产模式输出 bundle.[contenthash].js
+
+[source,javascript]
+----
+entry: './src/index.ts',
+----
+
+[source,javascript]
+----
+output: {
+    filename: isProd ? 'bundle.[contenthash].js' : 'bundle.js',
+    path: path.join(__dirname, "./dist"),
+    // libraryTarget: "commonjs",
+},
+----
+
+src/index.html:
+
+- 文件里没有 `<script src="index.ts">`；
+- 它只是 HtmlWebpackPlugin 的 HTML 模板。
+- HtmlWebpackPlugin 自动生成 dist/index.html，并注入 `<script defer src="bundle.js"></script>`
+- 浏览器加载 bundle.js → 执行 src/index.ts:84  new LeoWebApp()
+
+[source,javascript]
+----
+new HtmlWebpackPlugin({
+    template: './src/index.html',
+    favicon: './public/favicon.ico',
+    title: 'Leo Web Editor',
+    templateParameters: {
+        googleTagId,
+    },
+}),
+----
+
+.从打包后的 index.html 证实
+****
+当前 dist/index.html:19 可见自动注入的带 hash 脚本。
+所以源码 HTML 不写 index.ts，由 Webpack 的 entry + HtmlWebpackPlugin 决定浏览器实际加载哪个 bundle。
+****
+
+=== src/index.ts
+run `new LeoWebApp()` -> `await g.app.loadManager.load()`
+
+Now into src/core/leoApp.ts
+
+=== src/core/leoApp.ts -> LM.load()
+src/core/leoApp.ts:2647  LM.load() 是启动总入口。
+本流程只关心 LM.load() 里的三行:
+
+- await lm.doPrePluginsInit();
+  ** 启动前初始化：设置目录、读全局设置
+  ** initApp() 创建核心单例(IdleTimeManager/ExternalFilesController)
+  ** 读最近文件、createGui()
++
+[source,javascript]
+----
+await lm.doPrePluginsInit(); // This instanciates the LeoUI class.
+----
+
+- g.app.idleTimeManager.start();
+  ** 启动空闲轮询定时器：当前 1000ms，每秒分发一次 idle 回调（Change 3 计划改为 3000ms）
+
+- const ok = await lm.doPostPluginsInit();
+  ** 加载 outline 文档：loadLocalFile 打开最近文件；
+  ** 没有则 openWorkBook 新建，生成 commander（首次读入 @file）
+
+==== doPrePluginsInit()
+LM.load() 第 2653 行 doPrePluginsInit() → 第 2849 行 await lm.initApp()。
+
+关键点：initApp() 在 LM.load() 内部执行，不是 LM.load() 之后才执行。
+“内部”指运行时调用栈，不是源码字面位置：initApp 本身是 LoadManager 的独立方法（leoApp.ts:3099），并没有写在 load() 的 {} 里。
+
+调用栈证据：
+....
+load()  (leoApp.ts:2647)
+  → 2653  await lm.doPrePluginsInit()
+      → doPrePluginsInit()  (leoApp.ts:2837)
+          → 2849  await lm.initApp()
+              → 3108  new IdleTimeManager()
+              → 3110  new ExternalFilesController()
+....
+
+[source,javascript]
+----
+// Init the app.
+await lm.initApp();  // This instanciates g.app.config.
+----
+
+await 会让 load() 在 2653 暂停，直到 doPrePluginsInit() 完成；
+doPrePluginsInit() 又在 2849 暂停，直到 initApp() 完成。
+所以 load() 还没走到 2673/2676 时，两个单例已经创建好了。
+
+反证: +
+2673 的 idleTimeManager.start() 用的正是 initApp() 刚创建的 idleTimeManager；
+如果 initApp() 是在 load() 之后才跑，2673 就没有这个对象。
+
+===== LM.initApp
+[source,javascript]
+----
+public async initApp(verbose?: boolean): Promise<unknown> {
+    // Can be done early. Uses only g.app.loadDir & g.app.homeDir.
+    this.createAllImporterData();
+    g.assert(g.app.loadManager);
+    // Make sure we call the new leoPlugins.init top-level function.
+    leoPlugins.init();
+    // Force the user to set g.app.leoID.
+    await g.app.setLeoID(true, verbose);
+    // w_leoID will at least be 'None'.
+
+    g.app.idleTimeManager = new IdleTimeManager();
+
+    // g.app.backgroundProcessManager = new leoBackground.BackgroundProcessManager();
+
+    g.app.externalFilesController = new ExternalFilesController();
+
+    g.app.recentFilesManager = new RecentFilesManager(); // ! HANDLED with workspace recent files
+
+    g.app.config = new GlobalConfigManager();
+    g.app.nodeIndices = new NodeIndices(g.app.leoID);
+
+    g.app.sessionManager = new SessionManager(); // ! HANDLED with workspace recent files
+
+    // TODO: plugins system ?
+    // Complete the plugins class last.
+    // g.app.pluginsController.finishCreate();
+
+    return;
+}
+----
+
+===== class IdleTimeManager
+定义了 callback_list
+
+[source,javascript]
+----
+/**
+ * Ctor for IdleTimeManager class.
+ */
+constructor() {
+    this.callback_list = [];
+    this.timer = null;
+}
+
+/**
+ * Add a callback to be called at every idle time.
+ */
+public add_callback(callback: (...args: any[]) => any): void {
+    this.callback_list.push(callback);
+}
+----
+
+===== class ExternalFilesController
+src/core/leoExternalFiles.ts -> constructor()
+
+在构造时注册 on_idle 回调：
+
+[source,javascript]
+----
+g.app.idleTimeManager.add_callback(this.on_idle.bind(this));
+----
+
+这里只做“注册”，还没有开始轮询。
+
+
+IMPORTANT: efc.on_idle & helpers 会在下面的 `callback()` 时被调用
+
+====== --- 定时扫描回调 ---
+对于 if 条件处理两个队列的解释：
+
+* unchecked_files 为空 -- 检查 Open With 临时文件
+* unchecked_commanders 为空
+
+某个 idle tick：
+
+    两个队列都为空
+    → 同时重建两个队列
+
+下一个 idle tick：
+
+    有 unchecked_files
+    → 全部处理完
+
+再下一个 idle tick：
+
+    unchecked_files 为空
+    → 从 unchecked_commanders 弹出一个 commander 扫描
+
+两个队列再次为空：
+
+    → 重新填充
+
+---
+
+src/core/leoCommands.ts:1029  all_unique_positions()
+
+src/core/leoExternalFiles.ts:260-261  p.isAnyAtFileNode()
+
+在本链中，两者都由 efc.idle_check_commander(c) 直接调用：
+
+....
+IdleTimeManager.on_idle()                    leoApp.ts:123
+  → callback()                               leoApp.ts:137-139
+    → efc.on_idle()                          leoExternalFiles.ts:192
+      → await this.idle_check_commander(c)   leoExternalFiles.ts:226
+        → c.all_unique_positions()           leoExternalFiles.ts:260
+        → p.isAnyAtFileNode()                leoExternalFiles.ts:261
+....
+
+实际代码(leoExternalFiles.ts:260):
+
+[source,javascript]
+----
+for (const p of c.all_unique_positions()) {
+    if (!p.isAnyAtFileNode()) {
+        continue;
+    }
+    ...
+}
+----
+
+方法定义位置：
+
+  Commands.all_unique_positions()   leoCommands.ts:1029
+  Position.isAnyAtFileNode()        leoNodes.ts:1436
+    └─ 委托给 VNode.isAnyAtFileNode()  leoNodes.ts:3164
+
+要点:
+
+- all_unique_positions() 本身不筛选 @file，只 yield 每个 VNode 的第一个 Position；筛选由下一行 p.isAnyAtFileNode() 完成。
+
+- all_unique_positions() 在项目里还有其他调用点；上面这条链指的是 EXTERNAL_FILE_CPU_FIX_PLAN 中的直接调用者。
+
+====== efc.on_idle & helpers
+[source,javascript]
+----
+/**
+ * Check for changed open-with files and all external files in commanders
+ * for which @bool check_for_changed_external_file is True.
+ */
+public async on_idle(): Promise<void> {
+    //
+    // #1240: Note: The "asking" dialog prevents idle time.
+    //
+    if (this.files_busy || !g.app || g.app.killed || g.app.restarting || g.app.reverting) {
+        // #1240.
+        return;
+    }
+
+    // Start by replacing the onIdle Promise
+    this.onIdlePromise = new Promise((resolve) => {
+        this.resolveOnIdle = resolve;
+    });
+
+    this.on_idle_count += 1;
+    let c: Commands | undefined;
+    // New in Leo 5.7: always handle delayed requests.
+    if (g.app.windowList && g.app.windowList.length) {
+        // c = g.app.log && g.app.log?.c; // ? Needed ?
+        if (c) {
+            c.outerUpdate();
+        }
+    }
+    // Fix #262: Improve performance when @bool check-for-changed-external-files is True.
+    if (this.unchecked_files && this.unchecked_files.length) {
+        // Check all external files.
+        while (this.unchecked_files.length) {
+            const ef = this.unchecked_files.pop()!; // #1959: ensure progress.
+            await this.idle_check_open_with_file(c, ef);
+        }
+    } else if (this.unchecked_commanders.length) {
+        // Check the next commander for which
+        // @bool check_for_changed_external_file is True.
+        c = this.unchecked_commanders.pop();
+        await this.idle_check_commander(c!);
+    } else {
+        // Add all commanders for which
+        // @bool check_for_changed_external_file is True.
+        this.unchecked_commanders = g.app
+            .commanders()
+            .filter((z) => this.is_enabled(z));
+
+        // this.unchecked_files = this.files.filter(z=>z.exists());
+        this.unchecked_files = [];
+        for (const file of this.files) {
+            if (await file.exists()) {
+                this.unchecked_files.push(file);
+            }
+        }
+    }
+    this.resolveOnIdle(); // Done!
+}
+/**
+ * Check all external files corresponding to @<file> nodes in c for
+ * changes.
+ */
+public async idle_check_commander(c: Commands): Promise<void> {
+    // #1240: Check the .leo file itself.
+    await this.idle_check_leo_file(c);
+    //
+    // #1100: always scan the entire file for @<file> nodes.
+    // #1134: Nested @<file> nodes are no longer valid, but this will do no harm.
+    let changed = false;
+    let state = 'no';
+    const old_p = c.p;  // To restore selection if refresh option set to yes-all & is descendant of at-file
+    const changed_roots: Set<string> = new Set();
+
+    for (const p of c.all_unique_positions()) {
+        if (!p.isAnyAtFileNode()) {
+            continue;
+        }
+        const w_path = c.fullPath(p);
+        const w_hasChanged = await this.has_changed(w_path);
+        if (!w_hasChanged) {
+            continue;
+        }
+        // Prevent further checks for path.
+        await this.set_time(w_path);
+        // Check file.
+        if (p.isAtAsisFileNode() || p.isAtNoSentFileNode()) {
+            // #1081: issue a warning.
+            this.warn(c, w_path, p);
+            continue;
+        }
+        if (['yes', 'no'].includes(state)) {
+            state = await this.ask(c, w_path, p);
+        }
+        if (['yes', 'yes-all'].includes(state)) {
+            changed = true;
+            await c.refreshFromDisk(p, false);
+            // #4565: set all clones in p's subtree dirty.
+            for (const p2 of p.subtree()) {
+                if (p2.v.isCloned()) {
+                    p2.v.setDirty();
+                }
+            }
+
+            // #4565: set all ancestor file nodes dirty and redraw.
+            p.v.setDirty();
+            changed_roots.add(p.h);
+            const to_do_set: Set<VNode> = new Set();
+            for (const p2 of c.all_positions()) {
+                if (p2.v.isDirty()) {
+                    to_do_set.add(p2.v);
+                }
+            }
+            p.v.setAllAncestorAtFileNodesDirty(to_do_set);
+
+        }
+    }
+    if (!changed) {
+        return;
+    }
+
+    // ! LEO-WEB : KEEP SELECTION ON CURRENT NODE IF CHILD OF AT-ANY-FILE REFRESHED !
+    // TODO : Add config option in Leo for this!
+    if (true) {
+        if (c.positionExists(old_p) && c.p.isAncestorOf(old_p)) {
+            c.selectPosition(old_p);
+        }
+    }
+    // #4570: Write all update messages here, and only here.
+    if (!g.unitTesting) {
+        for (const s of Array.from(changed_roots).sort()) {
+            g.es_print('update:', s);
+        }
+    }
+    c.redraw();
+    // ! LEO-WEB : FORCE GUI REFRESH AFTER A refreshFromDisk COMMAND !
+    g.app.gui.fullRefresh(true);
+
+
+}
+/**
+ * Check c's .leo file for external changes.
+ */
+public async idle_check_leo_file(c: Commands): Promise<void> {
+    const w_path = c.fileName();
+    const w_hasChanged = await this.has_changed(w_path);
+    if (!w_hasChanged) {
+        return;
+    }
+    // Always update the path & time to prevent future warnings.
+    await this.set_time(w_path);
+    // #1888:
+    const val = await this.ask(c, w_path);
+    if (['yes', 'yes-all'].includes(val)) {
+
+        // ! RESOLVE "onIdlePromise" BECAUSE revertCommander WILL AWAIT IT AND IT WILL BLOCK !
+        this.resolveOnIdle();
+
+        // Do a complete restart of Leo.
+        await g.app.loadManager!.revertCommander(c);
+        // ! LEO-WEB : FORCE GUI REFRESH AFTER A Change of opened document!
+        g.app.gui.fullRefresh(true);
+        g.es_print(`reloaded ${w_path}`);
+        g.workspace.dialog.showToast(`Changes to Leo file detected. Reloaded ${g.shortFilename(w_path)}`);
+    }
+}
+/**
+ * Update the open-with node given by ef.
+ */
+public async idle_check_open_with_file(
+    c: Commands | undefined,
+    ef: ExternalFile
+): Promise<void> {
+    g.assert(ef instanceof ExternalFile, ef.toString());
+    if (!ef.path) {
+        return;
+    }
+    const w_exists = await g.os_path_exists(ef.path);
+    if (!w_exists) {
+        return;
+    }
+    const time = await this.get_mtime(ef.path);
+    if (!time || time === ef.time) {
+        return;
+    }
+    // Inhibit endless dialog loop.
+    ef.time = time;
+    // #1888: Handle all possible user responses to this.ask.
+    const val = await this.ask(c!, ef.path, (ef.p as Position).copy());
+    if (val === 'yes-all') {
+        for (const ef of this.unchecked_files) {
+            await this.update_open_with_node(ef);
+        }
+        this.unchecked_files = [];
+    } else if (val === 'no-all') {
+        this.unchecked_files = [];
+    } else if (val === 'yes') {
+        await this.update_open_with_node(ef);
+    } else if (val === 'no') {
+        // pass
+    }
+}
+/**
+ * Update the body text of ef.p to the contents of ef.path.
+ */
+public async update_open_with_node(ef: ExternalFile): Promise<void> {
+    g.assert(ef instanceof ExternalFile, ef.toString());
+    const c = ef.c;
+    const p = (ef.p as Position).copy();
+    g.blue(`updated ${p.h}`);
+    let [s, e] = await g.readFileIntoString(ef.path);
+    p.b = s!;
+    if (c.config.getBool('open-with-goto-node-on-update')) {
+        c.selectPosition(p);
+    }
+    if (c.config.getBool('open-with-save-on-update')) {
+        await c.save();
+    } else {
+        p.setDirty();
+        c.setChanged();
+    }
+}
+----
+
+====== is_enabled 读取外部文件检查开关
+[source,javascript]
+----
+/**
+ * Return the cached @bool check_for_changed_external_file setting.
+ */
+public is_enabled(c: Commands): boolean {
+    // const checkConfig = g.app.gui.config.checkForChangeExternalFiles;
+    // if (checkConfig) {
+    //     if (checkConfig.toLowerCase().includes('check')) {
+    //         return true;
+    //     }
+    //     if (checkConfig.toLowerCase().includes('ignore')) {
+    //         return false;
+    //     }
+    // }
+
+    // Else is default from settings
+    const d = this.enabled_d;
+    let val = d.get(c);
+    if (val == null) {
+        val = c.config.getBool('check-for-changed-external-files', false);
+        d.set(c, val);
+    }
+    return val;
+}
+----
+
+====== has_changed 判断文件是否变化
+src/core/leoExternalFiles.ts: public async has_changed(p_path)
+
+先比 mtime，mtime 不同才算 checksum。
+
+Change 2 是“修复后”的目标，不是当前状态：
+
+- 当前代码：os_path_exists()、os_path_isdir()、get_mtime() 共 3 次逻辑 stat
+
+- 修复后：合并为 1 次逻辑 stat，复用 os_path_exists() 返回的 FileStat 同时判断存在、目录和 mtime。
+
+- “1 次”指逻辑 stat，不保证底层 File System Access API 调用次数精确变成 1/3。
+
+- mtime 必须用 w_exists.mtime ? w_exists.mtime / 1000 : 0 转成秒，否则会每轮误判为已修改。
+
+====== efc.has_changed
+[source,javascript]
+----
+/**
+ * Return True if the file at path has changed outside of Leo.
+ */
+public async has_changed(p_path: string): Promise<boolean> {
+    if (!p_path) {
+        return false;
+    }
+    const w_exists = await g.os_path_exists(p_path);
+    if (!w_exists) {
+        return false;
+    }
+    const w_isDir = await g.os_path_isdir(p_path);
+    if (w_isDir) {
+        return false;
+    }
+
+    // ! TEMP FIX UNTIL https://github.com/leo-editor/leo-editor/pull/3554 IS READY
+    if (p_path.endsWith('.db')) {
+        return false;
+    }
+
+    //
+    // First, check the modification times.
+    const old_time = this.get_time(p_path);
+    const new_time = await this.get_mtime(p_path);
+    if (!old_time) {
+        // Initialize.
+        await this.set_time(p_path, new_time);
+        return false;
+    }
+    if (old_time === new_time) {
+        return false;
+    }
+    //
+    // Check the checksums *only* if the mod times don't match.
+    const old_sum = this.checksum_d[p_path];
+    const new_sum = await this.checksum(p_path);
+    if (new_sum === old_sum) {
+        // The modtime changed, but it's contents didn't.
+        // Update the time, so we don't keep checking the checksums.
+        // Return false so we don't prompt the user for an update.
+        await this.set_time(p_path, new_time, true);
+        return false;
+    }
+    // The file has really changed.
+    g.assert(old_time, p_path);
+    return true;
+}
+----
+
+====== refreshFromDisk 刷新节点内容
+src/commands/commanderFileCommands.ts:433  refreshFromDisk()
+
+在 EXTERNAL_FILE_CPU_FIX_PLAN 这条链里，调用者是：
+  leoExternalFiles.ts:282  efc.idle_check_commander()
+    → has_changed() 返回 true
+    → leoExternalFiles.ts:278  ask() 返回 'yes' / 'yes-all'
+    → leoExternalFiles.ts:282  await c.refreshFromDisk(p, false)
+
+at.readFileAtPosition(p) 真正把外部文件内容读入节点。
+
+本链以外还有调用点：editFileCommands.ts:866/876（用户命令）、leoApp.ts:3448（initWrapperLeoFile 创建 @file 包装节点）。
+
+[source,javascript]
+----
+// refresh_pattern = re.compile(r'^(@[\w-]+)')
+
+@commander_command(
+    'refresh-from-disk',
+    'Refresh an @<file> node from disk.'
+)
+public async refreshFromDisk(
+    this: Commands,
+    p?: Position,
+    silent = true  // No longer used.
+): Promise<void> {
+    const c: Commands = this;
+    const at = c.atFileCommands;
+    if (!p) {
+        p = c.p;
+    }
+
+    if (!p.isAnyAtFileNode()) {
+        g.warning(`not an @<file> node: ${p.h}`);
+        g.trace(g.callers());
+        return;
+    }
+
+    at.changed_roots = []; // #4385.
+    const full_path = c.fullPath(p);
+    const w_isDir = await g.os_path_isdir(full_path);
+    if (w_isDir) {
+        g.warning(`not a file: ${full_path}`);
+        return;
+    }
+
+    c.nodeConflictList = [];
+    c.recreateGnxDict();
+
+    // Always clear the `_mod_time` uA *before* reading the file.
+    if ('_mod_time' in p.v.u) {
+        delete p.v.u['_mod_time'];
+    }
+
+    await at.readFileAtPosition(p);  // Leo 6.8.6.
+
+    // #4385: Handle updated @clean nodes.
+    let update_p = at.clone_all_changed_vnodes();
+    if (update_p && update_p.v) {
+        // Set the current position during initial redraws.
+        c.db['current_position'] = update_p.archivedPosition()
+            .map((z: any) => String(z))
+            .join(',');
+        update_p.expand();
+        c.selectPosition(update_p);
+    } else {
+        update_p = p; // #4495: Do *not* change the position!
+    }
+
+    // Create the 'Recovered Nodes' tree.
+    at.changed_roots = [];
+    c.fileCommands.handleNodeConflicts();
+    c.setChanged();
+    c.redraw(update_p);
+    c.undoer.clearAndWarn('refresh-from-disk');
+}
+----
+
+====== 跨模块调用
+[source,javascript]
+----
+/**
+ * A generator return all positions of the outline, in outline order.
+ * Returns only the first position for each vnode.
+ */
+public *all_unique_positions(copy = true): Generator<Position> {
+    const c: Commands = this;
+    const p: Position | undefined = c.rootPosition();
+    const seen: VNode[] = [];
+    while (p && p.__bool__()) {
+        if (seen.includes(p.v)) {
+            p.moveToNodeAfterTree();
+        } else {
+            seen.push(p.v);
+            yield copy ? p.copy() : p;
+            p.moveToThreadNext();
+        }
+    }
+}
+
+// Compatibility with old code...
+// all_positions_with_unique_vnodes_iter = all_unique_positions
+
+/**
+ * Return True if v is any kind of @file or related node.
+ */
+public isAnyAtFileNode(): boolean {
+    // This routine should be as fast as possible.
+    // It is called once for every VNode when writing a file.
+    const h: string = this.headString();
+    return !!h && h.substring(0, 1) === '@' && (!!this.anyAtFileNodeName() || !!this.atLeoNodeName());
+}
+
+public isAnyAtFileNode(): boolean {
+    return this.v.isAnyAtFileNode();
+}
+----
+
+==== g.app.idleTimeManager.start()
+[source,javascript]
+----
+g.app.idleTimeManager.start();
+----
+
+===== class IdleTimeManager
+src/core/leoApp.ts: g.app.idleTimeManager.start();
+
+当前实现间隔硬编码 1000ms。
+
+
+Change 3（计划中，尚未实施）：
+
+- 在 src/constants.ts 新增 public static IDLE_TIME_DELAY: number = 3000;（建议放在 REFRESH_DEBOUNCE_DELAY / STATES_DEBOUNCE_DELAY 附近，约 27-28 行）。
+- 把 src/core/leoApp.ts:161 的 1000 替换为 Constants.IDLE_TIME_DELAY。
+- leoApp.ts:26 已 import { Constants } from '../constants'，无需新增 import。
+
+
+[NOTE]
+====
+- 这是全局 IdleTimeManager，插件 idle hooks 也会从约 1s 变成约 3s；
+- 这是正常检测延迟而非硬上限。
+- 保存时 check_overwrite() 直接调 has_changed()，不受此间隔影响。
+====
+
+====== itm.start
+[source,javascript]
+----
+/**
+ * Start the idle-time timer.
+ */
+public start(): void {
+    this.timer = g.IdleTime(
+        this.on_idle.bind(this),
+        1000, // 500, // ! ORIGINAL INTERVAL IS 500 !
+        'IdleTimeManager.on_idle'
+    );
+    if (this.timer && this.timer.start) {
+        this.timer.start(); // this.timer is a idleTimeClass, which can be a dummy object in unit-tests
+    }
+}
+----
+
+====== itm.on_idle 每次 idle tick 分发回调（未 await）--- 定时扫描回调
+for (const callback of this.callback_list) { callback(); }
+
+- 本节点位于“后续的增量检查”之后：它不是启动阶段的一次性步骤，而是定时器每次触发后分发回调。
+- efc.on_idle() 是 async，但这里同步调用、不 await → 并发根因。
+- 注意：根因在这个调用点，但 Change 1 的修改落点是 07 的 efc.on_idle（加自锁），不是 itm.on_idle。
+
+[source,javascript]
+----
+// Handle the registered callbacks.
+for (const callback of this.callback_list) {
+    try {
+        callback();
+    } catch (exception) {
+        g.es_exception(exception);
+        g.es_print(`removing callback: ${callback.toString()}`);
+        const index = this.callback_list.indexOf(callback);
+        if (index > -1) {
+            // only splice array when item is found
+            this.callback_list.splice(index, 1); // 2nd parameter means remove one item only
+        }
+        // this.callback_list.remove(callback);
+    }
+}
+----
+
+==== 加载 outline，生成 @file 节点
+.src/core/leoApp.ts:
+[source,javascript]
+----
+await c.setFileTimeStamp(fileName); 为后续 idle 轮询种下时间戳
+----
+
+所以“加载 @file”= 先生成 VNode，再读磁盘并记录时间戳，
+然后在 --- 定时扫描回调 --- 节点的后续每次 idle tick 的增量检查，那不是第一次读文件。
+
+===== 1. << const ok = await lm.doPostPluginsInit() >>
+const ok = await lm.doPostPluginsInit(); // loads recent, or, new untitled.
+
+===== 2. c = await lm.openWithFileName(fn, g.app.gui);
+
+
+===== 3. const c = await this.openWithFileNameHelper(file_name, gui, old_c, skipSaveSession);
+
+
+===== 4. c = await this.openExternalFile(file_name, gui, old_c);
+
+
+===== 5. let p = await c.importCommands.importDerivedFiles
+
+
+===== 6. await at.read(p);
+
+
+===== 7. await c.setFileTimeStamp(fileName);
+
+
+===== 8. new FastAtRead(c, gnx2vnode).read_into_root(contents, fileName!, root); -- is next line
+
+

@@ -1,0 +1,2190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.23">
+<meta name="author" content="https://github.com/wangzhaohe/swot-learning">
+<title>external_file_cpu_heigh_fix_plan</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
+<style>
+/*! Asciidoctor default stylesheet | MIT License | https://asciidoctor.org */
+/* Uncomment the following line when using as a custom stylesheet */
+/* @import "https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700"; */
+html{font-family:sans-serif;-webkit-text-size-adjust:100%}
+a{background:none}
+a:focus{outline:thin dotted}
+a:active,a:hover{outline:0}
+h1{font-size:2em;margin:.67em 0}
+b,strong{font-weight:bold}
+abbr{font-size:.9em}
+abbr[title]{cursor:help;border-bottom:1px dotted #dddddf;text-decoration:none}
+dfn{font-style:italic}
+hr{height:0}
+mark{background:#ff0;color:#000}
+code,kbd,pre,samp{font-family:monospace;font-size:1em}
+pre{white-space:pre-wrap}
+q{quotes:"\201C" "\201D" "\2018" "\2019"}
+small{font-size:80%}
+sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}
+sup{top:-.5em}
+sub{bottom:-.25em}
+img{border:0}
+svg:not(:root){overflow:hidden}
+figure{margin:0}
+audio,video{display:inline-block}
+audio:not([controls]){display:none;height:0}
+fieldset{border:1px solid silver;margin:0 2px;padding:.35em .625em .75em}
+legend{border:0;padding:0}
+button,input,select,textarea{font-family:inherit;font-size:100%;margin:0}
+button,input{line-height:normal}
+button,select{text-transform:none}
+button,html input[type=button],input[type=reset],input[type=submit]{-webkit-appearance:button;cursor:pointer}
+button[disabled],html input[disabled]{cursor:default}
+input[type=checkbox],input[type=radio]{padding:0}
+button::-moz-focus-inner,input::-moz-focus-inner{border:0;padding:0}
+textarea{overflow:auto;vertical-align:top}
+table{border-collapse:collapse;border-spacing:0}
+*,::before,::after{box-sizing:border-box}
+html,body{font-size:100%}
+body{background:#fff;color:rgba(0,0,0,.8);padding:0;margin:0;font-family:"Noto Serif","DejaVu Serif",serif;line-height:1;position:relative;cursor:auto;-moz-tab-size:4;-o-tab-size:4;tab-size:4;word-wrap:anywhere;-moz-osx-font-smoothing:grayscale;-webkit-font-smoothing:antialiased}
+a:hover{cursor:pointer}
+img,object,embed{max-width:100%;height:auto}
+object,embed{height:100%}
+img{-ms-interpolation-mode:bicubic}
+.left{float:left!important}
+.right{float:right!important}
+.text-left{text-align:left!important}
+.text-right{text-align:right!important}
+.text-center{text-align:center!important}
+.text-justify{text-align:justify!important}
+.hide{display:none}
+img,object,svg{display:inline-block;vertical-align:middle}
+textarea{height:auto;min-height:50px}
+select{width:100%}
+.subheader,.admonitionblock td.content>.title,.audioblock>.title,.exampleblock>.title,.imageblock>.title,.listingblock>.title,.literalblock>.title,.stemblock>.title,.openblock>.title,.paragraph>.title,.quoteblock>.title,table.tableblock>.title,.verseblock>.title,.videoblock>.title,.dlist>.title,.olist>.title,.ulist>.title,.qlist>.title,.hdlist>.title{line-height:1.45;color:#7a2518;font-weight:400;margin-top:0;margin-bottom:.25em}
+div,dl,dt,dd,ul,ol,li,h1,h2,h3,#toctitle,.sidebarblock>.content>.title,h4,h5,h6,pre,form,p,blockquote,th,td{margin:0;padding:0}
+a{color:#2156a5;text-decoration:none;line-height:inherit}
+a:hover,a:focus{color:#1d4b8f}
+a img{border:0}
+p{line-height:1.6;margin-bottom:1.25em;text-rendering:optimizeLegibility}
+p aside{font-size:.875em;line-height:1.35;font-style:italic}
+h1,h2,h3,#toctitle,.sidebarblock>.content>.title,h4,h5,h6{font-family:"Open Sans","DejaVu Sans",sans-serif;font-weight:300;font-style:normal;color:#ba3925;text-rendering:optimizeLegibility;margin-top:1em;margin-bottom:.5em;line-height:1.0125em}
+h1 small,h2 small,h3 small,#toctitle small,.sidebarblock>.content>.title small,h4 small,h5 small,h6 small{font-size:60%;color:#e99b8f;line-height:0}
+h1{font-size:2.125em}
+h2{font-size:1.6875em}
+h3,#toctitle,.sidebarblock>.content>.title{font-size:1.375em}
+h4,h5{font-size:1.125em}
+h6{font-size:1em}
+hr{border:solid #dddddf;border-width:1px 0 0;clear:both;margin:1.25em 0 1.1875em}
+em,i{font-style:italic;line-height:inherit}
+strong,b{font-weight:bold;line-height:inherit}
+small{font-size:60%;line-height:inherit}
+code{font-family:"Droid Sans Mono","DejaVu Sans Mono",monospace;font-weight:400;color:rgba(0,0,0,.9)}
+ul,ol,dl{line-height:1.6;margin-bottom:1.25em;list-style-position:outside;font-family:inherit}
+ul,ol{margin-left:1.5em}
+ul li ul,ul li ol{margin-left:1.25em;margin-bottom:0}
+ul.circle{list-style-type:circle}
+ul.disc{list-style-type:disc}
+ul.square{list-style-type:square}
+ul.circle ul:not([class]),ul.disc ul:not([class]),ul.square ul:not([class]){list-style:inherit}
+ol li ul,ol li ol{margin-left:1.25em;margin-bottom:0}
+dl dt{margin-bottom:.3125em;font-weight:bold}
+dl dd{margin-bottom:1.25em}
+blockquote{margin:0 0 1.25em;padding:.5625em 1.25em 0 1.1875em;border-left:1px solid #ddd}
+blockquote,blockquote p{line-height:1.6;color:rgba(0,0,0,.85)}
+@media screen and (min-width:768px){h1,h2,h3,#toctitle,.sidebarblock>.content>.title,h4,h5,h6{line-height:1.2}
+h1{font-size:2.75em}
+h2{font-size:2.3125em}
+h3,#toctitle,.sidebarblock>.content>.title{font-size:1.6875em}
+h4{font-size:1.4375em}}
+table{background:#fff;margin-bottom:1.25em;border:1px solid #dedede;word-wrap:normal}
+table thead,table tfoot{background:#f7f8f7}
+table thead tr th,table thead tr td,table tfoot tr th,table tfoot tr td{padding:.5em .625em .625em;font-size:inherit;color:rgba(0,0,0,.8);text-align:left}
+table tr th,table tr td{padding:.5625em .625em;font-size:inherit;color:rgba(0,0,0,.8)}
+table tr.even,table tr.alt{background:#f8f8f7}
+table thead tr th,table tfoot tr th,table tbody tr td,table tr td,table tfoot tr td{line-height:1.6}
+h1,h2,h3,#toctitle,.sidebarblock>.content>.title,h4,h5,h6{line-height:1.2;word-spacing:-.05em}
+h1 strong,h2 strong,h3 strong,#toctitle strong,.sidebarblock>.content>.title strong,h4 strong,h5 strong,h6 strong{font-weight:400}
+.center{margin-left:auto;margin-right:auto}
+.stretch{width:100%}
+.clearfix::before,.clearfix::after,.float-group::before,.float-group::after{content:" ";display:table}
+.clearfix::after,.float-group::after{clear:both}
+:not(pre).nobreak{word-wrap:normal}
+:not(pre).nowrap{white-space:nowrap}
+:not(pre).pre-wrap{white-space:pre-wrap}
+:not(pre):not([class^=L])>code{font-size:.9375em;font-style:normal!important;letter-spacing:0;padding:.1em .5ex;word-spacing:-.15em;background:#f7f7f8;border-radius:4px;line-height:1.45;text-rendering:optimizeSpeed}
+pre{color:rgba(0,0,0,.9);font-family:"Droid Sans Mono","DejaVu Sans Mono",monospace;line-height:1.45;text-rendering:optimizeSpeed}
+pre code,pre pre{color:inherit;font-size:inherit;line-height:inherit}
+pre>code{display:block}
+pre.nowrap,pre.nowrap pre{white-space:pre;word-wrap:normal}
+em em{font-style:normal}
+strong strong{font-weight:400}
+.keyseq{color:rgba(51,51,51,.8)}
+kbd{font-family:"Droid Sans Mono","DejaVu Sans Mono",monospace;display:inline-block;color:rgba(0,0,0,.8);font-size:.65em;line-height:1.45;background:#f7f7f7;border:1px solid #ccc;border-radius:3px;box-shadow:0 1px 0 rgba(0,0,0,.2),inset 0 0 0 .1em #fff;margin:0 .15em;padding:.2em .5em;vertical-align:middle;position:relative;top:-.1em;white-space:nowrap}
+.keyseq kbd:first-child{margin-left:0}
+.keyseq kbd:last-child{margin-right:0}
+.menuseq,.menuref{color:#000}
+.menuseq b:not(.caret),.menuref{font-weight:inherit}
+.menuseq{word-spacing:-.02em}
+.menuseq b.caret{font-size:1.25em;line-height:.8}
+.menuseq i.caret{font-weight:bold;text-align:center;width:.45em}
+b.button::before,b.button::after{position:relative;top:-1px;font-weight:400}
+b.button::before{content:"[";padding:0 3px 0 2px}
+b.button::after{content:"]";padding:0 2px 0 3px}
+p a>code:hover{color:rgba(0,0,0,.9)}
+#header,#content,#footnotes,#footer{width:100%;margin:0 auto;max-width:62.5em;*zoom:1;position:relative;padding-left:.9375em;padding-right:.9375em}
+#header::before,#header::after,#content::before,#content::after,#footnotes::before,#footnotes::after,#footer::before,#footer::after{content:" ";display:table}
+#header::after,#content::after,#footnotes::after,#footer::after{clear:both}
+#content{margin-top:1.25em}
+#content::before{content:none}
+#header>h1:first-child{color:rgba(0,0,0,.85);margin-top:2.25rem;margin-bottom:0}
+#header>h1:first-child+#toc{margin-top:8px;border-top:1px solid #dddddf}
+#header>h1:only-child{border-bottom:1px solid #dddddf;padding-bottom:8px}
+#header .details{border-bottom:1px solid #dddddf;line-height:1.45;padding-top:.25em;padding-bottom:.25em;padding-left:.25em;color:rgba(0,0,0,.6);display:flex;flex-flow:row wrap}
+#header .details span:first-child{margin-left:-.125em}
+#header .details span.email a{color:rgba(0,0,0,.85)}
+#header .details br{display:none}
+#header .details br+span::before{content:"\00a0\2013\00a0"}
+#header .details br+span.author::before{content:"\00a0\22c5\00a0";color:rgba(0,0,0,.85)}
+#header .details br+span#revremark::before{content:"\00a0|\00a0"}
+#header #revnumber{text-transform:capitalize}
+#header #revnumber::after{content:"\00a0"}
+#content>h1:first-child:not([class]){color:rgba(0,0,0,.85);border-bottom:1px solid #dddddf;padding-bottom:8px;margin-top:0;padding-top:1rem;margin-bottom:1.25rem}
+#toc{border-bottom:1px solid #e7e7e9;padding-bottom:.5em}
+#toc>ul{margin-left:.125em}
+#toc ul.sectlevel0>li>a{font-style:italic}
+#toc ul.sectlevel0 ul.sectlevel1{margin:.5em 0}
+#toc ul{font-family:"Open Sans","DejaVu Sans",sans-serif;list-style-type:none}
+#toc li{line-height:1.3334;margin-top:.3334em}
+#toc a{text-decoration:none}
+#toc a:active{text-decoration:underline}
+#toctitle{color:#7a2518;font-size:1.2em}
+@media screen and (min-width:768px){#toctitle{font-size:1.375em}
+body.toc2{padding-left:15em;padding-right:0}
+body.toc2 #header>h1:nth-last-child(2){border-bottom:1px solid #dddddf;padding-bottom:8px}
+#toc.toc2{margin-top:0!important;background:#f8f8f7;position:fixed;width:15em;left:0;top:0;border-right:1px solid #e7e7e9;border-top-width:0!important;border-bottom-width:0!important;z-index:1000;padding:1.25em 1em;height:100%;overflow:auto}
+#toc.toc2 #toctitle{margin-top:0;margin-bottom:.8rem;font-size:1.2em}
+#toc.toc2>ul{font-size:.9em;margin-bottom:0}
+#toc.toc2 ul ul{margin-left:0;padding-left:1em}
+#toc.toc2 ul.sectlevel0 ul.sectlevel1{padding-left:0;margin-top:.5em;margin-bottom:.5em}
+body.toc2.toc-right{padding-left:0;padding-right:15em}
+body.toc2.toc-right #toc.toc2{border-right-width:0;border-left:1px solid #e7e7e9;left:auto;right:0}}
+@media screen and (min-width:1280px){body.toc2{padding-left:20em;padding-right:0}
+#toc.toc2{width:35em}
+#toc.toc2 #toctitle{font-size:1.375em}
+#toc.toc2>ul{font-size:.95em}
+#toc.toc2 ul ul{padding-left:1.25em}
+body.toc2.toc-right{padding-left:0;padding-right:20em}}
+#content #toc{border:1px solid #e0e0dc;margin-bottom:1.25em;padding:1.25em;background:#f8f8f7;border-radius:4px}
+#content #toc>:first-child{margin-top:0}
+#content #toc>:last-child{margin-bottom:0}
+#footer{max-width:none;background:#f8f8f7;border-top:1px solid #e7e7e9;padding:1.25em}
+#footer-text{color:rgba(0,0,0,.6);line-height:1.44;font-size:.9em}
+#content{margin-bottom:.625em}
+.sect1{padding-bottom:.625em}
+@media screen and (min-width:768px){#content{margin-bottom:1.25em}
+.sect1{padding-bottom:1.25em}}
+.sect1:last-child{padding-bottom:0}
+.sect1+.sect1{border-top:1px solid #e7e7e9}
+#content h1>a.anchor,h2>a.anchor,h3>a.anchor,#toctitle>a.anchor,.sidebarblock>.content>.title>a.anchor,h4>a.anchor,h5>a.anchor,h6>a.anchor{position:absolute;z-index:1001;width:1.5ex;margin-left:-1.5ex;display:block;text-decoration:none!important;visibility:hidden;text-align:center;font-weight:400}
+#content h1>a.anchor::before,h2>a.anchor::before,h3>a.anchor::before,#toctitle>a.anchor::before,.sidebarblock>.content>.title>a.anchor::before,h4>a.anchor::before,h5>a.anchor::before,h6>a.anchor::before{content:"\00A7";font-size:.85em;display:block;padding-top:.1em}
+#content h1:hover>a.anchor,#content h1>a.anchor:hover,h2:hover>a.anchor,h2>a.anchor:hover,h3:hover>a.anchor,#toctitle:hover>a.anchor,.sidebarblock>.content>.title:hover>a.anchor,h3>a.anchor:hover,#toctitle>a.anchor:hover,.sidebarblock>.content>.title>a.anchor:hover,h4:hover>a.anchor,h4>a.anchor:hover,h5:hover>a.anchor,h5>a.anchor:hover,h6:hover>a.anchor,h6>a.anchor:hover{visibility:visible}
+#content h1>a.link,h2>a.link,h3>a.link,#toctitle>a.link,.sidebarblock>.content>.title>a.link,h4>a.link,h5>a.link,h6>a.link{color:#ba3925;text-decoration:none}
+#content h1>a.link:hover,h2>a.link:hover,h3>a.link:hover,#toctitle>a.link:hover,.sidebarblock>.content>.title>a.link:hover,h4>a.link:hover,h5>a.link:hover,h6>a.link:hover{color:#a53221}
+details,.audioblock,.imageblock,.literalblock,.listingblock,.stemblock,.videoblock{margin-bottom:1.25em}
+details{margin-left:1.25rem}
+details>summary{cursor:pointer;display:block;position:relative;line-height:1.6;margin-bottom:.625rem;outline:none;-webkit-tap-highlight-color:transparent}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"";border:solid transparent;border-left:solid;border-width:.3em 0 .3em .5em;position:absolute;top:.5em;left:-1.25rem;transform:translateX(15%)}
+details[open]>summary::before{border:solid transparent;border-top:solid;border-width:.5em .3em 0;transform:translateY(15%)}
+details>summary::after{content:"";width:1.25rem;height:1em;position:absolute;top:.3em;left:-1.25rem}
+.admonitionblock td.content>.title,.audioblock>.title,.exampleblock>.title,.imageblock>.title,.listingblock>.title,.literalblock>.title,.stemblock>.title,.openblock>.title,.paragraph>.title,.quoteblock>.title,table.tableblock>.title,.verseblock>.title,.videoblock>.title,.dlist>.title,.olist>.title,.ulist>.title,.qlist>.title,.hdlist>.title{text-rendering:optimizeLegibility;text-align:left;font-family:"Noto Serif","DejaVu Serif",serif;font-size:1rem;font-style:italic}
+table.tableblock.fit-content>caption.title{white-space:nowrap;width:0}
+.paragraph.lead>p,#preamble>.sectionbody>[class=paragraph]:first-of-type p{font-size:1.21875em;line-height:1.6;color:rgba(0,0,0,.85)}
+.admonitionblock>table{border-collapse:separate;border:0;background:none;width:100%}
+.admonitionblock>table td.icon{text-align:center;width:80px}
+.admonitionblock>table td.icon img{max-width:none}
+.admonitionblock>table td.icon .title{font-weight:bold;font-family:"Open Sans","DejaVu Sans",sans-serif;text-transform:uppercase}
+.admonitionblock>table td.content{padding-left:1.125em;padding-right:1.25em;border-left:1px solid #dddddf;color:rgba(0,0,0,.6);word-wrap:anywhere}
+.admonitionblock>table td.content>:last-child>:last-child{margin-bottom:0}
+.exampleblock>.content{border:1px solid #e6e6e6;margin-bottom:1.25em;padding:1.25em;background:#fff;border-radius:4px}
+.sidebarblock{border:1px solid #dbdbd6;margin-bottom:1.25em;padding:1.25em;background:#f3f3f2;border-radius:4px}
+.sidebarblock>.content>.title{color:#7a2518;margin-top:0;text-align:center}
+.exampleblock>.content>:first-child,.sidebarblock>.content>:first-child{margin-top:0}
+.exampleblock>.content>:last-child,.exampleblock>.content>:last-child>:last-child,.exampleblock>.content .olist>ol>li:last-child>:last-child,.exampleblock>.content .ulist>ul>li:last-child>:last-child,.exampleblock>.content .qlist>ol>li:last-child>:last-child,.sidebarblock>.content>:last-child,.sidebarblock>.content>:last-child>:last-child,.sidebarblock>.content .olist>ol>li:last-child>:last-child,.sidebarblock>.content .ulist>ul>li:last-child>:last-child,.sidebarblock>.content .qlist>ol>li:last-child>:last-child{margin-bottom:0}
+.literalblock pre,.listingblock>.content>pre{border-radius:4px;overflow-x:auto;padding:1em;font-size:.8125em}
+@media screen and (min-width:768px){.literalblock pre,.listingblock>.content>pre{font-size:.90625em}}
+@media screen and (min-width:1280px){.literalblock pre,.listingblock>.content>pre{font-size:1em}}
+.literalblock pre,.listingblock>.content>pre:not(.highlight),.listingblock>.content>pre[class=highlight],.listingblock>.content>pre[class^="highlight "]{background:#f7f7f8}
+.literalblock.output pre{color:#f7f7f8;background:rgba(0,0,0,.9)}
+.listingblock>.content{position:relative}
+.listingblock code[data-lang]::before{display:none;content:attr(data-lang);position:absolute;font-size:.75em;top:.425rem;right:.5rem;line-height:1;text-transform:uppercase;color:inherit;opacity:.5}
+.listingblock:hover code[data-lang]::before{display:block}
+.listingblock.terminal pre .command::before{content:attr(data-prompt);padding-right:.5em;color:inherit;opacity:.5}
+.listingblock.terminal pre .command:not([data-prompt])::before{content:"$"}
+.listingblock pre.highlightjs{padding:0}
+.listingblock pre.highlightjs>code{padding:1em;border-radius:4px}
+.listingblock pre.prettyprint{border-width:0}
+.prettyprint{background:#f7f7f8}
+pre.prettyprint .linenums{line-height:1.45;margin-left:2em}
+pre.prettyprint li{background:none;list-style-type:inherit;padding-left:0}
+pre.prettyprint li code[data-lang]::before{opacity:1}
+pre.prettyprint li:not(:first-child) code[data-lang]::before{display:none}
+table.linenotable{border-collapse:separate;border:0;margin-bottom:0;background:none}
+table.linenotable td[class]{color:inherit;vertical-align:top;padding:0;line-height:inherit;white-space:normal}
+table.linenotable td.code{padding-left:.75em}
+table.linenotable td.linenos,pre.pygments .linenos{border-right:1px solid;opacity:.35;padding-right:.5em;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none}
+pre.pygments span.linenos{display:inline-block;margin-right:.75em}
+.quoteblock{margin:0 1em 1.25em 1.5em;display:table}
+.quoteblock:not(.excerpt)>.title{margin-left:-1.5em;margin-bottom:.75em}
+.quoteblock blockquote,.quoteblock p{color:rgba(0,0,0,.85);font-size:1.15rem;line-height:1.75;word-spacing:.1em;letter-spacing:0;font-style:italic;text-align:justify}
+.quoteblock blockquote{margin:0;padding:0;border:0}
+.quoteblock blockquote::before{content:"\201c";float:left;font-size:2.75em;font-weight:bold;line-height:.6em;margin-left:-.6em;color:#7a2518;text-shadow:0 1px 2px rgba(0,0,0,.1)}
+.quoteblock blockquote>.paragraph:last-child p{margin-bottom:0}
+.quoteblock .attribution{margin-top:.75em;margin-right:.5ex;text-align:right}
+.verseblock{margin:0 1em 1.25em}
+.verseblock pre{font-family:"Open Sans","DejaVu Sans",sans-serif;font-size:1.15rem;color:rgba(0,0,0,.85);font-weight:300;text-rendering:optimizeLegibility}
+.verseblock pre strong{font-weight:400}
+.verseblock .attribution{margin-top:1.25rem;margin-left:.5ex}
+.quoteblock .attribution,.verseblock .attribution{font-size:.9375em;line-height:1.45;font-style:italic}
+.quoteblock .attribution br,.verseblock .attribution br{display:none}
+.quoteblock .attribution cite,.verseblock .attribution cite{display:block;letter-spacing:-.025em;color:rgba(0,0,0,.6)}
+.quoteblock.abstract blockquote::before,.quoteblock.excerpt blockquote::before,.quoteblock .quoteblock blockquote::before{display:none}
+.quoteblock.abstract blockquote,.quoteblock.abstract p,.quoteblock.excerpt blockquote,.quoteblock.excerpt p,.quoteblock .quoteblock blockquote,.quoteblock .quoteblock p{line-height:1.6;word-spacing:0}
+.quoteblock.abstract{margin:0 1em 1.25em;display:block}
+.quoteblock.abstract>.title{margin:0 0 .375em;font-size:1.15em;text-align:center}
+.quoteblock.excerpt>blockquote,.quoteblock .quoteblock{padding:0 0 .25em 1em;border-left:.25em solid #dddddf}
+.quoteblock.excerpt,.quoteblock .quoteblock{margin-left:0}
+.quoteblock.excerpt blockquote,.quoteblock.excerpt p,.quoteblock .quoteblock blockquote,.quoteblock .quoteblock p{color:inherit;font-size:1.0625rem}
+.quoteblock.excerpt .attribution,.quoteblock .quoteblock .attribution{color:inherit;font-size:.85rem;text-align:left;margin-right:0}
+p.tableblock:last-child{margin-bottom:0}
+td.tableblock>.content{margin-bottom:1.25em;word-wrap:anywhere}
+td.tableblock>.content>:last-child{margin-bottom:-1.25em}
+table.tableblock,th.tableblock,td.tableblock{border:0 solid #dedede}
+table.grid-all>*>tr>*{border-width:1px}
+table.grid-cols>*>tr>*{border-width:0 1px}
+table.grid-rows>*>tr>*{border-width:1px 0}
+table.frame-all{border-width:1px}
+table.frame-ends{border-width:1px 0}
+table.frame-sides{border-width:0 1px}
+table.frame-none>colgroup+*>:first-child>*,table.frame-sides>colgroup+*>:first-child>*{border-top-width:0}
+table.frame-none>:last-child>:last-child>*,table.frame-sides>:last-child>:last-child>*{border-bottom-width:0}
+table.frame-none>*>tr>:first-child,table.frame-ends>*>tr>:first-child{border-left-width:0}
+table.frame-none>*>tr>:last-child,table.frame-ends>*>tr>:last-child{border-right-width:0}
+/* table.stripes-all>*>tr,table.stripes-odd>*>tr:nth-of-type(odd),table.stripes-even>*>tr:nth-of-type(even),table.stripes-hover>*>tr:hover{background:#f8f8f7} */
+table.stripes-all>*>tr,table.stripes-odd>*>tr:nth-of-type(odd),table.stripes-even>*>tr:nth-of-type(even),table.stripes-hover>*>tr:hover{background:#9e9e9e}
+th.halign-left,td.halign-left{text-align:left}
+th.halign-right,td.halign-right{text-align:right}
+th.halign-center,td.halign-center{text-align:center}
+th.valign-top,td.valign-top{vertical-align:top}
+th.valign-bottom,td.valign-bottom{vertical-align:bottom}
+th.valign-middle,td.valign-middle{vertical-align:middle}
+table thead th,table tfoot th{font-weight:bold}
+tbody tr th{background:#f7f8f7}
+tbody tr th,tbody tr th p,tfoot tr th,tfoot tr th p{color:rgba(0,0,0,.8);font-weight:bold}
+p.tableblock>code:only-child{background:none;padding:0}
+p.tableblock{font-size:1em}
+ol{margin-left:1.75em}
+ul li ol{margin-left:1.5em}
+dl dd{margin-left:1.125em}
+dl dd:last-child,dl dd:last-child>:last-child{margin-bottom:0}
+li p,ul dd,ol dd,.olist .olist,.ulist .ulist,.ulist .olist,.olist .ulist{margin-bottom:.625em}
+ul.checklist,ul.none,ol.none,ul.no-bullet,ol.no-bullet,ol.unnumbered,ul.unstyled,ol.unstyled{list-style-type:none}
+ul.no-bullet,ol.no-bullet,ol.unnumbered{margin-left:.625em}
+ul.unstyled,ol.unstyled{margin-left:0}
+li>p:empty:only-child::before{content:"";display:inline-block}
+ul.checklist>li>p:first-child{margin-left:-1em}
+ul.checklist>li>p:first-child>.fa-square-o:first-child,ul.checklist>li>p:first-child>.fa-check-square-o:first-child{width:1.25em;font-size:.8em;position:relative;bottom:.125em}
+ul.checklist>li>p:first-child>input[type=checkbox]:first-child{margin-right:.25em}
+ul.inline{display:flex;flex-flow:row wrap;list-style:none;margin:0 0 .625em -1.25em}
+ul.inline>li{margin-left:1.25em}
+.unstyled dl dt{font-weight:400;font-style:normal}
+ol.arabic{list-style-type:decimal}
+ol.decimal{list-style-type:decimal-leading-zero}
+ol.loweralpha{list-style-type:lower-alpha}
+ol.upperalpha{list-style-type:upper-alpha}
+ol.lowerroman{list-style-type:lower-roman}
+ol.upperroman{list-style-type:upper-roman}
+ol.lowergreek{list-style-type:lower-greek}
+.hdlist>table,.colist>table{border:0;background:none}
+.hdlist>table>tbody>tr,.colist>table>tbody>tr{background:none}
+td.hdlist1,td.hdlist2{vertical-align:top;padding:0 .625em}
+td.hdlist1{font-weight:bold;padding-bottom:1.25em}
+td.hdlist2{word-wrap:anywhere}
+.literalblock+.colist,.listingblock+.colist{margin-top:-.5em}
+.colist td:not([class]):first-child{padding:.4em .75em 0;line-height:1;vertical-align:top}
+.colist td:not([class]):first-child img{max-width:none}
+.colist td:not([class]):last-child{padding:.25em 0}
+.thumb,.th{line-height:0;display:inline-block;border:4px solid #fff;box-shadow:0 0 0 1px #ddd}
+.imageblock.left{margin:.25em .625em 1.25em 0}
+.imageblock.right{margin:.25em 0 1.25em .625em}
+.imageblock>.title{margin-bottom:0}
+.imageblock.thumb,.imageblock.th{border-width:6px}
+.imageblock.thumb>.title,.imageblock.th>.title{padding:0 .125em}
+.image.left,.image.right{margin-top:.25em;margin-bottom:.25em;display:inline-block;line-height:0}
+.image.left{margin-right:.625em}
+.image.right{margin-left:.625em}
+a.image{text-decoration:none;display:inline-block}
+a.image object{pointer-events:none}
+sup.footnote,sup.footnoteref{font-size:.875em;position:static;vertical-align:super}
+sup.footnote a,sup.footnoteref a{text-decoration:none}
+sup.footnote a:active,sup.footnoteref a:active,#footnotes .footnote a:first-of-type:active{text-decoration:underline}
+#footnotes{padding-top:.75em;padding-bottom:.75em;margin-bottom:.625em}
+#footnotes hr{width:20%;min-width:6.25em;margin:-.25em 0 .75em;border-width:1px 0 0}
+#footnotes .footnote{padding:0 .375em 0 .225em;line-height:1.3334;font-size:.875em;margin-left:1.2em;margin-bottom:.2em}
+#footnotes .footnote a:first-of-type{font-weight:bold;text-decoration:none;margin-left:-1.05em}
+#footnotes .footnote:last-of-type{margin-bottom:0}
+#content #footnotes{margin-top:-.625em;margin-bottom:0;padding:.75em 0}
+div.unbreakable{page-break-inside:avoid}
+.big{font-size:larger}
+.small{font-size:smaller}
+.underline{text-decoration:underline}
+.overline{text-decoration:overline}
+.line-through{text-decoration:line-through}
+.aqua{color:#00bfbf}
+.aqua-background{background:#00fafa}
+.black{color:#000}
+.black-background{background:#000}
+.blue{color:#0000bf}
+.blue-background{background:#0000fa}
+.fuchsia{color:#bf00bf}
+.fuchsia-background{background:#fa00fa}
+.gray{color:#606060}
+.gray-background{background:#7d7d7d}
+.green{color:#006000}
+.green-background{background:#007d00}
+.lime{color:#00bf00}
+.lime-background{background:#00fa00}
+.maroon{color:#600000}
+.maroon-background{background:#7d0000}
+.navy{color:#000060}
+.navy-background{background:#00007d}
+.olive{color:#606000}
+.olive-background{background:#7d7d00}
+.purple{color:#600060}
+.purple-background{background:#7d007d}
+.red{color:#bf0000}
+.red-background{background:#fa0000}
+.silver{color:#909090}
+.silver-background{background:#bcbcbc}
+.teal{color:#006060}
+.teal-background{background:#007d7d}
+.white{color:#bfbfbf}
+.white-background{background:#fafafa}
+.yellow{color:#bfbf00}
+.yellow-background{background:#fafa00}
+span.icon>.fa{cursor:default}
+a span.icon>.fa{cursor:inherit}
+.admonitionblock td.icon [class^="fa icon-"]{font-size:2.5em;text-shadow:1px 1px 2px rgba(0,0,0,.5);cursor:default}
+.admonitionblock td.icon .icon-note::before{content:"\f05a";color:#19407c}
+.admonitionblock td.icon .icon-tip::before{content:"\f0eb";text-shadow:1px 1px 2px rgba(155,155,0,.8);color:#111}
+.admonitionblock td.icon .icon-warning::before{content:"\f071";color:#bf6900}
+.admonitionblock td.icon .icon-caution::before{content:"\f06d";color:#bf3400}
+.admonitionblock td.icon .icon-important::before{content:"\f06a";color:#bf0000}
+.conum[data-value]{display:inline-block;color:#fff!important;background:rgba(0,0,0,.8);border-radius:50%;text-align:center;font-size:.75em;width:1.67em;height:1.67em;line-height:1.67em;font-family:"Open Sans","DejaVu Sans",sans-serif;font-style:normal;font-weight:bold}
+.conum[data-value] *{color:#fff!important}
+.conum[data-value]+b{display:none}
+.conum[data-value]::after{content:attr(data-value)}
+pre .conum[data-value]{position:relative;top:-.125em}
+b.conum *{color:inherit!important}
+.conum:not([data-value]):empty{display:none}
+dt,th.tableblock,td.content,div.footnote{text-rendering:optimizeLegibility}
+h1,h2,p,td.content,span.alt,summary{letter-spacing:-.01em}
+p strong,td.content strong,div.footnote strong{letter-spacing:-.005em}
+p,blockquote,dt,td.content,td.hdlist1,span.alt,summary{font-size:1.0625rem}
+p{margin-bottom:1.25rem}
+.sidebarblock p,.sidebarblock dt,.sidebarblock td.content,p.tableblock{font-size:1em}
+.exampleblock>.content{background:#fffef7;border-color:#e0e0dc;box-shadow:0 1px 4px #e0e0dc}
+.print-only{display:none!important}
+@page{margin:1.25cm .75cm}
+@media print{*{box-shadow:none!important;text-shadow:none!important}
+html{font-size:80%}
+a{color:inherit!important;text-decoration:underline!important}
+a.bare,a[href^="#"],a[href^="mailto:"]{text-decoration:none!important}
+a[href^="http:"]:not(.bare)::after,a[href^="https:"]:not(.bare)::after{content:"(" attr(href) ")";display:inline-block;font-size:.875em;padding-left:.25em}
+abbr[title]{border-bottom:1px dotted}
+abbr[title]::after{content:" (" attr(title) ")"}
+pre,blockquote,tr,img,object,svg{page-break-inside:avoid}
+thead{display:table-header-group}
+svg{max-width:100%}
+p,blockquote,dt,td.content{font-size:1em;orphans:3;widows:3}
+h2,h3,#toctitle,.sidebarblock>.content>.title{page-break-after:avoid}
+#header,#content,#footnotes,#footer{max-width:none}
+#toc,.sidebarblock,.exampleblock>.content{background:none!important}
+#toc{border-bottom:1px solid #dddddf!important;padding-bottom:0!important}
+body.book #header{text-align:center}
+body.book #header>h1:first-child{border:0!important;margin:2.5em 0 1em}
+body.book #header .details{border:0!important;display:block;padding:0!important}
+body.book #header .details span:first-child{margin-left:0!important}
+body.book #header .details br{display:block}
+body.book #header .details br+span::before{content:none!important}
+body.book #toc{border:0!important;text-align:left!important;padding:0!important;margin:0!important}
+body.book #toc,body.book #preamble,body.book h1.sect0,body.book .sect1>h2{page-break-before:always}
+.listingblock code[data-lang]::before{display:block}
+#footer{padding:0 .9375em}
+.hide-on-print{display:none!important}
+.print-only{display:block!important}
+.hide-for-print{display:none!important}
+.show-for-print{display:inherit!important}}
+@media amzn-kf8,print{#header>h1:first-child{margin-top:1.25rem}
+.sect1{padding:0!important}
+.sect1+.sect1{border:0}
+#footer{background:none}
+#footer-text{color:rgba(0,0,0,.6);font-size:.9em}}
+@media amzn-kf8{#header,#content,#footnotes,#footer{padding:0}}
+
+/* Custom styles for the generated HTML */
+/* Keep the button fixed in the top-left corner */
+#toggleButton {
+    position: fixed;
+    top: 10px;
+    right: 10px;
+    z-index: 1000;
+    /*background-color: lightgrey;*/
+    color: #AB2C21;
+    border: none;
+    /*padding: 6px 10px;*/
+    cursor: pointer;
+}
+/*#toc.toc2{width:40em}*/
+#header,#content,#footnotes,#footer{width:100%;margin:0 auto;max-width:85em;*zoom:1;position:relative;padding-left:.9375em;padding-right:.9375em}
+
+/* Restore the gap between the header rule and the first paragraph.
+   The rule above resets #content's margin to 0; keep this after it. */
+#content {
+    margin-top: 1.25em;
+}
+
+body.toc2.toc-right {
+    padding-left: 0;
+    padding-right: 0em;
+}
+
+/* Set the scroll offset for the whole HTML document */
+html {
+    scroll-padding-top: 10px; /* distance from the top of the screen to the heading after jumping */
+    scroll-behavior: smooth;  /* smooth scrolling so jumps are not abrupt */
+}
+
+/* Remove underlines from all links (including hover/focus/active and print) */
+a,
+a:hover,
+a:focus,
+a:active {
+    text-decoration: none;
+}
+
+@media print {
+    a,
+    a:hover,
+    a:focus,
+    a:active {
+        text-decoration: none !important;
+    }
+}
+
+/* TOC toolbar: injected globally by the postprocessor in options.rb, so no dir
+   directive is needed in every .adoc file */
+/* Fixed to the top-right corner of the viewport; z-index 1001 > the native
+   #toc.toc2 (1000), so it is never covered when expanded */
+#toc-toolbar {
+    position: fixed;
+    top: 10px;
+    right: 10px;
+    z-index: 1001;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+/* Cancel the position:fixed on #toggleButton above, putting it back inside
+   the toolbar */
+#toc-toolbar #toggleButton {
+    position: static !important;
+    top: auto !important;
+    right: auto !important;
+    z-index: auto !important;
+    /* Fixed width + centering: avoids layout jitter when the "Open TOC" / "Close
+       TOC" labels have different lengths. With box-sizing:border-box, width
+       includes padding and border, so 110px is enough to fit "Close TOC". Use
+       width rather than min-width so longer text cannot stretch the button.
+       !important overrides any inline style in the body of older documents. */
+    width: 110px !important;
+    text-align: center !important;
+    overflow: hidden !important;
+    white-space: nowrap !important;
+}
+#toc-toolbar > * {
+    font: inherit;
+    line-height: 1.4;
+    padding: 4px 10px;
+    border: 1px solid #d0d7de;
+    border-radius: 4px;
+    background: #fff;
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+}
+#toc-toolbar > *:hover {
+    background: #f6f8fa;
+}
+
+/* Hide the native TOC by default; expand it once .active is added */
+#toc {
+    max-width: 0 !important;
+    opacity: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    border: none !important;
+    overflow: hidden !important;
+    white-space: nowrap !important;
+    transition: max-width 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+                padding 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+                opacity 0.3s ease;
+}
+#toc.active {
+    max-width: 530px !important;
+    opacity: 1 !important;
+    padding: 10px !important;
+    overflow-y: auto !important;
+}
+#toc ul, #toc li {
+    margin-bottom: 8px !important;
+    line-height: 1.4 !important;
+}
+/* No interactive toolbar is needed when printing; keep the TOC fully expanded */
+@media print {
+    #toc-toolbar { display: none !important; }
+    #toc {
+        max-width: none !important;
+        opacity: 1 !important;
+        overflow: visible !important;
+    }
+}
+</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<style>
+pre.pygments .hll { background-color: #ffffcc }
+pre.pygments { background: #f8f8f8; }
+pre.pygments .tok-c { color: #3D7B7B; font-style: italic } /* Comment */
+pre.pygments .tok-err { border: 1px solid #FF0000 } /* Error */
+pre.pygments .tok-k { color: #008000; font-weight: bold } /* Keyword */
+pre.pygments .tok-o { color: #666666 } /* Operator */
+pre.pygments .tok-ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+pre.pygments .tok-cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+pre.pygments .tok-cp { color: #9C6500 } /* Comment.Preproc */
+pre.pygments .tok-cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+pre.pygments .tok-c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+pre.pygments .tok-cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+pre.pygments .tok-gd { color: #A00000 } /* Generic.Deleted */
+pre.pygments .tok-ge { font-style: italic } /* Generic.Emph */
+pre.pygments .tok-ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+pre.pygments .tok-gr { color: #E40000 } /* Generic.Error */
+pre.pygments .tok-gh { color: #000080; font-weight: bold } /* Generic.Heading */
+pre.pygments .tok-gi { color: #008400 } /* Generic.Inserted */
+pre.pygments .tok-go { color: #717171 } /* Generic.Output */
+pre.pygments .tok-gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+pre.pygments .tok-gs { font-weight: bold } /* Generic.Strong */
+pre.pygments .tok-gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+pre.pygments .tok-gt { color: #0044DD } /* Generic.Traceback */
+pre.pygments .tok-kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+pre.pygments .tok-kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+pre.pygments .tok-kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+pre.pygments .tok-kp { color: #008000 } /* Keyword.Pseudo */
+pre.pygments .tok-kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+pre.pygments .tok-kt { color: #B00040 } /* Keyword.Type */
+pre.pygments .tok-m { color: #666666 } /* Literal.Number */
+pre.pygments .tok-s { color: #BA2121 } /* Literal.String */
+pre.pygments .tok-na { color: #687822 } /* Name.Attribute */
+pre.pygments .tok-nb { color: #008000 } /* Name.Builtin */
+pre.pygments .tok-nc { color: #0000FF; font-weight: bold } /* Name.Class */
+pre.pygments .tok-no { color: #880000 } /* Name.Constant */
+pre.pygments .tok-nd { color: #AA22FF } /* Name.Decorator */
+pre.pygments .tok-ni { color: #717171; font-weight: bold } /* Name.Entity */
+pre.pygments .tok-ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+pre.pygments .tok-nf { color: #0000FF } /* Name.Function */
+pre.pygments .tok-nl { color: #767600 } /* Name.Label */
+pre.pygments .tok-nn { color: #0000FF; font-weight: bold } /* Name.Namespace */
+pre.pygments .tok-nt { color: #008000; font-weight: bold } /* Name.Tag */
+pre.pygments .tok-nv { color: #19177C } /* Name.Variable */
+pre.pygments .tok-ow { color: #AA22FF; font-weight: bold } /* Operator.Word */
+pre.pygments .tok-w { color: #bbbbbb } /* Text.Whitespace */
+pre.pygments .tok-mb { color: #666666 } /* Literal.Number.Bin */
+pre.pygments .tok-mf { color: #666666 } /* Literal.Number.Float */
+pre.pygments .tok-mh { color: #666666 } /* Literal.Number.Hex */
+pre.pygments .tok-mi { color: #666666 } /* Literal.Number.Integer */
+pre.pygments .tok-mo { color: #666666 } /* Literal.Number.Oct */
+pre.pygments .tok-sa { color: #BA2121 } /* Literal.String.Affix */
+pre.pygments .tok-sb { color: #BA2121 } /* Literal.String.Backtick */
+pre.pygments .tok-sc { color: #BA2121 } /* Literal.String.Char */
+pre.pygments .tok-dl { color: #BA2121 } /* Literal.String.Delimiter */
+pre.pygments .tok-sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+pre.pygments .tok-s2 { color: #BA2121 } /* Literal.String.Double */
+pre.pygments .tok-se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+pre.pygments .tok-sh { color: #BA2121 } /* Literal.String.Heredoc */
+pre.pygments .tok-si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+pre.pygments .tok-sx { color: #008000 } /* Literal.String.Other */
+pre.pygments .tok-sr { color: #A45A77 } /* Literal.String.Regex */
+pre.pygments .tok-s1 { color: #BA2121 } /* Literal.String.Single */
+pre.pygments .tok-ss { color: #19177C } /* Literal.String.Symbol */
+pre.pygments .tok-bp { color: #008000 } /* Name.Builtin.Pseudo */
+pre.pygments .tok-fm { color: #0000FF } /* Name.Function.Magic */
+pre.pygments .tok-vc { color: #19177C } /* Name.Variable.Class */
+pre.pygments .tok-vg { color: #19177C } /* Name.Variable.Global */
+pre.pygments .tok-vi { color: #19177C } /* Name.Variable.Instance */
+pre.pygments .tok-vm { color: #19177C } /* Name.Variable.Magic */
+pre.pygments .tok-il { color: #666666 } /* Literal.Number.Integer.Long */
+</style>
+</head>
+<body class="article toc2 toc-right">
+<div id="header">
+<h1>external_file_cpu_heigh_fix_plan</h1>
+<div class="details">
+<span id="author" class="author">https://github.com/wangzhaohe/swot-learning</span><br>
+</div>
+<div id="toc" class="toc2">
+<div id="toctitle">目录</div>
+<ul class="sectlevel1">
+<li><a href="#_fix_plan">Fix Plan</a>
+<ul class="sectlevel2">
+<li><a href="#_background">Background</a></li>
+<li><a href="#_change_1_prevent_overlapping_scans">Change 1: Prevent overlapping scans</a>
+<ul class="sectlevel3">
+<li><a href="#_what">What</a></li>
+<li><a href="#_why">Why</a></li>
+<li><a href="#_where">Where</a></li>
+<li><a href="#_existing_behavior_to_preserve">Existing behavior to preserve</a></li>
+<li><a href="#_expected_result">Expected result</a></li>
+</ul>
+</li>
+<li><a href="#_change_2_merge_three_logical_stat_operations_into_one">Change 2: Merge three logical stat operations into one</a>
+<ul class="sectlevel3">
+<li><a href="#_what_2">What</a></li>
+<li><a href="#_why_2">Why</a></li>
+<li><a href="#_where_2">Where</a></li>
+<li><a href="#_critical_requirement_mtime_units_and_missing_values">Critical requirement: mtime units and missing values</a></li>
+<li><a href="#_existing_branches_to_preserve">Existing branches to preserve</a></li>
+<li><a href="#_expected_result_2">Expected result</a></li>
+</ul>
+</li>
+<li><a href="#_change_3_conditional_lower_the_polling_frequency_from_1000_ms_to_3000_ms">Change 3 (conditional): Lower the polling frequency from 1000 ms to 3000 ms</a>
+<ul class="sectlevel3">
+<li><a href="#_status_optional_apply_only_after_measuring_change_2">Status: optional — apply only after measuring Change 2</a></li>
+<li><a href="#_timing_analysis_why_detection_latency_is_2_the_delay">Timing analysis: why detection latency is 2 × the delay</a></li>
+<li><a href="#_decision_rule">Decision rule</a></li>
+<li><a href="#_what_if_applied">What (if applied)</a></li>
+<li><a href="#_where_if_applied">Where (if applied)</a></li>
+<li><a href="#_side_effect_if_applied">Side effect (if applied)</a></li>
+</ul>
+</li>
+<li><a href="#_removed_optimization_fullpath_caching_former_change_2b">Removed optimization: fullPath caching (former Change 2b)</a></li>
+<li><a href="#_execution_order_and_verification">Execution order and verification</a></li>
+<li><a href="#_boundaries">Boundaries</a></li>
+</ul>
+</li>
+<li><a href="#_work_flow">Work Flow</a>
+<ul class="sectlevel2">
+<li><a href="#_npm_start_npm_run_dev">npm start / npm run dev</a></li>
+<li><a href="#_webpack">webpack</a></li>
+<li><a href="#_srcindex_ts">src/index.ts</a></li>
+<li><a href="#_srccoreleoapp_ts_lm_load">src/core/leoApp.ts &#8594; LM.load()</a>
+<ul class="sectlevel3">
+<li><a href="#_doprepluginsinit">doPrePluginsInit()</a></li>
+<li><a href="#_g_app_idletimemanager_start">g.app.idleTimeManager.start()</a></li>
+<li><a href="#_加载_outline生成_file_节点">加载 outline，生成 @file 节点</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+<div id="content">
+<div class="sect1">
+<h2 id="_fix_plan">Fix Plan</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Fix Plan: leo-web High CPU from External-File Polling</p>
+</div>
+<div class="sect2">
+<h3 id="_background">Background</h3>
+<div class="paragraph">
+<p>Opening swot-learning.leo causes high CPU usage on my computer.</p>
+</div>
+<div class="paragraph">
+<p>The root cause is confirmed: with <code>check-for-changed-external-files=True</code>, <code>IdleTimeManager</code> fires <code>ExternalFilesController.on_idle()</code> every second to scan 235 <code>@file</code> nodes in the affected outline. <code>leoApp.ts:139</code> invokes this <code>async</code> callback without awaiting it, so a new scan can start before the previous one finishes. These overlapping scans create a busy loop and keep CPU usage high even when the user is idle.</p>
+</div>
+<div class="paragraph">
+<p>The browser&#8217;s File System Access API provides no file-change event mechanism that can replace this polling. The core fix has two parts: <strong>serialize scans and reduce the cost of each scan</strong>. Lowering the polling frequency (Change 3) is <strong>optional and conditional</strong>; see its section below.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_change_1_prevent_overlapping_scans">Change 1: Prevent overlapping scans</h3>
+<div class="sect3">
+<h4 id="_what">What</h4>
+<div class="paragraph">
+<p>Add a self-lock to <code>ExternalFilesController</code> so that <code>on_idle()</code> returns immediately when the previous scan is still running. Add exception handling and release the lock in <code>finally</code>.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_why">Why</h4>
+<div class="paragraph">
+<p>This restores the Python original&#8217;s serial, non-reentrant behavior in leo-web&#8217;s asynchronous environment. Preventing overlapping scans addresses the direct cause of sustained and increasing CPU usage.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_where">Where</h4>
+<div class="ulist">
+<ul>
+<li>
+<p><code>src/core/leoExternalFiles.ts:90</code>: add <code>public idle_checking = false;</code> near <code>on_idle_count</code>.</p>
+</li>
+<li>
+<p><code>src/core/leoExternalFiles.ts:192-243</code>: guard <code>on_idle()</code> and wrap its existing logic in <code>try/catch/finally</code>.</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="pygments highlight"><code data-lang="javascript"><span></span><span class="tok-kr">public</span><span class="tok-w"> </span><span class="tok-k">async</span><span class="tok-w"> </span><span class="tok-nx">on_idle</span><span class="tok-p">()</span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-nb">Promise</span><span class="tok-o">&lt;</span><span class="tok-ow">void</span><span class="tok-o">&gt;</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">    </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span>
+<span class="tok-w">        </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">idle_checking</span><span class="tok-w"> </span><span class="tok-o">||</span>
+<span class="tok-w">        </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">files_busy</span><span class="tok-w"> </span><span class="tok-o">||</span>
+<span class="tok-w">        </span><span class="tok-o">!</span><span class="tok-nx">g</span><span class="tok-p">.</span><span class="tok-nx">app</span><span class="tok-w"> </span><span class="tok-o">||</span>
+<span class="tok-w">        </span><span class="tok-nx">g</span><span class="tok-p">.</span><span class="tok-nx">app</span><span class="tok-p">.</span><span class="tok-nx">killed</span><span class="tok-w"> </span><span class="tok-o">||</span>
+<span class="tok-w">        </span><span class="tok-nx">g</span><span class="tok-p">.</span><span class="tok-nx">app</span><span class="tok-p">.</span><span class="tok-nx">restarting</span><span class="tok-w"> </span><span class="tok-o">||</span>
+<span class="tok-w">        </span><span class="tok-nx">g</span><span class="tok-p">.</span><span class="tok-nx">app</span><span class="tok-p">.</span><span class="tok-nx">reverting</span>
+<span class="tok-w">    </span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-k">return</span><span class="tok-p">;</span>
+<span class="tok-w">    </span><span class="tok-p">}</span>
+
+<span class="tok-w">    </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">idle_checking</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-kc">true</span><span class="tok-p">;</span>
+<span class="tok-w">    </span><span class="tok-k">try</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">onIdlePromise</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-ow">new</span><span class="tok-w"> </span><span class="tok-nb">Promise</span><span class="tok-p">((</span><span class="tok-nx">resolve</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">=&gt;</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">            </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">resolveOnIdle</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-nx">resolve</span><span class="tok-p">;</span>
+<span class="tok-w">        </span><span class="tok-p">});</span>
+
+<span class="tok-w">        </span><span class="tok-c1">// Preserve the existing scan logic.</span>
+<span class="tok-w">    </span><span class="tok-p">}</span><span class="tok-w"> </span><span class="tok-k">catch</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-nx">exception</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-nx">g</span><span class="tok-p">.</span><span class="tok-nx">es_exception</span><span class="tok-p">(</span><span class="tok-nx">exception</span><span class="tok-p">);</span>
+<span class="tok-w">    </span><span class="tok-p">}</span><span class="tok-w"> </span><span class="tok-k">finally</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">idle_checking</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-kc">false</span><span class="tok-p">;</span>
+<span class="tok-w">        </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">resolveOnIdle</span><span class="tok-p">();</span>
+<span class="tok-w">    </span><span class="tok-p">}</span>
+<span class="tok-p">}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Remove the old final <code>resolveOnIdle()</code> at approximately line 242 so that completion is handled consistently in <code>finally</code>.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_existing_behavior_to_preserve">Existing behavior to preserve</h4>
+<div class="ulist">
+<ul>
+<li>
+<p>Acquire the self-lock first, then replace <code>onIdlePromise</code> <strong>inside the <code>try</code> block</strong>. If promise creation were to fail, <code>finally</code> would still release the lock.</p>
+</li>
+<li>
+<p>Keep the early <code>resolveOnIdle()</code> in <code>idle_check_leo_file()</code> at approximately line 343. It prevents a deadlock before <code>revertCommander</code>.</p>
+</li>
+<li>
+<p>The additional <code>resolveOnIdle()</code> in <code>finally</code> is an idempotent fallback; resolving an already-resolved Promise is harmless.</p>
+</li>
+<li>
+<p>When the self-lock causes an early return, do not replace <code>onIdlePromise</code>. File commands awaiting it will still wait for the currently running scan, whose <code>finally</code> block resolves it.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_expected_result">Expected result</h4>
+<div class="paragraph">
+<p>CPU usage should change from continuously high to short, periodic activity that ends when each scan completes.</p>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_change_2_merge_three_logical_stat_operations_into_one">Change 2: Merge three logical stat operations into one</h3>
+<div class="sect3">
+<h4 id="_what_2">What</h4>
+<div class="paragraph">
+<p>Use the <code>FileStat</code> returned by <code>os_path_exists()</code> to obtain existence, file type, and modification time in one logical filesystem operation. Replace the separate <code>os_path_exists()</code>, <code>os_path_isdir()</code>, and <code>get_mtime()</code> calls in <code>has_changed()</code>.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_why_2">Why</h4>
+<div class="paragraph">
+<p>Each file currently requires three logical stat operations:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>os_path_exists()</code> — <code>src/core/leoGlobals.ts:4492</code></p>
+</li>
+<li>
+<p><code>os_path_isdir()</code> — <code>src/core/leoGlobals.ts:4631</code></p>
+</li>
+<li>
+<p><code>get_mtime()</code> — <code>src/core/leoGlobals.ts:4578</code></p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Each logical operation can itself involve several File System Access API promises. Reducing three logical operations to one should reduce filesystem IPC round-trips by roughly a factor of three for this part of each scan.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_where_2">Where</h4>
+<div class="ulist">
+<ul>
+<li>
+<p>Full <code>has_changed()</code> scope: <code>src/core/leoExternalFiles.ts:910-953</code></p>
+</li>
+<li>
+<p>Lines primarily affected by this change: approximately <code>914-938</code></p>
+</li>
+<li>
+<p><code>FileStat</code> shape: <code>src/types.ts:106-111</code></p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_critical_requirement_mtime_units_and_missing_values">Critical requirement: mtime units and missing values</h4>
+<div class="ulist">
+<ul>
+<li>
+<p><code>os_path_getmtime()</code> returns <strong>seconds</strong> by calculating <code>w_stats.mtime / 1000</code>.</p>
+</li>
+<li>
+<p><code>os_path_exists()</code> returns the raw <code>FileStat.mtime</code> in <strong>milliseconds</strong>, originating from <code>file.lastModified</code> in <code>src/workspace.ts:146</code>.</p>
+</li>
+<li>
+<p><code>FileStat.mtime</code> is optional (<code>src/types.ts:109</code>), and the project enables TypeScript strict mode (<code>tsconfig.json:22</code>).</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Use a guarded conversion that exactly mirrors <code>os_path_getmtime()&#8217;s `if (!w_stats.mtime) return 0</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="pygments highlight"><code data-lang="html"><span></span>const new_time = w_exists.mtime ? w_exists.mtime / 1000 : 0;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>After merging, mtime must be in the same seconds unit as the value stored by <code>get_time()</code>. Missing the <code>/1000</code> conversion would make mtimes appear different on every scan, causing unnecessary checksum calculations and potentially repeated <code>refreshFromDisk()</code> calls.</p>
+</div>
+<div class="paragraph">
+<p>The missing-mtime guard is defensive and preserves existing semantics. It is not a confirmed production fault: <code>workspace.fs.stat()</code> currently always supplies <code>file.lastModified</code> for files, and only directories omit mtime; directories are already rejected before this comparison.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_existing_branches_to_preserve">Existing branches to preserve</h4>
+<div class="paragraph">
+<p>Keep the following behavior unchanged while merging the stat calls:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Missing path returns <code>false</code> (<code>leoExternalFiles.ts:914-917</code>).</p>
+</li>
+<li>
+<p>Directory paths return <code>false</code> (<code>:918-921</code>).</p>
+</li>
+<li>
+<p>The <code>.db</code> temporary fix returns <code>false</code> (<code>:923-926</code>).</p>
+</li>
+<li>
+<p>First observation initializes the timestamp and returns <code>false</code> (<code>:930-936</code>).</p>
+</li>
+<li>
+<p>Equal mtimes return <code>false</code> (<code>:937-939</code>).</p>
+</li>
+<li>
+<p>Changed mtimes still require checksum confirmation (<code>:940-953</code>).</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_expected_result_2">Expected result</h4>
+<div class="paragraph">
+<p>Each polling round should complete faster and produce lower CPU usage without changing the existing "mtime changed, then confirm with checksum" decision logic.</p>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_change_3_conditional_lower_the_polling_frequency_from_1000_ms_to_3000_ms">Change 3 (conditional): Lower the polling frequency from 1000 ms to 3000 ms</h3>
+<div class="sect3">
+<h4 id="_status_optional_apply_only_after_measuring_change_2">Status: optional — apply only after measuring Change 2</h4>
+<div class="paragraph">
+<p>Do <strong>not</strong> apply this change by default. Keep the existing 1000 ms delay unless measurement after Change 1 and Change 2 shows that a single scan still takes about one second or longer.</p>
+</div>
+<div class="paragraph">
+<p>Polling frequency is not the root cause. Change 1 removes the overlapping scans, and Change 2 reduces the cost of each scan. With those two in place, a one-second interval normally produces only short periodic pulses, and keeping it preserves faster detection of external edits.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_timing_analysis_why_detection_latency_is_2_the_delay">Timing analysis: why detection latency is 2 × the delay</h4>
+<div class="paragraph">
+<p>Two separate mechanisms double the effective scan interval:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><code>IdleTime.at_idle_time()</code> (<code>src/core/idle_time.ts:108-127</code>) calls the handler only on every second timer tick. One tick waits <code>delay</code>; the intermediate tick uses <code>0</code> and only toggles <code>waiting_for_idle</code> without calling the handler. The handler — and therefore <code>on_idle()</code> — runs once per <code>delay</code>.</p>
+</li>
+<li>
+<p>Inside <code>on_idle()</code>, the <code>if / else if / else</code> branches (<code>src/core/leoExternalFiles.ts:218-242</code>) are mutually exclusive: one callback performs only one action. With a single commander and no open-with files, one tick populates the queues and the next tick performs the scan. The scan interval is therefore <strong>2 × delay</strong>.</p>
+</li>
+</ol>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 10%;">
+<col style="width: 26%;">
+<col style="width: 21%;">
+<col style="width: 43%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">delay</th>
+<th class="tableblock halign-left valign-top">on_idle interval</th>
+<th class="tableblock halign-left valign-top">scan interval</th>
+<th class="tableblock halign-left valign-top">detection latency (normal)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1000 ms (current)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1 s</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2 s</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1–2 s</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">3000 ms (proposed)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">3 s</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">6 s</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">3–6 s</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>These figures assume one commander and no open-with files. More commanders, or an in-progress scan that causes the self-lock to skip ticks, increase the interval further.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_decision_rule">Decision rule</h4>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>After Change 1 and Change 2, measure the duration of a single scan.</p>
+</li>
+<li>
+<p>If a scan reliably completes well under one second, <strong>keep 1000 ms</strong>. Detection stays in the 1–2 s range and the CPU pulses are already short.</p>
+</li>
+<li>
+<p>Only if a single scan still takes about one second or longer, apply the change below to leave idle headroom between scans.</p>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_what_if_applied">What (if applied)</h4>
+<div class="paragraph">
+<p>Add an <code>IDLE_TIME_DELAY</code> constant with a value of <code>3000</code> in <code>src/constants.ts</code>, and use it when starting <code>IdleTimeManager</code> instead of the hardcoded <code>1000</code> value.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_where_if_applied">Where (if applied)</h4>
+<div class="ulist">
+<ul>
+<li>
+<p>Add the constant in <code>src/constants.ts</code> alongside the other timing constants.</p>
+</li>
+<li>
+<p>Replace the delay at <code>src/core/leoApp.ts:161</code> with <code>Constants.IDLE_TIME_DELAY</code>.</p>
+</li>
+<li>
+<p><code>leoApp.ts</code> already imports <code>Constants</code>, so no new import is required.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_side_effect_if_applied">Side effect (if applied)</h4>
+<div class="paragraph">
+<p><code>IdleTimeManager</code> is global, so this delay also affects plugin idle hooks. They will run approximately every three seconds instead of every second. This global impact is another reason to leave the value unchanged unless Change 3 is actually needed. If plugin hooks later prove too slow, <code>ExternalFilesController.on_idle()</code> can receive a dedicated timer; that is outside this minimal fix.</p>
+</div>
+<div class="paragraph">
+<p>Save-time protection is unaffected either way: <code>check_overwrite()</code> calls <code>has_changed()</code> directly and does not depend on this polling interval.</p>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_removed_optimization_fullpath_caching_former_change_2b">Removed optimization: fullPath caching (former Change 2b)</h3>
+<div class="paragraph">
+<p>Do <strong>not</strong> add the proposed local <code>Map&lt;VNode, string&gt;</code> cache for <code>c.fullPath(p)</code> in <code>idle_check_commander()</code>.</p>
+</div>
+<div class="paragraph">
+<p>This removal applies to outlines both with and without clones:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><code>all_unique_positions()</code> yields only the first Position for each VNode and skips subsequent cloned Positions (<code>src/core/leoCommands.ts:1024-1042</code>).</p>
+</li>
+<li>
+<p>Therefore, a scan-local <code>Map&lt;VNode, string&gt;</code> never receives a repeated lookup and has zero cache hits, regardless of whether the outline contains clones.</p>
+</li>
+<li>
+<p>A <code>Position</code>-keyed cache likewise has no repeated Position lookup to reuse within the same scan.</p>
+</li>
+<li>
+<p>Caching across scans would require invalidation for moves, clone changes, ancestor changes, <code>@path</code> edits, and outline reloads. That complexity is not justified by the remaining synchronous path-calculation cost.</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>Under current behavior, a cloned <code>@file</code> node is checked only at its first Position. Preserve this existing clone-scanning behavior; do not change it as part of this CPU fix.</p>
+</div>
+<div class="paragraph">
+<p>If later profiling identifies <code>fullPath()</code> as a significant hotspot, design a separate path-cache solution with explicit invalidation. Do not include it in this minimal CPU fix.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_execution_order_and_verification">Execution order and verification</h3>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 2%;">
+<col style="width: 6%;">
+<col style="width: 92%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Step</th>
+<th class="tableblock halign-left valign-top">Change</th>
+<th class="tableblock halign-left valign-top">Verification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Prevent overlapping scans</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Set <code>check-for-changed-external-files</code> back to <code>True</code>; confirm that CPU no longer stays high or climbs while idle. Activity should appear as short periodic pulses.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Merge stat operations</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Confirm that each pulse becomes shorter or lower, and measure the duration of a single scan to decide whether Change 3 is needed. Files with unchanged mtimes must not trigger checksums or refreshes. Files with changed mtimes but unchanged contents should trigger one checksum, update the stored time, and not refresh.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">3</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Lower polling frequency (conditional)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Apply only if Step 2 shows a single scan still takes about one second or longer. If the delay stays at 1000 ms, confirm an external edit is detected in roughly 1–2 s under normal conditions; if changed to 3000 ms, roughly 3–6 s. Allow longer if a scan is still running or multiple commanders are queued. Confirm that saving still detects external modifications immediately.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Also verify that external-file updates remain silent when <code>raise-file-update-dialogs=False</code>, matching the current leo-editor behavior.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_boundaries">Boundaries</h3>
+<div class="ulist">
+<ul>
+<li>
+<p>Do not change Leo&#8217;s core data structures (VNode, TNode, or Position).</p>
+</li>
+<li>
+<p>Do not change the semantics of <code>fullPath()</code> or <code>getPath()</code>.</p>
+</li>
+<li>
+<p>Do not change the existing mtime-plus-checksum change-detection logic.</p>
+</li>
+<li>
+<p>Do not change the external contract of <code>onIdlePromise</code>.</p>
+</li>
+<li>
+<p>Do not add fullPath caching as part of this fix.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_work_flow">Work Flow</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_npm_start_npm_run_dev">npm start / npm run dev</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="pygments highlight"><code data-lang="json"><span></span><span class="tok-nt">&quot;scripts&quot;</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">  </span><span class="tok-nt">&quot;build&quot;</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">&quot;npm run clean &amp;&amp; webpack --mode=production&quot;</span><span class="tok-p">,</span>
+<span class="tok-w">  </span><span class="tok-nt">&quot;dev&quot;</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">&quot;webpack serve --mode=development&quot;</span><span class="tok-p">,</span>
+<span class="tok-w">  </span><span class="tok-nt">&quot;start&quot;</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">&quot;webpack serve --mode=development --open&quot;</span><span class="tok-p">,</span>
+<span class="tok-w">  </span><span class="tok-nt">&quot;clean&quot;</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">&quot;rimraf dist&quot;</span><span class="tok-p">,</span>
+<span class="tok-w">  </span><span class="tok-nt">&quot;type-check&quot;</span><span class="tok-p">:</span><span class="tok-w"> </span><span class="tok-s2">&quot;tsc --noEmit&quot;</span>
+<span class="tok-p">},</span></code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_webpack">webpack</h3>
+<div class="paragraph">
+<p>src/index.ts</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>entry:  指定为 index.ts</p>
+</li>
+<li>
+<p>output: 输出 dist/bundle.js；生产模式输出 bundle.[contenthash].js</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="pygments highlight"><code data-lang="javascript"><span></span><span class="tok-nx">entry</span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-s1">&#39;./src/index.ts&#39;</span><span class="tok-p">,</span></code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="pygments highlight"><code data-lang="javascript"><span></span><span class="tok-nx">output</span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">    </span><span class="tok-nx">filename</span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-nx">isProd</span><span class="tok-w"> </span><span class="tok-o">?</span><span class="tok-w"> </span><span class="tok-s1">&#39;bundle.[contenthash].js&#39;</span><span class="tok-w"> </span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-s1">&#39;bundle.js&#39;</span><span class="tok-p">,</span>
+<span class="tok-w">    </span><span class="tok-nx">path</span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-nx">path</span><span class="tok-p">.</span><span class="tok-nx">join</span><span class="tok-p">(</span><span class="tok-nx">__dirname</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-s2">&quot;./dist&quot;</span><span class="tok-p">),</span>
+<span class="tok-w">    </span><span class="tok-c1">// libraryTarget: &quot;commonjs&quot;,</span>
+<span class="tok-p">},</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>src/index.html:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>文件里没有 <code>&lt;script src="index.ts"&gt;</code>；</p>
+</li>
+<li>
+<p>它只是 HtmlWebpackPlugin 的 HTML 模板。</p>
+</li>
+<li>
+<p>HtmlWebpackPlugin 自动生成 dist/index.html，并注入 <code>&lt;script defer src="bundle.js"&gt;&lt;/script&gt;</code></p>
+</li>
+<li>
+<p>浏览器加载 bundle.js → 执行 src/index.ts:84  new LeoWebApp()</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="pygments highlight"><code data-lang="javascript"><span></span><span class="tok-ow">new</span><span class="tok-w"> </span><span class="tok-nx">HtmlWebpackPlugin</span><span class="tok-p">({</span>
+<span class="tok-w">    </span><span class="tok-nx">template</span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-s1">&#39;./src/index.html&#39;</span><span class="tok-p">,</span>
+<span class="tok-w">    </span><span class="tok-nx">favicon</span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-s1">&#39;./public/favicon.ico&#39;</span><span class="tok-p">,</span>
+<span class="tok-w">    </span><span class="tok-nx">title</span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-s1">&#39;Leo Web Editor&#39;</span><span class="tok-p">,</span>
+<span class="tok-w">    </span><span class="tok-nx">templateParameters</span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-nx">googleTagId</span><span class="tok-p">,</span>
+<span class="tok-w">    </span><span class="tok-p">},</span>
+<span class="tok-p">}),</span></code></pre>
+</div>
+</div>
+<div class="sidebarblock">
+<div class="content">
+<div class="title">从打包后的 index.html 证实</div>
+<div class="paragraph">
+<p>当前 dist/index.html:19 可见自动注入的带 hash 脚本。
+所以源码 HTML 不写 index.ts，由 Webpack 的 entry + HtmlWebpackPlugin 决定浏览器实际加载哪个 bundle。</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_srcindex_ts">src/index.ts</h3>
+<div class="paragraph">
+<p>run <code>new LeoWebApp()</code> &#8594; <code>await g.app.loadManager.load()</code></p>
+</div>
+<div class="paragraph">
+<p>Now into src/core/leoApp.ts</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_srccoreleoapp_ts_lm_load">src/core/leoApp.ts &#8594; LM.load()</h3>
+<div class="paragraph">
+<p>src/core/leoApp.ts:2647  LM.load() 是启动总入口。
+本流程只关心 LM.load() 里的三行:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>await lm.doPrePluginsInit();</p>
+<div class="ulist">
+<ul>
+<li>
+<p>启动前初始化：设置目录、读全局设置</p>
+</li>
+<li>
+<p>initApp() 创建核心单例(IdleTimeManager/ExternalFilesController)</p>
+</li>
+<li>
+<p>读最近文件、createGui()</p>
+<div class="listingblock">
+<div class="content">
+<pre class="pygments highlight"><code data-lang="javascript"><span></span><span class="tok-k">await</span><span class="tok-w"> </span><span class="tok-nx">lm</span><span class="tok-p">.</span><span class="tok-nx">doPrePluginsInit</span><span class="tok-p">();</span><span class="tok-w"> </span><span class="tok-c1">// This instanciates the LeoUI class.</span></code></pre>
+</div>
+</div>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p>g.app.idleTimeManager.start();</p>
+<div class="ulist">
+<ul>
+<li>
+<p>启动空闲轮询定时器：当前 1000ms，每秒分发一次 idle 回调（Change 3 计划改为 3000ms）</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p>const ok = await lm.doPostPluginsInit();</p>
+<div class="ulist">
+<ul>
+<li>
+<p>加载 outline 文档：loadLocalFile 打开最近文件；</p>
+</li>
+<li>
+<p>没有则 openWorkBook 新建，生成 commander（首次读入 @file）</p>
+</li>
+</ul>
+</div>
+</li>
+</ul>
+</div>
+<div class="sect3">
+<h4 id="_doprepluginsinit">doPrePluginsInit()</h4>
+<div class="paragraph">
+<p>LM.load() 第 2653 行 doPrePluginsInit() → 第 2849 行 await lm.initApp()。</p>
+</div>
+<div class="paragraph">
+<p>关键点：initApp() 在 LM.load() 内部执行，不是 LM.load() 之后才执行。
+“内部”指运行时调用栈，不是源码字面位置：initApp 本身是 LoadManager 的独立方法（leoApp.ts:3099），并没有写在 load() 的 {} 里。</p>
+</div>
+<div class="paragraph">
+<p>调用栈证据：</p>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>load()  (leoApp.ts:2647)
+  → 2653  await lm.doPrePluginsInit()
+      → doPrePluginsInit()  (leoApp.ts:2837)
+          → 2849  await lm.initApp()
+              → 3108  new IdleTimeManager()
+              → 3110  new ExternalFilesController()</pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="pygments highlight"><code data-lang="javascript"><span></span><span class="tok-c1">// Init the app.</span>
+<span class="tok-k">await</span><span class="tok-w"> </span><span class="tok-nx">lm</span><span class="tok-p">.</span><span class="tok-nx">initApp</span><span class="tok-p">();</span><span class="tok-w">  </span><span class="tok-c1">// This instanciates g.app.config.</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>await 会让 load() 在 2653 暂停，直到 doPrePluginsInit() 完成；
+doPrePluginsInit() 又在 2849 暂停，直到 initApp() 完成。
+所以 load() 还没走到 2673/2676 时，两个单例已经创建好了。</p>
+</div>
+<div class="paragraph">
+<p>反证:<br>
+2673 的 idleTimeManager.start() 用的正是 initApp() 刚创建的 idleTimeManager；
+如果 initApp() 是在 load() 之后才跑，2673 就没有这个对象。</p>
+</div>
+<div class="sect4">
+<h5 id="_lm_initapp">LM.initApp</h5>
+<div class="listingblock">
+<div class="content">
+<pre class="pygments highlight"><code data-lang="javascript"><span></span><span class="tok-kr">public</span><span class="tok-w"> </span><span class="tok-k">async</span><span class="tok-w"> </span><span class="tok-nx">initApp</span><span class="tok-p">(</span><span class="tok-nx">verbose</span><span class="tok-o">?:</span><span class="tok-w"> </span><span class="tok-kr">boolean</span><span class="tok-p">)</span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-nb">Promise</span><span class="tok-o">&lt;</span><span class="tok-nx">unknown</span><span class="tok-o">&gt;</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">    </span><span class="tok-c1">// Can be done early. Uses only g.app.loadDir &amp; g.app.homeDir.</span>
+<span class="tok-w">    </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">createAllImporterData</span><span class="tok-p">();</span>
+<span class="tok-w">    </span><span class="tok-nx">g</span><span class="tok-p">.</span><span class="tok-nx">assert</span><span class="tok-p">(</span><span class="tok-nx">g</span><span class="tok-p">.</span><span class="tok-nx">app</span><span class="tok-p">.</span><span class="tok-nx">loadManager</span><span class="tok-p">);</span>
+<span class="tok-w">    </span><span class="tok-c1">// Make sure we call the new leoPlugins.init top-level function.</span>
+<span class="tok-w">    </span><span class="tok-nx">leoPlugins</span><span class="tok-p">.</span><span class="tok-nx">init</span><span class="tok-p">();</span>
+<span class="tok-w">    </span><span class="tok-c1">// Force the user to set g.app.leoID.</span>
+<span class="tok-w">    </span><span class="tok-k">await</span><span class="tok-w"> </span><span class="tok-nx">g</span><span class="tok-p">.</span><span class="tok-nx">app</span><span class="tok-p">.</span><span class="tok-nx">setLeoID</span><span class="tok-p">(</span><span class="tok-kc">true</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-nx">verbose</span><span class="tok-p">);</span>
+<span class="tok-w">    </span><span class="tok-c1">// w_leoID will at least be &#39;None&#39;.</span>
+
+<span class="tok-w">    </span><span class="tok-nx">g</span><span class="tok-p">.</span><span class="tok-nx">app</span><span class="tok-p">.</span><span class="tok-nx">idleTimeManager</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-ow">new</span><span class="tok-w"> </span><span class="tok-nx">IdleTimeManager</span><span class="tok-p">();</span>
+
+<span class="tok-w">    </span><span class="tok-c1">// g.app.backgroundProcessManager = new leoBackground.BackgroundProcessManager();</span>
+
+<span class="tok-w">    </span><span class="tok-nx">g</span><span class="tok-p">.</span><span class="tok-nx">app</span><span class="tok-p">.</span><span class="tok-nx">externalFilesController</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-ow">new</span><span class="tok-w"> </span><span class="tok-nx">ExternalFilesController</span><span class="tok-p">();</span>
+
+<span class="tok-w">    </span><span class="tok-nx">g</span><span class="tok-p">.</span><span class="tok-nx">app</span><span class="tok-p">.</span><span class="tok-nx">recentFilesManager</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-ow">new</span><span class="tok-w"> </span><span class="tok-nx">RecentFilesManager</span><span class="tok-p">();</span><span class="tok-w"> </span><span class="tok-c1">// ! HANDLED with workspace recent files</span>
+
+<span class="tok-w">    </span><span class="tok-nx">g</span><span class="tok-p">.</span><span class="tok-nx">app</span><span class="tok-p">.</span><span class="tok-nx">config</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-ow">new</span><span class="tok-w"> </span><span class="tok-nx">GlobalConfigManager</span><span class="tok-p">();</span>
+<span class="tok-w">    </span><span class="tok-nx">g</span><span class="tok-p">.</span><span class="tok-nx">app</span><span class="tok-p">.</span><span class="tok-nx">nodeIndices</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-ow">new</span><span class="tok-w"> </span><span class="tok-nx">NodeIndices</span><span class="tok-p">(</span><span class="tok-nx">g</span><span class="tok-p">.</span><span class="tok-nx">app</span><span class="tok-p">.</span><span class="tok-nx">leoID</span><span class="tok-p">);</span>
+
+<span class="tok-w">    </span><span class="tok-nx">g</span><span class="tok-p">.</span><span class="tok-nx">app</span><span class="tok-p">.</span><span class="tok-nx">sessionManager</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-ow">new</span><span class="tok-w"> </span><span class="tok-nx">SessionManager</span><span class="tok-p">();</span><span class="tok-w"> </span><span class="tok-c1">// ! HANDLED with workspace recent files</span>
+
+<span class="tok-w">    </span><span class="tok-c1">// TODO: plugins system ?</span>
+<span class="tok-w">    </span><span class="tok-c1">// Complete the plugins class last.</span>
+<span class="tok-w">    </span><span class="tok-c1">// g.app.pluginsController.finishCreate();</span>
+
+<span class="tok-w">    </span><span class="tok-k">return</span><span class="tok-p">;</span>
+<span class="tok-p">}</span></code></pre>
+</div>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_class_idletimemanager">class IdleTimeManager</h5>
+<div class="paragraph">
+<p>定义了 callback_list</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="pygments highlight"><code data-lang="javascript"><span></span><span class="tok-cm">/**</span>
+<span class="tok-cm"> * Ctor for IdleTimeManager class.</span>
+<span class="tok-cm"> */</span>
+<span class="tok-kr">constructor</span><span class="tok-p">()</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">    </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">callback_list</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-p">[];</span>
+<span class="tok-w">    </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">timer</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-kc">null</span><span class="tok-p">;</span>
+<span class="tok-p">}</span>
+
+<span class="tok-cm">/**</span>
+<span class="tok-cm"> * Add a callback to be called at every idle time.</span>
+<span class="tok-cm"> */</span>
+<span class="tok-kr">public</span><span class="tok-w"> </span><span class="tok-nx">add_callback</span><span class="tok-p">(</span><span class="tok-nx">callback</span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-p">(...</span><span class="tok-nx">args</span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-nx">any</span><span class="tok-p">[])</span><span class="tok-w"> </span><span class="tok-p">=&gt;</span><span class="tok-w"> </span><span class="tok-nx">any</span><span class="tok-p">)</span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-ow">void</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">    </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">callback_list</span><span class="tok-p">.</span><span class="tok-nx">push</span><span class="tok-p">(</span><span class="tok-nx">callback</span><span class="tok-p">);</span>
+<span class="tok-p">}</span></code></pre>
+</div>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_class_externalfilescontroller">class ExternalFilesController</h5>
+<div class="paragraph">
+<p>src/core/leoExternalFiles.ts &#8594; constructor()</p>
+</div>
+<div class="paragraph">
+<p>在构造时注册 on_idle 回调：</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="pygments highlight"><code data-lang="javascript"><span></span><span class="tok-nx">g</span><span class="tok-p">.</span><span class="tok-nx">app</span><span class="tok-p">.</span><span class="tok-nx">idleTimeManager</span><span class="tok-p">.</span><span class="tok-nx">add_callback</span><span class="tok-p">(</span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">on_idle</span><span class="tok-p">.</span><span class="tok-nx">bind</span><span class="tok-p">(</span><span class="tok-k">this</span><span class="tok-p">));</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>这里只做“注册”，还没有开始轮询。</p>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="❗"></i>
+</td>
+<td class="content">
+efc.on_idle &amp; helpers 会在下面的 <code>callback()</code> 时被调用
+</td>
+</tr>
+</table>
+</div>
+<div class="sect5">
+<h6 id="_定时扫描回调">--- 定时扫描回调 ---</h6>
+<div class="paragraph">
+<p>对于 if 条件处理两个队列的解释：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>unchecked_files 为空&#8201;&#8212;&#8201;检查 Open With 临时文件</p>
+</li>
+<li>
+<p>unchecked_commanders 为空</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>某个 idle tick：</p>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>两个队列都为空
+→ 同时重建两个队列</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>下一个 idle tick：</p>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>有 unchecked_files
+→ 全部处理完</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>再下一个 idle tick：</p>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>unchecked_files 为空
+→ 从 unchecked_commanders 弹出一个 commander 扫描</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>两个队列再次为空：</p>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>→ 重新填充</pre>
+</div>
+</div>
+<hr>
+<div class="paragraph">
+<p>src/core/leoCommands.ts:1029  all_unique_positions()</p>
+</div>
+<div class="paragraph">
+<p>src/core/leoExternalFiles.ts:260-261  p.isAnyAtFileNode()</p>
+</div>
+<div class="paragraph">
+<p>在本链中，两者都由 efc.idle_check_commander(c) 直接调用：</p>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>IdleTimeManager.on_idle()                    leoApp.ts:123
+  → callback()                               leoApp.ts:137-139
+    → efc.on_idle()                          leoExternalFiles.ts:192
+      → await this.idle_check_commander(c)   leoExternalFiles.ts:226
+        → c.all_unique_positions()           leoExternalFiles.ts:260
+        → p.isAnyAtFileNode()                leoExternalFiles.ts:261</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>实际代码(leoExternalFiles.ts:260):</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="pygments highlight"><code data-lang="javascript"><span></span><span class="tok-k">for</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-kd">const</span><span class="tok-w"> </span><span class="tok-nx">p</span><span class="tok-w"> </span><span class="tok-k">of</span><span class="tok-w"> </span><span class="tok-nx">c</span><span class="tok-p">.</span><span class="tok-nx">all_unique_positions</span><span class="tok-p">())</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">    </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-o">!</span><span class="tok-nx">p</span><span class="tok-p">.</span><span class="tok-nx">isAnyAtFileNode</span><span class="tok-p">())</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-k">continue</span><span class="tok-p">;</span>
+<span class="tok-w">    </span><span class="tok-p">}</span>
+<span class="tok-w">    </span><span class="tok-p">...</span>
+<span class="tok-p">}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>方法定义位置：</p>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>Commands.all_unique_positions()   leoCommands.ts:1029
+Position.isAnyAtFileNode()        leoNodes.ts:1436
+  └─ 委托给 VNode.isAnyAtFileNode()  leoNodes.ts:3164</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>要点:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>all_unique_positions() 本身不筛选 @file，只 yield 每个 VNode 的第一个 Position；筛选由下一行 p.isAnyAtFileNode() 完成。</p>
+</li>
+<li>
+<p>all_unique_positions() 在项目里还有其他调用点；上面这条链指的是 EXTERNAL_FILE_CPU_FIX_PLAN 中的直接调用者。</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect5">
+<h6 id="_efc_on_idle_helpers">efc.on_idle &amp; helpers</h6>
+<div class="listingblock">
+<div class="content">
+<pre class="pygments highlight"><code data-lang="javascript"><span></span><span class="tok-cm">/**</span>
+<span class="tok-cm"> * Check for changed open-with files and all external files in commanders</span>
+<span class="tok-cm"> * for which @bool check_for_changed_external_file is True.</span>
+<span class="tok-cm"> */</span>
+<span class="tok-kr">public</span><span class="tok-w"> </span><span class="tok-k">async</span><span class="tok-w"> </span><span class="tok-nx">on_idle</span><span class="tok-p">()</span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-nb">Promise</span><span class="tok-o">&lt;</span><span class="tok-ow">void</span><span class="tok-o">&gt;</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">    </span><span class="tok-c1">//</span>
+<span class="tok-w">    </span><span class="tok-c1">// #1240: Note: The &quot;asking&quot; dialog prevents idle time.</span>
+<span class="tok-w">    </span><span class="tok-c1">//</span>
+<span class="tok-w">    </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">files_busy</span><span class="tok-w"> </span><span class="tok-o">||</span><span class="tok-w"> </span><span class="tok-o">!</span><span class="tok-nx">g</span><span class="tok-p">.</span><span class="tok-nx">app</span><span class="tok-w"> </span><span class="tok-o">||</span><span class="tok-w"> </span><span class="tok-nx">g</span><span class="tok-p">.</span><span class="tok-nx">app</span><span class="tok-p">.</span><span class="tok-nx">killed</span><span class="tok-w"> </span><span class="tok-o">||</span><span class="tok-w"> </span><span class="tok-nx">g</span><span class="tok-p">.</span><span class="tok-nx">app</span><span class="tok-p">.</span><span class="tok-nx">restarting</span><span class="tok-w"> </span><span class="tok-o">||</span><span class="tok-w"> </span><span class="tok-nx">g</span><span class="tok-p">.</span><span class="tok-nx">app</span><span class="tok-p">.</span><span class="tok-nx">reverting</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-c1">// #1240.</span>
+<span class="tok-w">        </span><span class="tok-k">return</span><span class="tok-p">;</span>
+<span class="tok-w">    </span><span class="tok-p">}</span>
+
+<span class="tok-w">    </span><span class="tok-c1">// Start by replacing the onIdle Promise</span>
+<span class="tok-w">    </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">onIdlePromise</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-ow">new</span><span class="tok-w"> </span><span class="tok-nb">Promise</span><span class="tok-p">((</span><span class="tok-nx">resolve</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">=&gt;</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">resolveOnIdle</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-nx">resolve</span><span class="tok-p">;</span>
+<span class="tok-w">    </span><span class="tok-p">});</span>
+
+<span class="tok-w">    </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">on_idle_count</span><span class="tok-w"> </span><span class="tok-o">+=</span><span class="tok-w"> </span><span class="tok-mf">1</span><span class="tok-p">;</span>
+<span class="tok-w">    </span><span class="tok-kd">let</span><span class="tok-w"> </span><span class="tok-nx">c</span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-nx">Commands</span><span class="tok-w"> </span><span class="tok-o">|</span><span class="tok-w"> </span><span class="tok-kc">undefined</span><span class="tok-p">;</span>
+<span class="tok-w">    </span><span class="tok-c1">// New in Leo 5.7: always handle delayed requests.</span>
+<span class="tok-w">    </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-nx">g</span><span class="tok-p">.</span><span class="tok-nx">app</span><span class="tok-p">.</span><span class="tok-nx">windowList</span><span class="tok-w"> </span><span class="tok-o">&amp;&amp;</span><span class="tok-w"> </span><span class="tok-nx">g</span><span class="tok-p">.</span><span class="tok-nx">app</span><span class="tok-p">.</span><span class="tok-nx">windowList</span><span class="tok-p">.</span><span class="tok-nx">length</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-c1">// c = g.app.log &amp;&amp; g.app.log?.c; // ? Needed ?</span>
+<span class="tok-w">        </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-nx">c</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">            </span><span class="tok-nx">c</span><span class="tok-p">.</span><span class="tok-nx">outerUpdate</span><span class="tok-p">();</span>
+<span class="tok-w">        </span><span class="tok-p">}</span>
+<span class="tok-w">    </span><span class="tok-p">}</span>
+<span class="tok-w">    </span><span class="tok-c1">// Fix #262: Improve performance when @bool check-for-changed-external-files is True.</span>
+<span class="tok-w">    </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">unchecked_files</span><span class="tok-w"> </span><span class="tok-o">&amp;&amp;</span><span class="tok-w"> </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">unchecked_files</span><span class="tok-p">.</span><span class="tok-nx">length</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-c1">// Check all external files.</span>
+<span class="tok-w">        </span><span class="tok-k">while</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">unchecked_files</span><span class="tok-p">.</span><span class="tok-nx">length</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">            </span><span class="tok-kd">const</span><span class="tok-w"> </span><span class="tok-nx">ef</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">unchecked_files</span><span class="tok-p">.</span><span class="tok-nx">pop</span><span class="tok-p">()</span><span class="tok-o">!</span><span class="tok-p">;</span><span class="tok-w"> </span><span class="tok-c1">// #1959: ensure progress.</span>
+<span class="tok-w">            </span><span class="tok-k">await</span><span class="tok-w"> </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">idle_check_open_with_file</span><span class="tok-p">(</span><span class="tok-nx">c</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-nx">ef</span><span class="tok-p">);</span>
+<span class="tok-w">        </span><span class="tok-p">}</span>
+<span class="tok-w">    </span><span class="tok-p">}</span><span class="tok-w"> </span><span class="tok-k">else</span><span class="tok-w"> </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">unchecked_commanders</span><span class="tok-p">.</span><span class="tok-nx">length</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-c1">// Check the next commander for which</span>
+<span class="tok-w">        </span><span class="tok-c1">// @bool check_for_changed_external_file is True.</span>
+<span class="tok-w">        </span><span class="tok-nx">c</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">unchecked_commanders</span><span class="tok-p">.</span><span class="tok-nx">pop</span><span class="tok-p">();</span>
+<span class="tok-w">        </span><span class="tok-k">await</span><span class="tok-w"> </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">idle_check_commander</span><span class="tok-p">(</span><span class="tok-nx">c</span><span class="tok-o">!</span><span class="tok-p">);</span>
+<span class="tok-w">    </span><span class="tok-p">}</span><span class="tok-w"> </span><span class="tok-k">else</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-c1">// Add all commanders for which</span>
+<span class="tok-w">        </span><span class="tok-c1">// @bool check_for_changed_external_file is True.</span>
+<span class="tok-w">        </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">unchecked_commanders</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-nx">g</span><span class="tok-p">.</span><span class="tok-nx">app</span>
+<span class="tok-w">            </span><span class="tok-p">.</span><span class="tok-nx">commanders</span><span class="tok-p">()</span>
+<span class="tok-w">            </span><span class="tok-p">.</span><span class="tok-nx">filter</span><span class="tok-p">((</span><span class="tok-nx">z</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">=&gt;</span><span class="tok-w"> </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">is_enabled</span><span class="tok-p">(</span><span class="tok-nx">z</span><span class="tok-p">));</span>
+
+<span class="tok-w">        </span><span class="tok-c1">// this.unchecked_files = this.files.filter(z=&gt;z.exists());</span>
+<span class="tok-w">        </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">unchecked_files</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-p">[];</span>
+<span class="tok-w">        </span><span class="tok-k">for</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-kd">const</span><span class="tok-w"> </span><span class="tok-nx">file</span><span class="tok-w"> </span><span class="tok-k">of</span><span class="tok-w"> </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">files</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">            </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-k">await</span><span class="tok-w"> </span><span class="tok-nx">file</span><span class="tok-p">.</span><span class="tok-nx">exists</span><span class="tok-p">())</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">                </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">unchecked_files</span><span class="tok-p">.</span><span class="tok-nx">push</span><span class="tok-p">(</span><span class="tok-nx">file</span><span class="tok-p">);</span>
+<span class="tok-w">            </span><span class="tok-p">}</span>
+<span class="tok-w">        </span><span class="tok-p">}</span>
+<span class="tok-w">    </span><span class="tok-p">}</span>
+<span class="tok-w">    </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">resolveOnIdle</span><span class="tok-p">();</span><span class="tok-w"> </span><span class="tok-c1">// Done!</span>
+<span class="tok-p">}</span>
+<span class="tok-cm">/**</span>
+<span class="tok-cm"> * Check all external files corresponding to @&lt;file&gt; nodes in c for</span>
+<span class="tok-cm"> * changes.</span>
+<span class="tok-cm"> */</span>
+<span class="tok-kr">public</span><span class="tok-w"> </span><span class="tok-k">async</span><span class="tok-w"> </span><span class="tok-nx">idle_check_commander</span><span class="tok-p">(</span><span class="tok-nx">c</span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-nx">Commands</span><span class="tok-p">)</span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-nb">Promise</span><span class="tok-o">&lt;</span><span class="tok-ow">void</span><span class="tok-o">&gt;</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">    </span><span class="tok-c1">// #1240: Check the .leo file itself.</span>
+<span class="tok-w">    </span><span class="tok-k">await</span><span class="tok-w"> </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">idle_check_leo_file</span><span class="tok-p">(</span><span class="tok-nx">c</span><span class="tok-p">);</span>
+<span class="tok-w">    </span><span class="tok-c1">//</span>
+<span class="tok-w">    </span><span class="tok-c1">// #1100: always scan the entire file for @&lt;file&gt; nodes.</span>
+<span class="tok-w">    </span><span class="tok-c1">// #1134: Nested @&lt;file&gt; nodes are no longer valid, but this will do no harm.</span>
+<span class="tok-w">    </span><span class="tok-kd">let</span><span class="tok-w"> </span><span class="tok-nx">changed</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-kc">false</span><span class="tok-p">;</span>
+<span class="tok-w">    </span><span class="tok-kd">let</span><span class="tok-w"> </span><span class="tok-nx">state</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-s1">&#39;no&#39;</span><span class="tok-p">;</span>
+<span class="tok-w">    </span><span class="tok-kd">const</span><span class="tok-w"> </span><span class="tok-nx">old_p</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-nx">c</span><span class="tok-p">.</span><span class="tok-nx">p</span><span class="tok-p">;</span><span class="tok-w">  </span><span class="tok-c1">// To restore selection if refresh option set to yes-all &amp; is descendant of at-file</span>
+<span class="tok-w">    </span><span class="tok-kd">const</span><span class="tok-w"> </span><span class="tok-nx">changed_roots</span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-nb">Set</span><span class="tok-o">&lt;</span><span class="tok-nx">string</span><span class="tok-o">&gt;</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-ow">new</span><span class="tok-w"> </span><span class="tok-nb">Set</span><span class="tok-p">();</span>
+
+<span class="tok-w">    </span><span class="tok-k">for</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-kd">const</span><span class="tok-w"> </span><span class="tok-nx">p</span><span class="tok-w"> </span><span class="tok-k">of</span><span class="tok-w"> </span><span class="tok-nx">c</span><span class="tok-p">.</span><span class="tok-nx">all_unique_positions</span><span class="tok-p">())</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-o">!</span><span class="tok-nx">p</span><span class="tok-p">.</span><span class="tok-nx">isAnyAtFileNode</span><span class="tok-p">())</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">            </span><span class="tok-k">continue</span><span class="tok-p">;</span>
+<span class="tok-w">        </span><span class="tok-p">}</span>
+<span class="tok-w">        </span><span class="tok-kd">const</span><span class="tok-w"> </span><span class="tok-nx">w_path</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-nx">c</span><span class="tok-p">.</span><span class="tok-nx">fullPath</span><span class="tok-p">(</span><span class="tok-nx">p</span><span class="tok-p">);</span>
+<span class="tok-w">        </span><span class="tok-kd">const</span><span class="tok-w"> </span><span class="tok-nx">w_hasChanged</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-k">await</span><span class="tok-w"> </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">has_changed</span><span class="tok-p">(</span><span class="tok-nx">w_path</span><span class="tok-p">);</span>
+<span class="tok-w">        </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-o">!</span><span class="tok-nx">w_hasChanged</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">            </span><span class="tok-k">continue</span><span class="tok-p">;</span>
+<span class="tok-w">        </span><span class="tok-p">}</span>
+<span class="tok-w">        </span><span class="tok-c1">// Prevent further checks for path.</span>
+<span class="tok-w">        </span><span class="tok-k">await</span><span class="tok-w"> </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">set_time</span><span class="tok-p">(</span><span class="tok-nx">w_path</span><span class="tok-p">);</span>
+<span class="tok-w">        </span><span class="tok-c1">// Check file.</span>
+<span class="tok-w">        </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-nx">p</span><span class="tok-p">.</span><span class="tok-nx">isAtAsisFileNode</span><span class="tok-p">()</span><span class="tok-w"> </span><span class="tok-o">||</span><span class="tok-w"> </span><span class="tok-nx">p</span><span class="tok-p">.</span><span class="tok-nx">isAtNoSentFileNode</span><span class="tok-p">())</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">            </span><span class="tok-c1">// #1081: issue a warning.</span>
+<span class="tok-w">            </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">warn</span><span class="tok-p">(</span><span class="tok-nx">c</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-nx">w_path</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-nx">p</span><span class="tok-p">);</span>
+<span class="tok-w">            </span><span class="tok-k">continue</span><span class="tok-p">;</span>
+<span class="tok-w">        </span><span class="tok-p">}</span>
+<span class="tok-w">        </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">([</span><span class="tok-s1">&#39;yes&#39;</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-s1">&#39;no&#39;</span><span class="tok-p">].</span><span class="tok-nx">includes</span><span class="tok-p">(</span><span class="tok-nx">state</span><span class="tok-p">))</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">            </span><span class="tok-nx">state</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-k">await</span><span class="tok-w"> </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">ask</span><span class="tok-p">(</span><span class="tok-nx">c</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-nx">w_path</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-nx">p</span><span class="tok-p">);</span>
+<span class="tok-w">        </span><span class="tok-p">}</span>
+<span class="tok-w">        </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">([</span><span class="tok-s1">&#39;yes&#39;</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-s1">&#39;yes-all&#39;</span><span class="tok-p">].</span><span class="tok-nx">includes</span><span class="tok-p">(</span><span class="tok-nx">state</span><span class="tok-p">))</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">            </span><span class="tok-nx">changed</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-kc">true</span><span class="tok-p">;</span>
+<span class="tok-w">            </span><span class="tok-k">await</span><span class="tok-w"> </span><span class="tok-nx">c</span><span class="tok-p">.</span><span class="tok-nx">refreshFromDisk</span><span class="tok-p">(</span><span class="tok-nx">p</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-kc">false</span><span class="tok-p">);</span>
+<span class="tok-w">            </span><span class="tok-c1">// #4565: set all clones in p&#39;s subtree dirty.</span>
+<span class="tok-w">            </span><span class="tok-k">for</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-kd">const</span><span class="tok-w"> </span><span class="tok-nx">p2</span><span class="tok-w"> </span><span class="tok-k">of</span><span class="tok-w"> </span><span class="tok-nx">p</span><span class="tok-p">.</span><span class="tok-nx">subtree</span><span class="tok-p">())</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">                </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-nx">p2</span><span class="tok-p">.</span><span class="tok-nx">v</span><span class="tok-p">.</span><span class="tok-nx">isCloned</span><span class="tok-p">())</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">                    </span><span class="tok-nx">p2</span><span class="tok-p">.</span><span class="tok-nx">v</span><span class="tok-p">.</span><span class="tok-nx">setDirty</span><span class="tok-p">();</span>
+<span class="tok-w">                </span><span class="tok-p">}</span>
+<span class="tok-w">            </span><span class="tok-p">}</span>
+
+<span class="tok-w">            </span><span class="tok-c1">// #4565: set all ancestor file nodes dirty and redraw.</span>
+<span class="tok-w">            </span><span class="tok-nx">p</span><span class="tok-p">.</span><span class="tok-nx">v</span><span class="tok-p">.</span><span class="tok-nx">setDirty</span><span class="tok-p">();</span>
+<span class="tok-w">            </span><span class="tok-nx">changed_roots</span><span class="tok-p">.</span><span class="tok-nx">add</span><span class="tok-p">(</span><span class="tok-nx">p</span><span class="tok-p">.</span><span class="tok-nx">h</span><span class="tok-p">);</span>
+<span class="tok-w">            </span><span class="tok-kd">const</span><span class="tok-w"> </span><span class="tok-nx">to_do_set</span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-nb">Set</span><span class="tok-o">&lt;</span><span class="tok-nx">VNode</span><span class="tok-o">&gt;</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-ow">new</span><span class="tok-w"> </span><span class="tok-nb">Set</span><span class="tok-p">();</span>
+<span class="tok-w">            </span><span class="tok-k">for</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-kd">const</span><span class="tok-w"> </span><span class="tok-nx">p2</span><span class="tok-w"> </span><span class="tok-k">of</span><span class="tok-w"> </span><span class="tok-nx">c</span><span class="tok-p">.</span><span class="tok-nx">all_positions</span><span class="tok-p">())</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">                </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-nx">p2</span><span class="tok-p">.</span><span class="tok-nx">v</span><span class="tok-p">.</span><span class="tok-nx">isDirty</span><span class="tok-p">())</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">                    </span><span class="tok-nx">to_do_set</span><span class="tok-p">.</span><span class="tok-nx">add</span><span class="tok-p">(</span><span class="tok-nx">p2</span><span class="tok-p">.</span><span class="tok-nx">v</span><span class="tok-p">);</span>
+<span class="tok-w">                </span><span class="tok-p">}</span>
+<span class="tok-w">            </span><span class="tok-p">}</span>
+<span class="tok-w">            </span><span class="tok-nx">p</span><span class="tok-p">.</span><span class="tok-nx">v</span><span class="tok-p">.</span><span class="tok-nx">setAllAncestorAtFileNodesDirty</span><span class="tok-p">(</span><span class="tok-nx">to_do_set</span><span class="tok-p">);</span>
+
+<span class="tok-w">        </span><span class="tok-p">}</span>
+<span class="tok-w">    </span><span class="tok-p">}</span>
+<span class="tok-w">    </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-o">!</span><span class="tok-nx">changed</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-k">return</span><span class="tok-p">;</span>
+<span class="tok-w">    </span><span class="tok-p">}</span>
+
+<span class="tok-w">    </span><span class="tok-c1">// ! LEO-WEB : KEEP SELECTION ON CURRENT NODE IF CHILD OF AT-ANY-FILE REFRESHED !</span>
+<span class="tok-w">    </span><span class="tok-c1">// TODO : Add config option in Leo for this!</span>
+<span class="tok-w">    </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-kc">true</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-nx">c</span><span class="tok-p">.</span><span class="tok-nx">positionExists</span><span class="tok-p">(</span><span class="tok-nx">old_p</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-o">&amp;&amp;</span><span class="tok-w"> </span><span class="tok-nx">c</span><span class="tok-p">.</span><span class="tok-nx">p</span><span class="tok-p">.</span><span class="tok-nx">isAncestorOf</span><span class="tok-p">(</span><span class="tok-nx">old_p</span><span class="tok-p">))</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">            </span><span class="tok-nx">c</span><span class="tok-p">.</span><span class="tok-nx">selectPosition</span><span class="tok-p">(</span><span class="tok-nx">old_p</span><span class="tok-p">);</span>
+<span class="tok-w">        </span><span class="tok-p">}</span>
+<span class="tok-w">    </span><span class="tok-p">}</span>
+<span class="tok-w">    </span><span class="tok-c1">// #4570: Write all update messages here, and only here.</span>
+<span class="tok-w">    </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-o">!</span><span class="tok-nx">g</span><span class="tok-p">.</span><span class="tok-nx">unitTesting</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-k">for</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-kd">const</span><span class="tok-w"> </span><span class="tok-nx">s</span><span class="tok-w"> </span><span class="tok-k">of</span><span class="tok-w"> </span><span class="tok-nb">Array</span><span class="tok-p">.</span><span class="tok-kr">from</span><span class="tok-p">(</span><span class="tok-nx">changed_roots</span><span class="tok-p">).</span><span class="tok-nx">sort</span><span class="tok-p">())</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">            </span><span class="tok-nx">g</span><span class="tok-p">.</span><span class="tok-nx">es_print</span><span class="tok-p">(</span><span class="tok-s1">&#39;update:&#39;</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-nx">s</span><span class="tok-p">);</span>
+<span class="tok-w">        </span><span class="tok-p">}</span>
+<span class="tok-w">    </span><span class="tok-p">}</span>
+<span class="tok-w">    </span><span class="tok-nx">c</span><span class="tok-p">.</span><span class="tok-nx">redraw</span><span class="tok-p">();</span>
+<span class="tok-w">    </span><span class="tok-c1">// ! LEO-WEB : FORCE GUI REFRESH AFTER A refreshFromDisk COMMAND !</span>
+<span class="tok-w">    </span><span class="tok-nx">g</span><span class="tok-p">.</span><span class="tok-nx">app</span><span class="tok-p">.</span><span class="tok-nx">gui</span><span class="tok-p">.</span><span class="tok-nx">fullRefresh</span><span class="tok-p">(</span><span class="tok-kc">true</span><span class="tok-p">);</span>
+
+
+<span class="tok-p">}</span>
+<span class="tok-cm">/**</span>
+<span class="tok-cm"> * Check c&#39;s .leo file for external changes.</span>
+<span class="tok-cm"> */</span>
+<span class="tok-kr">public</span><span class="tok-w"> </span><span class="tok-k">async</span><span class="tok-w"> </span><span class="tok-nx">idle_check_leo_file</span><span class="tok-p">(</span><span class="tok-nx">c</span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-nx">Commands</span><span class="tok-p">)</span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-nb">Promise</span><span class="tok-o">&lt;</span><span class="tok-ow">void</span><span class="tok-o">&gt;</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">    </span><span class="tok-kd">const</span><span class="tok-w"> </span><span class="tok-nx">w_path</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-nx">c</span><span class="tok-p">.</span><span class="tok-nx">fileName</span><span class="tok-p">();</span>
+<span class="tok-w">    </span><span class="tok-kd">const</span><span class="tok-w"> </span><span class="tok-nx">w_hasChanged</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-k">await</span><span class="tok-w"> </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">has_changed</span><span class="tok-p">(</span><span class="tok-nx">w_path</span><span class="tok-p">);</span>
+<span class="tok-w">    </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-o">!</span><span class="tok-nx">w_hasChanged</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-k">return</span><span class="tok-p">;</span>
+<span class="tok-w">    </span><span class="tok-p">}</span>
+<span class="tok-w">    </span><span class="tok-c1">// Always update the path &amp; time to prevent future warnings.</span>
+<span class="tok-w">    </span><span class="tok-k">await</span><span class="tok-w"> </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">set_time</span><span class="tok-p">(</span><span class="tok-nx">w_path</span><span class="tok-p">);</span>
+<span class="tok-w">    </span><span class="tok-c1">// #1888:</span>
+<span class="tok-w">    </span><span class="tok-kd">const</span><span class="tok-w"> </span><span class="tok-nx">val</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-k">await</span><span class="tok-w"> </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">ask</span><span class="tok-p">(</span><span class="tok-nx">c</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-nx">w_path</span><span class="tok-p">);</span>
+<span class="tok-w">    </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">([</span><span class="tok-s1">&#39;yes&#39;</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-s1">&#39;yes-all&#39;</span><span class="tok-p">].</span><span class="tok-nx">includes</span><span class="tok-p">(</span><span class="tok-nx">val</span><span class="tok-p">))</span><span class="tok-w"> </span><span class="tok-p">{</span>
+
+<span class="tok-w">        </span><span class="tok-c1">// ! RESOLVE &quot;onIdlePromise&quot; BECAUSE revertCommander WILL AWAIT IT AND IT WILL BLOCK !</span>
+<span class="tok-w">        </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">resolveOnIdle</span><span class="tok-p">();</span>
+
+<span class="tok-w">        </span><span class="tok-c1">// Do a complete restart of Leo.</span>
+<span class="tok-w">        </span><span class="tok-k">await</span><span class="tok-w"> </span><span class="tok-nx">g</span><span class="tok-p">.</span><span class="tok-nx">app</span><span class="tok-p">.</span><span class="tok-nx">loadManager</span><span class="tok-o">!</span><span class="tok-p">.</span><span class="tok-nx">revertCommander</span><span class="tok-p">(</span><span class="tok-nx">c</span><span class="tok-p">);</span>
+<span class="tok-w">        </span><span class="tok-c1">// ! LEO-WEB : FORCE GUI REFRESH AFTER A Change of opened document!</span>
+<span class="tok-w">        </span><span class="tok-nx">g</span><span class="tok-p">.</span><span class="tok-nx">app</span><span class="tok-p">.</span><span class="tok-nx">gui</span><span class="tok-p">.</span><span class="tok-nx">fullRefresh</span><span class="tok-p">(</span><span class="tok-kc">true</span><span class="tok-p">);</span>
+<span class="tok-w">        </span><span class="tok-nx">g</span><span class="tok-p">.</span><span class="tok-nx">es_print</span><span class="tok-p">(</span><span class="tok-sb">`reloaded </span><span class="tok-si">${</span><span class="tok-nx">w_path</span><span class="tok-si">}</span><span class="tok-sb">`</span><span class="tok-p">);</span>
+<span class="tok-w">        </span><span class="tok-nx">g</span><span class="tok-p">.</span><span class="tok-nx">workspace</span><span class="tok-p">.</span><span class="tok-nx">dialog</span><span class="tok-p">.</span><span class="tok-nx">showToast</span><span class="tok-p">(</span><span class="tok-sb">`Changes to Leo file detected. Reloaded </span><span class="tok-si">${</span><span class="tok-nx">g</span><span class="tok-p">.</span><span class="tok-nx">shortFilename</span><span class="tok-p">(</span><span class="tok-nx">w_path</span><span class="tok-p">)</span><span class="tok-si">}</span><span class="tok-sb">`</span><span class="tok-p">);</span>
+<span class="tok-w">    </span><span class="tok-p">}</span>
+<span class="tok-p">}</span>
+<span class="tok-cm">/**</span>
+<span class="tok-cm"> * Update the open-with node given by ef.</span>
+<span class="tok-cm"> */</span>
+<span class="tok-kr">public</span><span class="tok-w"> </span><span class="tok-k">async</span><span class="tok-w"> </span><span class="tok-nx">idle_check_open_with_file</span><span class="tok-p">(</span>
+<span class="tok-w">    </span><span class="tok-nx">c</span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-nx">Commands</span><span class="tok-w"> </span><span class="tok-o">|</span><span class="tok-w"> </span><span class="tok-kc">undefined</span><span class="tok-p">,</span>
+<span class="tok-w">    </span><span class="tok-nx">ef</span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-nx">ExternalFile</span>
+<span class="tok-p">)</span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-nb">Promise</span><span class="tok-o">&lt;</span><span class="tok-ow">void</span><span class="tok-o">&gt;</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">    </span><span class="tok-nx">g</span><span class="tok-p">.</span><span class="tok-nx">assert</span><span class="tok-p">(</span><span class="tok-nx">ef</span><span class="tok-w"> </span><span class="tok-ow">instanceof</span><span class="tok-w"> </span><span class="tok-nx">ExternalFile</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-nx">ef</span><span class="tok-p">.</span><span class="tok-nx">toString</span><span class="tok-p">());</span>
+<span class="tok-w">    </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-o">!</span><span class="tok-nx">ef</span><span class="tok-p">.</span><span class="tok-nx">path</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-k">return</span><span class="tok-p">;</span>
+<span class="tok-w">    </span><span class="tok-p">}</span>
+<span class="tok-w">    </span><span class="tok-kd">const</span><span class="tok-w"> </span><span class="tok-nx">w_exists</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-k">await</span><span class="tok-w"> </span><span class="tok-nx">g</span><span class="tok-p">.</span><span class="tok-nx">os_path_exists</span><span class="tok-p">(</span><span class="tok-nx">ef</span><span class="tok-p">.</span><span class="tok-nx">path</span><span class="tok-p">);</span>
+<span class="tok-w">    </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-o">!</span><span class="tok-nx">w_exists</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-k">return</span><span class="tok-p">;</span>
+<span class="tok-w">    </span><span class="tok-p">}</span>
+<span class="tok-w">    </span><span class="tok-kd">const</span><span class="tok-w"> </span><span class="tok-nx">time</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-k">await</span><span class="tok-w"> </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">get_mtime</span><span class="tok-p">(</span><span class="tok-nx">ef</span><span class="tok-p">.</span><span class="tok-nx">path</span><span class="tok-p">);</span>
+<span class="tok-w">    </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-o">!</span><span class="tok-nx">time</span><span class="tok-w"> </span><span class="tok-o">||</span><span class="tok-w"> </span><span class="tok-nx">time</span><span class="tok-w"> </span><span class="tok-o">===</span><span class="tok-w"> </span><span class="tok-nx">ef</span><span class="tok-p">.</span><span class="tok-nx">time</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-k">return</span><span class="tok-p">;</span>
+<span class="tok-w">    </span><span class="tok-p">}</span>
+<span class="tok-w">    </span><span class="tok-c1">// Inhibit endless dialog loop.</span>
+<span class="tok-w">    </span><span class="tok-nx">ef</span><span class="tok-p">.</span><span class="tok-nx">time</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-nx">time</span><span class="tok-p">;</span>
+<span class="tok-w">    </span><span class="tok-c1">// #1888: Handle all possible user responses to this.ask.</span>
+<span class="tok-w">    </span><span class="tok-kd">const</span><span class="tok-w"> </span><span class="tok-nx">val</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-k">await</span><span class="tok-w"> </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">ask</span><span class="tok-p">(</span><span class="tok-nx">c</span><span class="tok-o">!</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-nx">ef</span><span class="tok-p">.</span><span class="tok-nx">path</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-nx">ef</span><span class="tok-p">.</span><span class="tok-nx">p</span><span class="tok-w"> </span><span class="tok-kr">as</span><span class="tok-w"> </span><span class="tok-nx">Position</span><span class="tok-p">).</span><span class="tok-nx">copy</span><span class="tok-p">());</span>
+<span class="tok-w">    </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-nx">val</span><span class="tok-w"> </span><span class="tok-o">===</span><span class="tok-w"> </span><span class="tok-s1">&#39;yes-all&#39;</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-k">for</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-kd">const</span><span class="tok-w"> </span><span class="tok-nx">ef</span><span class="tok-w"> </span><span class="tok-k">of</span><span class="tok-w"> </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">unchecked_files</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">            </span><span class="tok-k">await</span><span class="tok-w"> </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">update_open_with_node</span><span class="tok-p">(</span><span class="tok-nx">ef</span><span class="tok-p">);</span>
+<span class="tok-w">        </span><span class="tok-p">}</span>
+<span class="tok-w">        </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">unchecked_files</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-p">[];</span>
+<span class="tok-w">    </span><span class="tok-p">}</span><span class="tok-w"> </span><span class="tok-k">else</span><span class="tok-w"> </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-nx">val</span><span class="tok-w"> </span><span class="tok-o">===</span><span class="tok-w"> </span><span class="tok-s1">&#39;no-all&#39;</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">unchecked_files</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-p">[];</span>
+<span class="tok-w">    </span><span class="tok-p">}</span><span class="tok-w"> </span><span class="tok-k">else</span><span class="tok-w"> </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-nx">val</span><span class="tok-w"> </span><span class="tok-o">===</span><span class="tok-w"> </span><span class="tok-s1">&#39;yes&#39;</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-k">await</span><span class="tok-w"> </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">update_open_with_node</span><span class="tok-p">(</span><span class="tok-nx">ef</span><span class="tok-p">);</span>
+<span class="tok-w">    </span><span class="tok-p">}</span><span class="tok-w"> </span><span class="tok-k">else</span><span class="tok-w"> </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-nx">val</span><span class="tok-w"> </span><span class="tok-o">===</span><span class="tok-w"> </span><span class="tok-s1">&#39;no&#39;</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-c1">// pass</span>
+<span class="tok-w">    </span><span class="tok-p">}</span>
+<span class="tok-p">}</span>
+<span class="tok-cm">/**</span>
+<span class="tok-cm"> * Update the body text of ef.p to the contents of ef.path.</span>
+<span class="tok-cm"> */</span>
+<span class="tok-kr">public</span><span class="tok-w"> </span><span class="tok-k">async</span><span class="tok-w"> </span><span class="tok-nx">update_open_with_node</span><span class="tok-p">(</span><span class="tok-nx">ef</span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-nx">ExternalFile</span><span class="tok-p">)</span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-nb">Promise</span><span class="tok-o">&lt;</span><span class="tok-ow">void</span><span class="tok-o">&gt;</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">    </span><span class="tok-nx">g</span><span class="tok-p">.</span><span class="tok-nx">assert</span><span class="tok-p">(</span><span class="tok-nx">ef</span><span class="tok-w"> </span><span class="tok-ow">instanceof</span><span class="tok-w"> </span><span class="tok-nx">ExternalFile</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-nx">ef</span><span class="tok-p">.</span><span class="tok-nx">toString</span><span class="tok-p">());</span>
+<span class="tok-w">    </span><span class="tok-kd">const</span><span class="tok-w"> </span><span class="tok-nx">c</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-nx">ef</span><span class="tok-p">.</span><span class="tok-nx">c</span><span class="tok-p">;</span>
+<span class="tok-w">    </span><span class="tok-kd">const</span><span class="tok-w"> </span><span class="tok-nx">p</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-nx">ef</span><span class="tok-p">.</span><span class="tok-nx">p</span><span class="tok-w"> </span><span class="tok-kr">as</span><span class="tok-w"> </span><span class="tok-nx">Position</span><span class="tok-p">).</span><span class="tok-nx">copy</span><span class="tok-p">();</span>
+<span class="tok-w">    </span><span class="tok-nx">g</span><span class="tok-p">.</span><span class="tok-nx">blue</span><span class="tok-p">(</span><span class="tok-sb">`updated </span><span class="tok-si">${</span><span class="tok-nx">p</span><span class="tok-p">.</span><span class="tok-nx">h</span><span class="tok-si">}</span><span class="tok-sb">`</span><span class="tok-p">);</span>
+<span class="tok-w">    </span><span class="tok-kd">let</span><span class="tok-w"> </span><span class="tok-p">[</span><span class="tok-nx">s</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-nx">e</span><span class="tok-p">]</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-k">await</span><span class="tok-w"> </span><span class="tok-nx">g</span><span class="tok-p">.</span><span class="tok-nx">readFileIntoString</span><span class="tok-p">(</span><span class="tok-nx">ef</span><span class="tok-p">.</span><span class="tok-nx">path</span><span class="tok-p">);</span>
+<span class="tok-w">    </span><span class="tok-nx">p</span><span class="tok-p">.</span><span class="tok-nx">b</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-nx">s</span><span class="tok-o">!</span><span class="tok-p">;</span>
+<span class="tok-w">    </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-nx">c</span><span class="tok-p">.</span><span class="tok-nx">config</span><span class="tok-p">.</span><span class="tok-nx">getBool</span><span class="tok-p">(</span><span class="tok-s1">&#39;open-with-goto-node-on-update&#39;</span><span class="tok-p">))</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-nx">c</span><span class="tok-p">.</span><span class="tok-nx">selectPosition</span><span class="tok-p">(</span><span class="tok-nx">p</span><span class="tok-p">);</span>
+<span class="tok-w">    </span><span class="tok-p">}</span>
+<span class="tok-w">    </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-nx">c</span><span class="tok-p">.</span><span class="tok-nx">config</span><span class="tok-p">.</span><span class="tok-nx">getBool</span><span class="tok-p">(</span><span class="tok-s1">&#39;open-with-save-on-update&#39;</span><span class="tok-p">))</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-k">await</span><span class="tok-w"> </span><span class="tok-nx">c</span><span class="tok-p">.</span><span class="tok-nx">save</span><span class="tok-p">();</span>
+<span class="tok-w">    </span><span class="tok-p">}</span><span class="tok-w"> </span><span class="tok-k">else</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-nx">p</span><span class="tok-p">.</span><span class="tok-nx">setDirty</span><span class="tok-p">();</span>
+<span class="tok-w">        </span><span class="tok-nx">c</span><span class="tok-p">.</span><span class="tok-nx">setChanged</span><span class="tok-p">();</span>
+<span class="tok-w">    </span><span class="tok-p">}</span>
+<span class="tok-p">}</span></code></pre>
+</div>
+</div>
+</div>
+<div class="sect5">
+<h6 id="_is_enabled_读取外部文件检查开关">is_enabled 读取外部文件检查开关</h6>
+<div class="listingblock">
+<div class="content">
+<pre class="pygments highlight"><code data-lang="javascript"><span></span><span class="tok-cm">/**</span>
+<span class="tok-cm"> * Return the cached @bool check_for_changed_external_file setting.</span>
+<span class="tok-cm"> */</span>
+<span class="tok-kr">public</span><span class="tok-w"> </span><span class="tok-nx">is_enabled</span><span class="tok-p">(</span><span class="tok-nx">c</span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-nx">Commands</span><span class="tok-p">)</span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-kr">boolean</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">    </span><span class="tok-c1">// const checkConfig = g.app.gui.config.checkForChangeExternalFiles;</span>
+<span class="tok-w">    </span><span class="tok-c1">// if (checkConfig) {</span>
+<span class="tok-w">    </span><span class="tok-c1">//     if (checkConfig.toLowerCase().includes(&#39;check&#39;)) {</span>
+<span class="tok-w">    </span><span class="tok-c1">//         return true;</span>
+<span class="tok-w">    </span><span class="tok-c1">//     }</span>
+<span class="tok-w">    </span><span class="tok-c1">//     if (checkConfig.toLowerCase().includes(&#39;ignore&#39;)) {</span>
+<span class="tok-w">    </span><span class="tok-c1">//         return false;</span>
+<span class="tok-w">    </span><span class="tok-c1">//     }</span>
+<span class="tok-w">    </span><span class="tok-c1">// }</span>
+
+<span class="tok-w">    </span><span class="tok-c1">// Else is default from settings</span>
+<span class="tok-w">    </span><span class="tok-kd">const</span><span class="tok-w"> </span><span class="tok-nx">d</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">enabled_d</span><span class="tok-p">;</span>
+<span class="tok-w">    </span><span class="tok-kd">let</span><span class="tok-w"> </span><span class="tok-nx">val</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-nx">d</span><span class="tok-p">.</span><span class="tok-nx">get</span><span class="tok-p">(</span><span class="tok-nx">c</span><span class="tok-p">);</span>
+<span class="tok-w">    </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-nx">val</span><span class="tok-w"> </span><span class="tok-o">==</span><span class="tok-w"> </span><span class="tok-kc">null</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-nx">val</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-nx">c</span><span class="tok-p">.</span><span class="tok-nx">config</span><span class="tok-p">.</span><span class="tok-nx">getBool</span><span class="tok-p">(</span><span class="tok-s1">&#39;check-for-changed-external-files&#39;</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-kc">false</span><span class="tok-p">);</span>
+<span class="tok-w">        </span><span class="tok-nx">d</span><span class="tok-p">.</span><span class="tok-nx">set</span><span class="tok-p">(</span><span class="tok-nx">c</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-nx">val</span><span class="tok-p">);</span>
+<span class="tok-w">    </span><span class="tok-p">}</span>
+<span class="tok-w">    </span><span class="tok-k">return</span><span class="tok-w"> </span><span class="tok-nx">val</span><span class="tok-p">;</span>
+<span class="tok-p">}</span></code></pre>
+</div>
+</div>
+</div>
+<div class="sect5">
+<h6 id="_has_changed_判断文件是否变化">has_changed 判断文件是否变化</h6>
+<div class="paragraph">
+<p>src/core/leoExternalFiles.ts: public async has_changed(p_path)</p>
+</div>
+<div class="paragraph">
+<p>先比 mtime，mtime 不同才算 checksum。</p>
+</div>
+<div class="paragraph">
+<p>Change 2 是“修复后”的目标，不是当前状态：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>当前代码：os_path_exists()、os_path_isdir()、get_mtime() 共 3 次逻辑 stat</p>
+</li>
+<li>
+<p>修复后：合并为 1 次逻辑 stat，复用 os_path_exists() 返回的 FileStat 同时判断存在、目录和 mtime。</p>
+</li>
+<li>
+<p>“1 次”指逻辑 stat，不保证底层 File System Access API 调用次数精确变成 1/3。</p>
+</li>
+<li>
+<p>mtime 必须用 w_exists.mtime ? w_exists.mtime / 1000 : 0 转成秒，否则会每轮误判为已修改。</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect5">
+<h6 id="_efc_has_changed">efc.has_changed</h6>
+<div class="listingblock">
+<div class="content">
+<pre class="pygments highlight"><code data-lang="javascript"><span></span><span class="tok-cm">/**</span>
+<span class="tok-cm"> * Return True if the file at path has changed outside of Leo.</span>
+<span class="tok-cm"> */</span>
+<span class="tok-kr">public</span><span class="tok-w"> </span><span class="tok-k">async</span><span class="tok-w"> </span><span class="tok-nx">has_changed</span><span class="tok-p">(</span><span class="tok-nx">p_path</span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-nx">string</span><span class="tok-p">)</span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-nb">Promise</span><span class="tok-o">&lt;</span><span class="tok-kr">boolean</span><span class="tok-o">&gt;</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">    </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-o">!</span><span class="tok-nx">p_path</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-k">return</span><span class="tok-w"> </span><span class="tok-kc">false</span><span class="tok-p">;</span>
+<span class="tok-w">    </span><span class="tok-p">}</span>
+<span class="tok-w">    </span><span class="tok-kd">const</span><span class="tok-w"> </span><span class="tok-nx">w_exists</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-k">await</span><span class="tok-w"> </span><span class="tok-nx">g</span><span class="tok-p">.</span><span class="tok-nx">os_path_exists</span><span class="tok-p">(</span><span class="tok-nx">p_path</span><span class="tok-p">);</span>
+<span class="tok-w">    </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-o">!</span><span class="tok-nx">w_exists</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-k">return</span><span class="tok-w"> </span><span class="tok-kc">false</span><span class="tok-p">;</span>
+<span class="tok-w">    </span><span class="tok-p">}</span>
+<span class="tok-w">    </span><span class="tok-kd">const</span><span class="tok-w"> </span><span class="tok-nx">w_isDir</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-k">await</span><span class="tok-w"> </span><span class="tok-nx">g</span><span class="tok-p">.</span><span class="tok-nx">os_path_isdir</span><span class="tok-p">(</span><span class="tok-nx">p_path</span><span class="tok-p">);</span>
+<span class="tok-w">    </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-nx">w_isDir</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-k">return</span><span class="tok-w"> </span><span class="tok-kc">false</span><span class="tok-p">;</span>
+<span class="tok-w">    </span><span class="tok-p">}</span>
+
+<span class="tok-w">    </span><span class="tok-c1">// ! TEMP FIX UNTIL https://github.com/leo-editor/leo-editor/pull/3554 IS READY</span>
+<span class="tok-w">    </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-nx">p_path</span><span class="tok-p">.</span><span class="tok-nx">endsWith</span><span class="tok-p">(</span><span class="tok-s1">&#39;.db&#39;</span><span class="tok-p">))</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-k">return</span><span class="tok-w"> </span><span class="tok-kc">false</span><span class="tok-p">;</span>
+<span class="tok-w">    </span><span class="tok-p">}</span>
+
+<span class="tok-w">    </span><span class="tok-c1">//</span>
+<span class="tok-w">    </span><span class="tok-c1">// First, check the modification times.</span>
+<span class="tok-w">    </span><span class="tok-kd">const</span><span class="tok-w"> </span><span class="tok-nx">old_time</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">get_time</span><span class="tok-p">(</span><span class="tok-nx">p_path</span><span class="tok-p">);</span>
+<span class="tok-w">    </span><span class="tok-kd">const</span><span class="tok-w"> </span><span class="tok-nx">new_time</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-k">await</span><span class="tok-w"> </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">get_mtime</span><span class="tok-p">(</span><span class="tok-nx">p_path</span><span class="tok-p">);</span>
+<span class="tok-w">    </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-o">!</span><span class="tok-nx">old_time</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-c1">// Initialize.</span>
+<span class="tok-w">        </span><span class="tok-k">await</span><span class="tok-w"> </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">set_time</span><span class="tok-p">(</span><span class="tok-nx">p_path</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-nx">new_time</span><span class="tok-p">);</span>
+<span class="tok-w">        </span><span class="tok-k">return</span><span class="tok-w"> </span><span class="tok-kc">false</span><span class="tok-p">;</span>
+<span class="tok-w">    </span><span class="tok-p">}</span>
+<span class="tok-w">    </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-nx">old_time</span><span class="tok-w"> </span><span class="tok-o">===</span><span class="tok-w"> </span><span class="tok-nx">new_time</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-k">return</span><span class="tok-w"> </span><span class="tok-kc">false</span><span class="tok-p">;</span>
+<span class="tok-w">    </span><span class="tok-p">}</span>
+<span class="tok-w">    </span><span class="tok-c1">//</span>
+<span class="tok-w">    </span><span class="tok-c1">// Check the checksums *only* if the mod times don&#39;t match.</span>
+<span class="tok-w">    </span><span class="tok-kd">const</span><span class="tok-w"> </span><span class="tok-nx">old_sum</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">checksum_d</span><span class="tok-p">[</span><span class="tok-nx">p_path</span><span class="tok-p">];</span>
+<span class="tok-w">    </span><span class="tok-kd">const</span><span class="tok-w"> </span><span class="tok-nx">new_sum</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-k">await</span><span class="tok-w"> </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">checksum</span><span class="tok-p">(</span><span class="tok-nx">p_path</span><span class="tok-p">);</span>
+<span class="tok-w">    </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-nx">new_sum</span><span class="tok-w"> </span><span class="tok-o">===</span><span class="tok-w"> </span><span class="tok-nx">old_sum</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-c1">// The modtime changed, but it&#39;s contents didn&#39;t.</span>
+<span class="tok-w">        </span><span class="tok-c1">// Update the time, so we don&#39;t keep checking the checksums.</span>
+<span class="tok-w">        </span><span class="tok-c1">// Return false so we don&#39;t prompt the user for an update.</span>
+<span class="tok-w">        </span><span class="tok-k">await</span><span class="tok-w"> </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">set_time</span><span class="tok-p">(</span><span class="tok-nx">p_path</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-nx">new_time</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-kc">true</span><span class="tok-p">);</span>
+<span class="tok-w">        </span><span class="tok-k">return</span><span class="tok-w"> </span><span class="tok-kc">false</span><span class="tok-p">;</span>
+<span class="tok-w">    </span><span class="tok-p">}</span>
+<span class="tok-w">    </span><span class="tok-c1">// The file has really changed.</span>
+<span class="tok-w">    </span><span class="tok-nx">g</span><span class="tok-p">.</span><span class="tok-nx">assert</span><span class="tok-p">(</span><span class="tok-nx">old_time</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-nx">p_path</span><span class="tok-p">);</span>
+<span class="tok-w">    </span><span class="tok-k">return</span><span class="tok-w"> </span><span class="tok-kc">true</span><span class="tok-p">;</span>
+<span class="tok-p">}</span></code></pre>
+</div>
+</div>
+</div>
+<div class="sect5">
+<h6 id="_refreshfromdisk_刷新节点内容">refreshFromDisk 刷新节点内容</h6>
+<div class="paragraph">
+<p>src/commands/commanderFileCommands.ts:433  refreshFromDisk()</p>
+</div>
+<div class="paragraph">
+<p>在 EXTERNAL_FILE_CPU_FIX_PLAN 这条链里，调用者是：
+  leoExternalFiles.ts:282  efc.idle_check_commander()
+    → has_changed() 返回 true
+    → leoExternalFiles.ts:278  ask() 返回 'yes' / 'yes-all'
+    → leoExternalFiles.ts:282  await c.refreshFromDisk(p, false)</p>
+</div>
+<div class="paragraph">
+<p>at.readFileAtPosition(p) 真正把外部文件内容读入节点。</p>
+</div>
+<div class="paragraph">
+<p>本链以外还有调用点：editFileCommands.ts:866/876（用户命令）、leoApp.ts:3448（initWrapperLeoFile 创建 @file 包装节点）。</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="pygments highlight"><code data-lang="javascript"><span></span><span class="tok-c1">// refresh_pattern = re.compile(r&#39;^(@[\w-]+)&#39;)</span>
+
+<span class="tok-err">@</span><span class="tok-nx">commander_command</span><span class="tok-p">(</span>
+<span class="tok-w">    </span><span class="tok-s1">&#39;refresh-from-disk&#39;</span><span class="tok-p">,</span>
+<span class="tok-w">    </span><span class="tok-s1">&#39;Refresh an @&lt;file&gt; node from disk.&#39;</span>
+<span class="tok-p">)</span>
+<span class="tok-kr">public</span><span class="tok-w"> </span><span class="tok-k">async</span><span class="tok-w"> </span><span class="tok-nx">refreshFromDisk</span><span class="tok-p">(</span>
+<span class="tok-w">    </span><span class="tok-k">this</span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-nx">Commands</span><span class="tok-p">,</span>
+<span class="tok-w">    </span><span class="tok-nx">p</span><span class="tok-o">?:</span><span class="tok-w"> </span><span class="tok-nx">Position</span><span class="tok-p">,</span>
+<span class="tok-w">    </span><span class="tok-nx">silent</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-kc">true</span><span class="tok-w">  </span><span class="tok-c1">// No longer used.</span>
+<span class="tok-p">)</span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-nb">Promise</span><span class="tok-o">&lt;</span><span class="tok-ow">void</span><span class="tok-o">&gt;</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">    </span><span class="tok-kd">const</span><span class="tok-w"> </span><span class="tok-nx">c</span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-nx">Commands</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-k">this</span><span class="tok-p">;</span>
+<span class="tok-w">    </span><span class="tok-kd">const</span><span class="tok-w"> </span><span class="tok-nx">at</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-nx">c</span><span class="tok-p">.</span><span class="tok-nx">atFileCommands</span><span class="tok-p">;</span>
+<span class="tok-w">    </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-o">!</span><span class="tok-nx">p</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-nx">p</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-nx">c</span><span class="tok-p">.</span><span class="tok-nx">p</span><span class="tok-p">;</span>
+<span class="tok-w">    </span><span class="tok-p">}</span>
+
+<span class="tok-w">    </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-o">!</span><span class="tok-nx">p</span><span class="tok-p">.</span><span class="tok-nx">isAnyAtFileNode</span><span class="tok-p">())</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-nx">g</span><span class="tok-p">.</span><span class="tok-nx">warning</span><span class="tok-p">(</span><span class="tok-sb">`not an @&lt;file&gt; node: </span><span class="tok-si">${</span><span class="tok-nx">p</span><span class="tok-p">.</span><span class="tok-nx">h</span><span class="tok-si">}</span><span class="tok-sb">`</span><span class="tok-p">);</span>
+<span class="tok-w">        </span><span class="tok-nx">g</span><span class="tok-p">.</span><span class="tok-nx">trace</span><span class="tok-p">(</span><span class="tok-nx">g</span><span class="tok-p">.</span><span class="tok-nx">callers</span><span class="tok-p">());</span>
+<span class="tok-w">        </span><span class="tok-k">return</span><span class="tok-p">;</span>
+<span class="tok-w">    </span><span class="tok-p">}</span>
+
+<span class="tok-w">    </span><span class="tok-nx">at</span><span class="tok-p">.</span><span class="tok-nx">changed_roots</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-p">[];</span><span class="tok-w"> </span><span class="tok-c1">// #4385.</span>
+<span class="tok-w">    </span><span class="tok-kd">const</span><span class="tok-w"> </span><span class="tok-nx">full_path</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-nx">c</span><span class="tok-p">.</span><span class="tok-nx">fullPath</span><span class="tok-p">(</span><span class="tok-nx">p</span><span class="tok-p">);</span>
+<span class="tok-w">    </span><span class="tok-kd">const</span><span class="tok-w"> </span><span class="tok-nx">w_isDir</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-k">await</span><span class="tok-w"> </span><span class="tok-nx">g</span><span class="tok-p">.</span><span class="tok-nx">os_path_isdir</span><span class="tok-p">(</span><span class="tok-nx">full_path</span><span class="tok-p">);</span>
+<span class="tok-w">    </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-nx">w_isDir</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-nx">g</span><span class="tok-p">.</span><span class="tok-nx">warning</span><span class="tok-p">(</span><span class="tok-sb">`not a file: </span><span class="tok-si">${</span><span class="tok-nx">full_path</span><span class="tok-si">}</span><span class="tok-sb">`</span><span class="tok-p">);</span>
+<span class="tok-w">        </span><span class="tok-k">return</span><span class="tok-p">;</span>
+<span class="tok-w">    </span><span class="tok-p">}</span>
+
+<span class="tok-w">    </span><span class="tok-nx">c</span><span class="tok-p">.</span><span class="tok-nx">nodeConflictList</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-p">[];</span>
+<span class="tok-w">    </span><span class="tok-nx">c</span><span class="tok-p">.</span><span class="tok-nx">recreateGnxDict</span><span class="tok-p">();</span>
+
+<span class="tok-w">    </span><span class="tok-c1">// Always clear the `_mod_time` uA *before* reading the file.</span>
+<span class="tok-w">    </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-s1">&#39;_mod_time&#39;</span><span class="tok-w"> </span><span class="tok-ow">in</span><span class="tok-w"> </span><span class="tok-nx">p</span><span class="tok-p">.</span><span class="tok-nx">v</span><span class="tok-p">.</span><span class="tok-nx">u</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-ow">delete</span><span class="tok-w"> </span><span class="tok-nx">p</span><span class="tok-p">.</span><span class="tok-nx">v</span><span class="tok-p">.</span><span class="tok-nx">u</span><span class="tok-p">[</span><span class="tok-s1">&#39;_mod_time&#39;</span><span class="tok-p">];</span>
+<span class="tok-w">    </span><span class="tok-p">}</span>
+
+<span class="tok-w">    </span><span class="tok-k">await</span><span class="tok-w"> </span><span class="tok-nx">at</span><span class="tok-p">.</span><span class="tok-nx">readFileAtPosition</span><span class="tok-p">(</span><span class="tok-nx">p</span><span class="tok-p">);</span><span class="tok-w">  </span><span class="tok-c1">// Leo 6.8.6.</span>
+
+<span class="tok-w">    </span><span class="tok-c1">// #4385: Handle updated @clean nodes.</span>
+<span class="tok-w">    </span><span class="tok-kd">let</span><span class="tok-w"> </span><span class="tok-nx">update_p</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-nx">at</span><span class="tok-p">.</span><span class="tok-nx">clone_all_changed_vnodes</span><span class="tok-p">();</span>
+<span class="tok-w">    </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-nx">update_p</span><span class="tok-w"> </span><span class="tok-o">&amp;&amp;</span><span class="tok-w"> </span><span class="tok-nx">update_p</span><span class="tok-p">.</span><span class="tok-nx">v</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-c1">// Set the current position during initial redraws.</span>
+<span class="tok-w">        </span><span class="tok-nx">c</span><span class="tok-p">.</span><span class="tok-nx">db</span><span class="tok-p">[</span><span class="tok-s1">&#39;current_position&#39;</span><span class="tok-p">]</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-nx">update_p</span><span class="tok-p">.</span><span class="tok-nx">archivedPosition</span><span class="tok-p">()</span>
+<span class="tok-w">            </span><span class="tok-p">.</span><span class="tok-nx">map</span><span class="tok-p">((</span><span class="tok-nx">z</span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-nx">any</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">=&gt;</span><span class="tok-w"> </span><span class="tok-nb">String</span><span class="tok-p">(</span><span class="tok-nx">z</span><span class="tok-p">))</span>
+<span class="tok-w">            </span><span class="tok-p">.</span><span class="tok-nx">join</span><span class="tok-p">(</span><span class="tok-s1">&#39;,&#39;</span><span class="tok-p">);</span>
+<span class="tok-w">        </span><span class="tok-nx">update_p</span><span class="tok-p">.</span><span class="tok-nx">expand</span><span class="tok-p">();</span>
+<span class="tok-w">        </span><span class="tok-nx">c</span><span class="tok-p">.</span><span class="tok-nx">selectPosition</span><span class="tok-p">(</span><span class="tok-nx">update_p</span><span class="tok-p">);</span>
+<span class="tok-w">    </span><span class="tok-p">}</span><span class="tok-w"> </span><span class="tok-k">else</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-nx">update_p</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-nx">p</span><span class="tok-p">;</span><span class="tok-w"> </span><span class="tok-c1">// #4495: Do *not* change the position!</span>
+<span class="tok-w">    </span><span class="tok-p">}</span>
+
+<span class="tok-w">    </span><span class="tok-c1">// Create the &#39;Recovered Nodes&#39; tree.</span>
+<span class="tok-w">    </span><span class="tok-nx">at</span><span class="tok-p">.</span><span class="tok-nx">changed_roots</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-p">[];</span>
+<span class="tok-w">    </span><span class="tok-nx">c</span><span class="tok-p">.</span><span class="tok-nx">fileCommands</span><span class="tok-p">.</span><span class="tok-nx">handleNodeConflicts</span><span class="tok-p">();</span>
+<span class="tok-w">    </span><span class="tok-nx">c</span><span class="tok-p">.</span><span class="tok-nx">setChanged</span><span class="tok-p">();</span>
+<span class="tok-w">    </span><span class="tok-nx">c</span><span class="tok-p">.</span><span class="tok-nx">redraw</span><span class="tok-p">(</span><span class="tok-nx">update_p</span><span class="tok-p">);</span>
+<span class="tok-w">    </span><span class="tok-nx">c</span><span class="tok-p">.</span><span class="tok-nx">undoer</span><span class="tok-p">.</span><span class="tok-nx">clearAndWarn</span><span class="tok-p">(</span><span class="tok-s1">&#39;refresh-from-disk&#39;</span><span class="tok-p">);</span>
+<span class="tok-p">}</span></code></pre>
+</div>
+</div>
+</div>
+<div class="sect5">
+<h6 id="_跨模块调用">跨模块调用</h6>
+<div class="listingblock">
+<div class="content">
+<pre class="pygments highlight"><code data-lang="javascript"><span></span><span class="tok-cm">/**</span>
+<span class="tok-cm"> * A generator return all positions of the outline, in outline order.</span>
+<span class="tok-cm"> * Returns only the first position for each vnode.</span>
+<span class="tok-cm"> */</span>
+<span class="tok-kr">public</span><span class="tok-w"> </span><span class="tok-o">*</span><span class="tok-nx">all_unique_positions</span><span class="tok-p">(</span><span class="tok-nx">copy</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-kc">true</span><span class="tok-p">)</span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-nx">Generator</span><span class="tok-o">&lt;</span><span class="tok-nx">Position</span><span class="tok-o">&gt;</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">    </span><span class="tok-kd">const</span><span class="tok-w"> </span><span class="tok-nx">c</span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-nx">Commands</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-k">this</span><span class="tok-p">;</span>
+<span class="tok-w">    </span><span class="tok-kd">const</span><span class="tok-w"> </span><span class="tok-nx">p</span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-nx">Position</span><span class="tok-w"> </span><span class="tok-o">|</span><span class="tok-w"> </span><span class="tok-kc">undefined</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-nx">c</span><span class="tok-p">.</span><span class="tok-nx">rootPosition</span><span class="tok-p">();</span>
+<span class="tok-w">    </span><span class="tok-kd">const</span><span class="tok-w"> </span><span class="tok-nx">seen</span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-nx">VNode</span><span class="tok-p">[]</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-p">[];</span>
+<span class="tok-w">    </span><span class="tok-k">while</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-nx">p</span><span class="tok-w"> </span><span class="tok-o">&amp;&amp;</span><span class="tok-w"> </span><span class="tok-nx">p</span><span class="tok-p">.</span><span class="tok-nx">__bool__</span><span class="tok-p">())</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-nx">seen</span><span class="tok-p">.</span><span class="tok-nx">includes</span><span class="tok-p">(</span><span class="tok-nx">p</span><span class="tok-p">.</span><span class="tok-nx">v</span><span class="tok-p">))</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">            </span><span class="tok-nx">p</span><span class="tok-p">.</span><span class="tok-nx">moveToNodeAfterTree</span><span class="tok-p">();</span>
+<span class="tok-w">        </span><span class="tok-p">}</span><span class="tok-w"> </span><span class="tok-k">else</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">            </span><span class="tok-nx">seen</span><span class="tok-p">.</span><span class="tok-nx">push</span><span class="tok-p">(</span><span class="tok-nx">p</span><span class="tok-p">.</span><span class="tok-nx">v</span><span class="tok-p">);</span>
+<span class="tok-w">            </span><span class="tok-k">yield</span><span class="tok-w"> </span><span class="tok-nx">copy</span><span class="tok-w"> </span><span class="tok-o">?</span><span class="tok-w"> </span><span class="tok-nx">p</span><span class="tok-p">.</span><span class="tok-nx">copy</span><span class="tok-p">()</span><span class="tok-w"> </span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-nx">p</span><span class="tok-p">;</span>
+<span class="tok-w">            </span><span class="tok-nx">p</span><span class="tok-p">.</span><span class="tok-nx">moveToThreadNext</span><span class="tok-p">();</span>
+<span class="tok-w">        </span><span class="tok-p">}</span>
+<span class="tok-w">    </span><span class="tok-p">}</span>
+<span class="tok-p">}</span>
+
+<span class="tok-c1">// Compatibility with old code...</span>
+<span class="tok-c1">// all_positions_with_unique_vnodes_iter = all_unique_positions</span>
+
+<span class="tok-cm">/**</span>
+<span class="tok-cm"> * Return True if v is any kind of @file or related node.</span>
+<span class="tok-cm"> */</span>
+<span class="tok-kr">public</span><span class="tok-w"> </span><span class="tok-nx">isAnyAtFileNode</span><span class="tok-p">()</span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-kr">boolean</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">    </span><span class="tok-c1">// This routine should be as fast as possible.</span>
+<span class="tok-w">    </span><span class="tok-c1">// It is called once for every VNode when writing a file.</span>
+<span class="tok-w">    </span><span class="tok-kd">const</span><span class="tok-w"> </span><span class="tok-nx">h</span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-nx">string</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">headString</span><span class="tok-p">();</span>
+<span class="tok-w">    </span><span class="tok-k">return</span><span class="tok-w"> </span><span class="tok-o">!!</span><span class="tok-nx">h</span><span class="tok-w"> </span><span class="tok-o">&amp;&amp;</span><span class="tok-w"> </span><span class="tok-nx">h</span><span class="tok-p">.</span><span class="tok-nx">substring</span><span class="tok-p">(</span><span class="tok-mf">0</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-mf">1</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-o">===</span><span class="tok-w"> </span><span class="tok-s1">&#39;@&#39;</span><span class="tok-w"> </span><span class="tok-o">&amp;&amp;</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-o">!!</span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">anyAtFileNodeName</span><span class="tok-p">()</span><span class="tok-w"> </span><span class="tok-o">||</span><span class="tok-w"> </span><span class="tok-o">!!</span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">atLeoNodeName</span><span class="tok-p">());</span>
+<span class="tok-p">}</span>
+
+<span class="tok-kr">public</span><span class="tok-w"> </span><span class="tok-nx">isAnyAtFileNode</span><span class="tok-p">()</span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-kr">boolean</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">    </span><span class="tok-k">return</span><span class="tok-w"> </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">v</span><span class="tok-p">.</span><span class="tok-nx">isAnyAtFileNode</span><span class="tok-p">();</span>
+<span class="tok-p">}</span></code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_g_app_idletimemanager_start">g.app.idleTimeManager.start()</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="pygments highlight"><code data-lang="javascript"><span></span><span class="tok-nx">g</span><span class="tok-p">.</span><span class="tok-nx">app</span><span class="tok-p">.</span><span class="tok-nx">idleTimeManager</span><span class="tok-p">.</span><span class="tok-nx">start</span><span class="tok-p">();</span></code></pre>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_class_idletimemanager_2">class IdleTimeManager</h5>
+<div class="paragraph">
+<p>src/core/leoApp.ts: g.app.idleTimeManager.start();</p>
+</div>
+<div class="paragraph">
+<p>当前实现间隔硬编码 1000ms。</p>
+</div>
+<div class="paragraph">
+<p>Change 3（计划中，尚未实施）：</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>在 src/constants.ts 新增 public static IDLE_TIME_DELAY: number = 3000;（建议放在 REFRESH_DEBOUNCE_DELAY / STATES_DEBOUNCE_DELAY 附近，约 27-28 行）。</p>
+</li>
+<li>
+<p>把 src/core/leoApp.ts:161 的 1000 替换为 Constants.IDLE_TIME_DELAY。</p>
+</li>
+<li>
+<p>leoApp.ts:26 已 import { Constants } from '../constants'，无需新增 import。</p>
+</li>
+</ul>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="❕"></i>
+</td>
+<td class="content">
+<div class="ulist">
+<ul>
+<li>
+<p>这是全局 IdleTimeManager，插件 idle hooks 也会从约 1s 变成约 3s；</p>
+</li>
+<li>
+<p>这是正常检测延迟而非硬上限。</p>
+</li>
+<li>
+<p>保存时 check_overwrite() 直接调 has_changed()，不受此间隔影响。</p>
+</li>
+</ul>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="sect5">
+<h6 id="_itm_start">itm.start</h6>
+<div class="listingblock">
+<div class="content">
+<pre class="pygments highlight"><code data-lang="javascript"><span></span><span class="tok-cm">/**</span>
+<span class="tok-cm"> * Start the idle-time timer.</span>
+<span class="tok-cm"> */</span>
+<span class="tok-kr">public</span><span class="tok-w"> </span><span class="tok-nx">start</span><span class="tok-p">()</span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-ow">void</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">    </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">timer</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-nx">g</span><span class="tok-p">.</span><span class="tok-nx">IdleTime</span><span class="tok-p">(</span>
+<span class="tok-w">        </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">on_idle</span><span class="tok-p">.</span><span class="tok-nx">bind</span><span class="tok-p">(</span><span class="tok-k">this</span><span class="tok-p">),</span>
+<span class="tok-w">        </span><span class="tok-mf">1000</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-c1">// 500, // ! ORIGINAL INTERVAL IS 500 !</span>
+<span class="tok-w">        </span><span class="tok-s1">&#39;IdleTimeManager.on_idle&#39;</span>
+<span class="tok-w">    </span><span class="tok-p">);</span>
+<span class="tok-w">    </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">timer</span><span class="tok-w"> </span><span class="tok-o">&amp;&amp;</span><span class="tok-w"> </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">timer</span><span class="tok-p">.</span><span class="tok-nx">start</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">timer</span><span class="tok-p">.</span><span class="tok-nx">start</span><span class="tok-p">();</span><span class="tok-w"> </span><span class="tok-c1">// this.timer is a idleTimeClass, which can be a dummy object in unit-tests</span>
+<span class="tok-w">    </span><span class="tok-p">}</span>
+<span class="tok-p">}</span></code></pre>
+</div>
+</div>
+</div>
+<div class="sect5">
+<h6 id="_itm_on_idle_每次_idle_tick_分发回调未_await_定时扫描回调">itm.on_idle 每次 idle tick 分发回调（未 await）--- 定时扫描回调</h6>
+<div class="paragraph">
+<p>for (const callback of this.callback_list) { callback(); }</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>本节点位于“后续的增量检查”之后：它不是启动阶段的一次性步骤，而是定时器每次触发后分发回调。</p>
+</li>
+<li>
+<p>efc.on_idle() 是 async，但这里同步调用、不 await → 并发根因。</p>
+</li>
+<li>
+<p>注意：根因在这个调用点，但 Change 1 的修改落点是 07 的 efc.on_idle（加自锁），不是 itm.on_idle。</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="pygments highlight"><code data-lang="javascript"><span></span><span class="tok-c1">// Handle the registered callbacks.</span>
+<span class="tok-k">for</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-kd">const</span><span class="tok-w"> </span><span class="tok-nx">callback</span><span class="tok-w"> </span><span class="tok-k">of</span><span class="tok-w"> </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">callback_list</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">    </span><span class="tok-k">try</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-nx">callback</span><span class="tok-p">();</span>
+<span class="tok-w">    </span><span class="tok-p">}</span><span class="tok-w"> </span><span class="tok-k">catch</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-nx">exception</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-nx">g</span><span class="tok-p">.</span><span class="tok-nx">es_exception</span><span class="tok-p">(</span><span class="tok-nx">exception</span><span class="tok-p">);</span>
+<span class="tok-w">        </span><span class="tok-nx">g</span><span class="tok-p">.</span><span class="tok-nx">es_print</span><span class="tok-p">(</span><span class="tok-sb">`removing callback: </span><span class="tok-si">${</span><span class="tok-nx">callback</span><span class="tok-p">.</span><span class="tok-nx">toString</span><span class="tok-p">()</span><span class="tok-si">}</span><span class="tok-sb">`</span><span class="tok-p">);</span>
+<span class="tok-w">        </span><span class="tok-kd">const</span><span class="tok-w"> </span><span class="tok-nx">index</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">callback_list</span><span class="tok-p">.</span><span class="tok-nx">indexOf</span><span class="tok-p">(</span><span class="tok-nx">callback</span><span class="tok-p">);</span>
+<span class="tok-w">        </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-nx">index</span><span class="tok-w"> </span><span class="tok-o">&gt;</span><span class="tok-w"> </span><span class="tok-o">-</span><span class="tok-mf">1</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">            </span><span class="tok-c1">// only splice array when item is found</span>
+<span class="tok-w">            </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">callback_list</span><span class="tok-p">.</span><span class="tok-nx">splice</span><span class="tok-p">(</span><span class="tok-nx">index</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-mf">1</span><span class="tok-p">);</span><span class="tok-w"> </span><span class="tok-c1">// 2nd parameter means remove one item only</span>
+<span class="tok-w">        </span><span class="tok-p">}</span>
+<span class="tok-w">        </span><span class="tok-c1">// this.callback_list.remove(callback);</span>
+<span class="tok-w">    </span><span class="tok-p">}</span>
+<span class="tok-p">}</span></code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_加载_outline生成_file_节点">加载 outline，生成 @file 节点</h4>
+<div class="listingblock">
+<div class="title">src/core/leoApp.ts:</div>
+<div class="content">
+<pre class="pygments highlight"><code data-lang="javascript"><span></span><span class="tok-k">await</span><span class="tok-w"> </span><span class="tok-nx">c</span><span class="tok-p">.</span><span class="tok-nx">setFileTimeStamp</span><span class="tok-p">(</span><span class="tok-nx">fileName</span><span class="tok-p">);</span><span class="tok-w"> </span><span class="tok-nx">为后续</span><span class="tok-w"> </span><span class="tok-nx">idle</span><span class="tok-w"> </span><span class="tok-nx">轮询种下时间戳</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>所以“加载 @file”= 先生成 VNode，再读磁盘并记录时间戳，
+然后在 --- 定时扫描回调 --- 节点的后续每次 idle tick 的增量检查，那不是第一次读文件。</p>
+</div>
+<div class="sect4">
+<h5 id="_1_const_ok_await_lm_dopostpluginsinit">1. &lt;&lt; const ok = await lm.doPostPluginsInit() &gt;&gt;</h5>
+<div class="paragraph">
+<p>const ok = await lm.doPostPluginsInit(); // loads recent, or, new untitled.</p>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_2_c_await_lm_openwithfilenamefn_g_app_gui">2. c = await lm.openWithFileName(fn, g.app.gui);</h5>
+
+</div>
+<div class="sect4">
+<h5 id="_3_const_c_await_this_openwithfilenamehelperfile_name_gui_old_c_skipsavesession">3. const c = await this.openWithFileNameHelper(file_name, gui, old_c, skipSaveSession);</h5>
+
+</div>
+<div class="sect4">
+<h5 id="_4_c_await_this_openexternalfilefile_name_gui_old_c">4. c = await this.openExternalFile(file_name, gui, old_c);</h5>
+
+</div>
+<div class="sect4">
+<h5 id="_5_let_p_await_c_importcommands_importderivedfiles">5. let p = await c.importCommands.importDerivedFiles</h5>
+
+</div>
+<div class="sect4">
+<h5 id="_6_await_at_readp">6. await at.read(p);</h5>
+
+</div>
+<div class="sect4">
+<h5 id="_7_await_c_setfiletimestampfilename">7. await c.setFileTimeStamp(fileName);</h5>
+
+</div>
+<div class="sect4">
+<h5 id="_8_new_fastatreadc_gnx2vnode_read_into_rootcontents_filename_rootis_next_line">8. new FastAtRead(c, gnx2vnode).read_into_root(contents, fileName!, root);&#8201;&#8212;&#8201;is next line</h5>
+
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div id="footer">
+<div id="footer-text">
+Last updated 2026-12-18 20:29:44
+</div>
+</div>
+<script type="text/x-mathjax-config">
+MathJax.Hub.Config({
+  messageStyle: "none",
+  tex2jax: {
+    inlineMath: [["\\(", "\\)"]],
+    displayMath: [["\\[", "\\]"]],
+    ignoreClass: "nostem|nolatexmath"
+  },
+  asciimath2jax: {
+    delimiters: [["\\$", "\\$"]],
+    ignoreClass: "nostem|noasciimath"
+  },
+  TeX: { equationNumbers: { autoNumber: "none" } }
+})
+MathJax.Hub.Register.StartupHook("AsciiMath Jax Ready", function () {
+  MathJax.InputJax.AsciiMath.postfilterHooks.Add(function (data, node) {
+    if ((node = data.script.parentNode) && (node = node.parentNode) && node.classList.contains("stemblock")) {
+      data.math.root.display = "block"
+    }
+    return data
+  })
+})
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<!-- toc-toolbar injected by options.rb -->
+<div id="toc-toolbar">
+  <a id="homeButton" href="/" title="Back to home">Home</a>
+  <button id="toggleButton" type="button">Open TOC</button>
+</div>
+<script>
+(function () {
+  // Home: root-domain deployment -> "/"; GitHub Pages project site
+  //       -> automatically go back to the project root
+  var home = document.getElementById('homeButton');
+  var segs = location.pathname.split('/').filter(Boolean);
+  home.href = (location.hostname.endsWith('github.io') && segs.length)
+    ? '/' + segs[0] + '/' : '/';
+
+  var toc = document.getElementById('toc');
+  var btn = document.getElementById('toggleButton');
+  // When there is no native TOC, keep only Home and hide the
+  // meaningless toggle button.
+  if (!toc) { btn.style.display = 'none'; return; }
+  btn.addEventListener('click', function () {
+    var open = toc.classList.toggle('active');
+    btn.textContent = open ? 'Close TOC' : 'Open TOC';
+  });
+})();
+</script>
+</body>
+</html>
