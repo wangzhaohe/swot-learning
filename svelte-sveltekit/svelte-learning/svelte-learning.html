@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="generator" content="Asciidoctor 2.0.23">
 <meta name="author" content="https://github.com/wangzhaohe/swot-learning">
-<title>学习 Svelte</title>
+<title>Svelte Learning</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
 <style>
 /*! Asciidoctor default stylesheet | MIT License | https://asciidoctor.org */
@@ -65,7 +65,7 @@ textarea{height:auto;min-height:50px}
 select{width:100%}
 .subheader,.admonitionblock td.content>.title,.audioblock>.title,.exampleblock>.title,.imageblock>.title,.listingblock>.title,.literalblock>.title,.stemblock>.title,.openblock>.title,.paragraph>.title,.quoteblock>.title,table.tableblock>.title,.verseblock>.title,.videoblock>.title,.dlist>.title,.olist>.title,.ulist>.title,.qlist>.title,.hdlist>.title{line-height:1.45;color:#7a2518;font-weight:400;margin-top:0;margin-bottom:.25em}
 div,dl,dt,dd,ul,ol,li,h1,h2,h3,#toctitle,.sidebarblock>.content>.title,h4,h5,h6,pre,form,p,blockquote,th,td{margin:0;padding:0}
-a{color:#2156a5;text-decoration:underline;line-height:inherit}
+a{color:#2156a5;text-decoration:none;line-height:inherit}
 a:hover,a:focus{color:#1d4b8f}
 a img{border:0}
 p{line-height:1.6;margin-bottom:1.25em;text-rendering:optimizeLegibility}
@@ -180,8 +180,8 @@ body.toc2.toc-right{padding-left:0;padding-right:20em}}
 #content #toc{border:1px solid #e0e0dc;margin-bottom:1.25em;padding:1.25em;background:#f8f8f7;border-radius:4px}
 #content #toc>:first-child{margin-top:0}
 #content #toc>:last-child{margin-bottom:0}
-#footer{max-width:none;background:rgba(0,0,0,.8);padding:1.25em}
-#footer-text{color:hsla(0,0%,100%,.8);line-height:1.44}
+#footer{max-width:none;background:#f8f8f7;border-top:1px solid #e7e7e9;padding:1.25em}
+#footer-text{color:rgba(0,0,0,.6);line-height:1.44;font-size:.9em}
 #content{margin-bottom:.625em}
 .sect1{padding-bottom:.625em}
 @media screen and (min-width:768px){#content{margin-bottom:1.25em}
@@ -435,8 +435,8 @@ body.book #toc,body.book #preamble,body.book h1.sect0,body.book .sect1>h2{page-b
 #footer-text{color:rgba(0,0,0,.6);font-size:.9em}}
 @media amzn-kf8{#header,#content,#footnotes,#footer{padding:0}}
 
-/* 自定义输出 HTML 样式 */
-/* 固定按钮在左上角 */
+/* Custom styles for the generated HTML */
+/* Keep the button fixed in the top-left corner */
 #toggleButton {
     position: fixed;
     top: 10px;
@@ -451,15 +451,116 @@ body.book #toc,body.book #preamble,body.book h1.sect0,body.book .sect1>h2{page-b
 /*#toc.toc2{width:40em}*/
 #header,#content,#footnotes,#footer{width:100%;margin:0 auto;max-width:85em;*zoom:1;position:relative;padding-left:.9375em;padding-right:.9375em}
 
+/* Restore the gap between the header rule and the first paragraph.
+   The rule above resets #content's margin to 0; keep this after it. */
+#content {
+    margin-top: 1.25em;
+}
+
 body.toc2.toc-right {
     padding-left: 0;
     padding-right: 0em;
 }
 
-/* 设置整个 HTML 文档的滚动留白 */
+/* Set the scroll offset for the whole HTML document */
 html {
-    scroll-padding-top: 10px; /* 这个数值就是跳转后标题距离屏幕顶部的像素 */
-    scroll-behavior: smooth;  /* 顺便加上平滑滚动效果，跳转不突兀 */
+    scroll-padding-top: 10px; /* distance from the top of the screen to the heading after jumping */
+    scroll-behavior: smooth;  /* smooth scrolling so jumps are not abrupt */
+}
+
+/* Remove underlines from all links (including hover/focus/active and print) */
+a,
+a:hover,
+a:focus,
+a:active {
+    text-decoration: none;
+}
+
+@media print {
+    a,
+    a:hover,
+    a:focus,
+    a:active {
+        text-decoration: none !important;
+    }
+}
+
+/* TOC toolbar: injected globally by the postprocessor in options.rb, so no dir
+   directive is needed in every .adoc file */
+/* Fixed to the top-right corner of the viewport; z-index 1001 > the native
+   #toc.toc2 (1000), so it is never covered when expanded */
+#toc-toolbar {
+    position: fixed;
+    top: 10px;
+    right: 10px;
+    z-index: 1001;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+/* Cancel the position:fixed on #toggleButton above, putting it back inside
+   the toolbar */
+#toc-toolbar #toggleButton {
+    position: static !important;
+    top: auto !important;
+    right: auto !important;
+    z-index: auto !important;
+    /* Fixed width + centering: avoids layout jitter when the "Open TOC" / "Close
+       TOC" labels have different lengths. With box-sizing:border-box, width
+       includes padding and border, so 110px is enough to fit "Close TOC". Use
+       width rather than min-width so longer text cannot stretch the button.
+       !important overrides any inline style in the body of older documents. */
+    width: 110px !important;
+    text-align: center !important;
+    overflow: hidden !important;
+    white-space: nowrap !important;
+}
+#toc-toolbar > * {
+    font: inherit;
+    line-height: 1.4;
+    padding: 4px 10px;
+    border: 1px solid #d0d7de;
+    border-radius: 4px;
+    background: #fff;
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+}
+#toc-toolbar > *:hover {
+    background: #f6f8fa;
+}
+
+/* Hide the native TOC by default; expand it once .active is added */
+#toc {
+    max-width: 0 !important;
+    opacity: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    border: none !important;
+    overflow: hidden !important;
+    white-space: nowrap !important;
+    transition: max-width 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+                padding 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+                opacity 0.3s ease;
+}
+#toc.active {
+    max-width: 530px !important;
+    opacity: 1 !important;
+    padding: 10px !important;
+    overflow-y: auto !important;
+}
+#toc ul, #toc li {
+    margin-bottom: 8px !important;
+    line-height: 1.4 !important;
+}
+/* No interactive toolbar is needed when printing; keep the TOC fully expanded */
+@media print {
+    #toc-toolbar { display: none !important; }
+    #toc {
+        max-width: none !important;
+        opacity: 1 !important;
+        overflow: visible !important;
+    }
 }
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
@@ -538,14 +639,14 @@ pre.pygments .tok-il { color: #666666 } /* Literal.Number.Integer.Long */
 </head>
 <body class="article toc2 toc-right">
 <div id="header">
-<h1>学习 Svelte</h1>
+<h1>Svelte Learning</h1>
 <div class="details">
 <span id="author" class="author">https://github.com/wangzhaohe/swot-learning</span><br>
 </div>
 <div id="toc" class="toc2">
 <div id="toctitle">目录</div>
 <ul class="sectlevel1">
-<li><a href="#_创建_svelte_项目">创建 svelte 项目</a></li>
+<li><a href="#_create_svelte_project">Create svelte Project</a></li>
 <li><a href="#_svelte_文件">.svelte 文件</a></li>
 <li><a href="#_svelte_js_svelte_ts">.svelte.js / .svelte.ts</a></li>
 <li><a href="#_runes_魔法符文">runes 魔法符文</a>
@@ -553,11 +654,7 @@ pre.pygments .tok-il { color: #666666 } /* Literal.Number.Integer.Long */
 <li><a href="#_state">$state()</a>
 <ul class="sectlevel3">
 <li><a href="#_deep_state_默认是深度响应式">Deep state 默认是深度响应式</a></li>
-<li><a href="#_classes_实例没有响应式">Classes 实例没有响应式</a>
-<ul class="sectlevel4">
-<li><a href="#_state_用在_class_里的响应式验证">$state 用在 class 里的响应式验证</a></li>
-</ul>
-</li>
+<li><a href="#_classes_实例没有响应式">Classes 实例没有响应式</a></li>
 <li><a href="#_内置响应式类">内置响应式类</a></li>
 <li><a href="#_state_raw_禁止深度响应式">$state.raw 禁止深度响应式</a></li>
 <li><a href="#_state_snapshot_从响应式变量中提取快照给第三方库或者api传值用">$state.snapshot 从响应式变量中提取快照，给第三方库或者api传值用</a></li>
@@ -603,95 +700,34 @@ pre.pygments .tok-il { color: #666666 } /* Literal.Number.Integer.Long */
 <ul class="sectlevel2">
 <li><a href="#_basic_markup">Basic markup</a>
 <ul class="sectlevel3">
-<li><a href="#_tags">tags</a>
-<ul class="sectlevel4">
-<li><a href="#_小写字母就是普通的_html_标签">小写字母就是普通的 html 标签</a></li>
-<li><a href="#_大写字母开头是组件定义组件">大写字母开头是组件&#8212;&#8203;定义组件</a></li>
-<li><a href="#_大写字母开头是组件使用组件">大写字母开头是组件&#8212;&#8203;使用组件</a></li>
-<li><a href="#_点号命名空间的方式">点号命名空间的方式</a></li>
-</ul>
-</li>
+<li><a href="#_tags">tags</a></li>
 <li><a href="#_element_attributes">Element attributes</a></li>
-<li><a href="#_events">Events</a>
-<ul class="sectlevel4">
-<li><a href="#_点击事件处理页面">点击事件处理页面</a></li>
-<li><a href="#_子组件调用父组件传入的属性指定的回调函数">子组件调用父组件传入的属性指定的回调函数</a></li>
-<li><a href="#_在_svelte5_中_passive_属性默认为_true">在 svelte5 中 passive 属性默认为 true</a></li>
-<li><a href="#_inside_an_action_解释">inside an action 解释</a></li>
-<li><a href="#_验证_passive_布尔值对_event_preventdefault_的影响">验证 passive 布尔值对 event.preventDefault() 的影响</a></li>
-<li><a href="#_event_gotchas">event gotchas</a></li>
-</ul>
-</li>
+<li><a href="#_events">Events</a></li>
 <li><a href="#_text_expressions">Text expressions</a></li>
-<li><a href="#_comments">Comments</a>
-<ul class="sectlevel4">
-<li><a href="#_使用_main_svelte_的注释">使用 Main.svelte 的注释</a></li>
-<li><a href="#_定义_main_svelte_的注释">定义 Main.svelte 的注释</a></li>
-</ul>
-</li>
+<li><a href="#_comments">Comments</a></li>
 </ul>
 </li>
 <li><a href="#_each_blocks_without_an_item">Each-blocks-without-an-item</a></li>
+<li><a href="#_await">#await</a></li>
+</ul>
+</li>
+<li><a href="#_runtime">Runtime</a>
+<ul class="sectlevel2">
+<li><a href="#_context">Context</a></li>
+</ul>
+</li>
+<li><a href="#_await_2">await</a>
+<ul class="sectlevel2">
+<li><a href="#_实验性配置">实验性配置</a></li>
+<li><a href="#_测试代码">测试代码</a></li>
 </ul>
 </li>
 </ul>
 </div>
 </div>
 <div id="content">
-<div id="preamble">
-<div class="sectionbody">
-<style>
-/* 1. 默认状态：初始就是隐藏的 */
-#toc {
-    max-width: 0 !important;
-    opacity: 0 !important;
-    padding-left: 0 !important;
-    padding-right: 0 !important;
-    border: none !important;
-    overflow: hidden !important; /* 必须在这里，保证收缩时内容不溢出 */
-    white-space: nowrap !important;
-
-    /* 【关键】：过渡动画必须放在基类里，这样“展开”和“收回”都有动画 */
-    transition: max-width 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-                padding 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-                opacity 0.3s ease;
-}
-
-/* 2. 展开状态：点击后添加 .active 或 .expanded 类 */
-#toc.active {
-    max-width: 530px !important;
-    opacity: 1 !important;
-    padding: 10px !important; /* 根据需要恢复 padding */
-    overflow-y: auto !important;
-}
-
-/* 3. 列表样式保持不变 */
-#toc ul, #toc li {
-    margin-bottom: 8px !important;
-    line-height: 1.4 !important;
-}
-</style>
-
-<button id="toggleButton">展开目录</button>
-<div id="toc">
-    </div>
-
-<script>
-const toggleButton = document.getElementById('toggleButton');
-const contentDiv = document.getElementById('toc');
-
-toggleButton.addEventListener('click', () => {
-    // 切换 active 类
-    const isExpanded = contentDiv.classList.toggle('active');
-
-    // 逻辑：如果现在是 expanded (true)，说明打开了，按钮应该提示“收起”
-    toggleButton.textContent = isExpanded ? '收起目录' : '展开目录';
-});
-</script>
-</div>
-</div>
 <div class="sect1">
-<h2 id="_创建_svelte_项目">创建 svelte 项目</h2>
+<h2 id="_create_svelte_project">Create svelte Project</h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p><a href="https://svelte.dev/docs/svelte/getting-started" class="bare">https://svelte.dev/docs/svelte/getting-started</a></p>
@@ -3452,12 +3488,295 @@ passive: false</code></pre>
 </div>
 </div>
 </div>
+<div class="sect2">
+<h3 id="_await">#await</h3>
+<div class="paragraph">
+<p><a href="https://svelte.dev/tutorial/svelte/await-blocks" class="bare">https://svelte.dev/tutorial/svelte/await-blocks</a></p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_runtime">Runtime</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_context">Context</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="pygments highlight"><code data-lang="html"><span></span>import { createContext } from &#39;svelte&#39;;
+
+export const [getUser, setUser] = createContext();</code></pre>
+</div>
+</div>
+<div class="qlist qanda">
+<ol>
+<li>
+<p><em>Question: getUser, setUser 是随便定义的吗? </em></p>
+<p>Answer: 是列表解构，名字符合 js 表达式即可。</p>
+</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_await_2">await</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>下面例子参考这两个文档的内容</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><a href="https://svelte.dev/docs/svelte/await-expressions#Forking" class="bare">https://svelte.dev/docs/svelte/await-expressions#Forking</a></p>
+</li>
+<li>
+<p><a href="https://svelte.dev/docs/svelte/svelte#fork" class="bare">https://svelte.dev/docs/svelte/svelte#fork</a></p>
+</li>
+</ul>
+</div>
+<div class="sect2">
+<h3 id="_实验性配置">实验性配置</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="pygments highlight"><code data-lang="javascript"><span></span><span class="tok-nx">experimental</span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">    </span><span class="tok-k">async</span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-kc">true</span><span class="tok-w">  </span><span class="tok-c1">// `fork(...)`、顶层 await 等异步实验特性需要显式开启</span>
+<span class="tok-p">}</span></code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_测试代码">测试代码</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="pygments highlight"><code data-lang="html"><span></span><span class="tok-cm">&lt;!-- 触发预加载的 UI，给了两个一样功能的按钮，为了对比 1 和 2 数字的变化而已 --&gt;</span>
+{#each [1, 2] as userId (userId)}
+    <span class="tok-p">&lt;</span><span class="tok-nt">button</span>
+        <span class="tok-na">onmouseenter</span><span class="tok-o">=</span><span class="tok-s">{()</span> <span class="tok-err">=</span><span class="tok-p">&gt;</span> preloadProfile(userId)}
+        onmouseleave={cancelPreload}
+        onclick={() =&gt; commitProfile(userId)}
+        tabindex=&quot;0&quot;
+        style=&quot;color:grey; border:2px solid gray; font-size: 18px&quot;
+    &gt;
+        查看用户 {userId} 的资料
+    <span class="tok-p">&lt;/</span><span class="tok-nt">button</span><span class="tok-p">&gt;</span>
+{/each}
+
+<span class="tok-cm">&lt;!-- 数据展示区域 --&gt;</span>
+{#if $effect.pending() <span class="tok-err">&amp;&amp;</span> !isPreloading}
+    <span class="tok-p">&lt;</span><span class="tok-nt">p</span><span class="tok-p">&gt;</span>加载中…<span class="tok-p">&lt;/</span><span class="tok-nt">p</span><span class="tok-p">&gt;</span>
+
+{:else if result?.error}
+    <span class="tok-p">&lt;</span><span class="tok-nt">p</span> <span class="tok-na">style</span><span class="tok-o">=</span><span class="tok-s">&quot;color: red;&quot;</span><span class="tok-p">&gt;</span>{result.error}<span class="tok-p">&lt;/</span><span class="tok-nt">p</span><span class="tok-p">&gt;</span>
+
+{:else if result?.profile}
+    <span class="tok-p">&lt;</span><span class="tok-nt">p</span><span class="tok-p">&gt;</span>姓名: {result.profile.name}<span class="tok-p">&lt;/</span><span class="tok-nt">p</span><span class="tok-p">&gt;</span>
+    <span class="tok-p">&lt;</span><span class="tok-nt">p</span><span class="tok-p">&gt;</span>简介: {result.profile.bio}<span class="tok-p">&lt;/</span><span class="tok-nt">p</span><span class="tok-p">&gt;</span>
+
+{:else}
+    <span class="tok-p">&lt;</span><span class="tok-nt">p</span><span class="tok-p">&gt;</span>将鼠标悬停在按钮上开始预加载。<span class="tok-p">&lt;/</span><span class="tok-nt">p</span><span class="tok-p">&gt;</span>
+{/if}
+
+<span class="tok-p">&lt;</span><span class="tok-nt">script</span><span class="tok-p">&gt;</span>
+<span class="tok-k">import</span><span class="tok-w"> </span><span class="tok-p">{</span><span class="tok-w"> </span><span class="tok-nx">fork</span><span class="tok-w"> </span><span class="tok-p">}</span><span class="tok-w"> </span><span class="tok-kr">from</span><span class="tok-w"> </span><span class="tok-s1">&#39;svelte&#39;</span><span class="tok-p">;</span>
+
+<span class="tok-cm">/**</span>
+<span class="tok-cm"> * @typedef {{ id: number, name: string, bio: string }} Profile</span>
+<span class="tok-cm"> * @typedef {{ profile?: Profile, error?: string }} Result</span>
+<span class="tok-cm"> */</span>
+
+<span class="tok-cm">/** 用于持有当前的 fork 实例</span>
+<span class="tok-cm"> * @type {import(&#39;svelte&#39;).Fork | null}</span>
+<span class="tok-cm"> */</span>
+<span class="tok-kd">let</span><span class="tok-w"> </span><span class="tok-nx">pendingFork</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-kc">null</span><span class="tok-p">;</span>
+
+<span class="tok-c1">// 用于真正取消 in-flight 请求的 AbortController。</span>
+<span class="tok-c1">// 注意：fork 的 discard() 只会 reject async derived 的 deferred（结果不落地），</span>
+<span class="tok-c1">// 并不会 abort getAbortSignal()，所以需要手动维护一个 controller 来真正打断网络请求。</span>
+<span class="tok-cm">/** @type {AbortController | null} */</span>
+<span class="tok-kd">let</span><span class="tok-w"> </span><span class="tok-nx">abortController</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-kc">null</span><span class="tok-p">;</span>
+
+<span class="tok-c1">// 是否正在「预载」（fork 投机阶段，尚未 commit）。</span>
+<span class="tok-c1">// $effect.pending() 会连 fork 的预取请求一起计数，所以需要这个标志把</span>
+<span class="tok-c1">// 「投机预载」和「真正提交的加载」区分开，避免 hover 时也闪&quot;加载中…&quot;。</span>
+<span class="tok-cm">/** @type {boolean} */</span>
+<span class="tok-kd">let</span><span class="tok-w"> </span><span class="tok-nx">isPreloading</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-nx">$state</span><span class="tok-p">(</span><span class="tok-kc">false</span><span class="tok-p">);</span>
+
+<span class="tok-c1">// 唯一的真实状态：当前选中的用户。fork 隔离的就是「对它的一次同步写入」</span>
+<span class="tok-cm">/** @type {number | null} */</span>
+<span class="tok-kd">let</span><span class="tok-w"> </span><span class="tok-nx">selectedId</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-nx">$state</span><span class="tok-p">(</span><span class="tok-kc">null</span><span class="tok-p">);</span>
+
+<span class="tok-c1">// —— 防抖：mouseleave 后不立即 discard，而是延迟一段时间 ——</span>
+<span class="tok-c1">// 期间若重新 mouseenter 同一按钮，则取消即将到来的 discard、复用已有预载，</span>
+<span class="tok-c1">// 避免高频移入/移出反复「建 fork → 发起请求 → discard → abort」造成的资源浪费。</span>
+<span class="tok-kd">const</span><span class="tok-w"> </span><span class="tok-nx">LEAVE_DEBOUNCE_MS</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-mf">200</span><span class="tok-p">;</span>
+<span class="tok-cm">/** 防抖定时器句柄 @type {ReturnType&lt;typeof setTimeout&gt; | null} */</span>
+<span class="tok-kd">let</span><span class="tok-w"> </span><span class="tok-nx">leaveTimer</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-kc">null</span><span class="tok-p">;</span>
+<span class="tok-cm">/** 当前 fork 正在预载的用户 id（防抖窗口内判断是否同一按钮） @type {number | null} */</span>
+<span class="tok-kd">let</span><span class="tok-w"> </span><span class="tok-nx">pendingUserId</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-kc">null</span><span class="tok-p">;</span>
+
+<span class="tok-cm">/**</span>
+<span class="tok-cm"> * 异步派生：请求由 Svelte 的 async 机制承载。</span>
+<span class="tok-cm"> * 它的挂起/兑现会自动登记到「创建它时」的那个 batch —— 也就是 fork。</span>
+<span class="tok-cm"> * 这样才能被 discard() 作废、被 commit() 复用。</span>
+<span class="tok-cm"> * @type {Result | null}</span>
+<span class="tok-cm"> */</span>
+<span class="tok-kd">const</span><span class="tok-w"> </span><span class="tok-nx">result</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-nx">$derived</span><span class="tok-p">(</span>
+<span class="tok-w">    </span><span class="tok-nx">selectedId</span><span class="tok-w"> </span><span class="tok-o">===</span><span class="tok-w"> </span><span class="tok-kc">null</span>
+<span class="tok-w">    </span><span class="tok-o">?</span><span class="tok-w"> </span><span class="tok-kc">null</span>
+<span class="tok-w">    </span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-k">await</span><span class="tok-w"> </span><span class="tok-nx">loadProfile</span><span class="tok-p">(</span><span class="tok-nx">selectedId</span><span class="tok-p">)</span>
+<span class="tok-p">);</span>
+
+<span class="tok-c1">// 加载态：模板里用 `$effect.pending() &amp;&amp; !isPreloading` 判断。</span>
+<span class="tok-c1">// 原因：在 experimental.async 模式下，selectedId 变化触发的 $derived(await ...) 会把</span>
+<span class="tok-c1">// 整个更新「挂起」——中间态（selectedId 已变、result 还没回来）不会渲染到 DOM，</span>
+<span class="tok-c1">// 所以不能用 selectedId/result 派生出 loading（派生了也看不到）。$effect.pending()</span>
+<span class="tok-c1">// 是 Svelte 专门为此提供的、能跨挂起窗口工作的计数。</span>
+<span class="tok-c1">// 但 $effect.pending() 也会计入 fork 的预取请求，所以用 !isPreloading 排除投机预载。</span>
+
+<span class="tok-cm">/**</span>
+<span class="tok-cm"> * 模拟一个异步网络请求</span>
+<span class="tok-cm"> * @param {number} userId</span>
+<span class="tok-cm"> * @param {AbortSignal | undefined} signal</span>
+<span class="tok-cm"> * @returns {Promise&lt;Profile&gt;}</span>
+<span class="tok-cm"> */</span>
+<span class="tok-k">async</span><span class="tok-w"> </span><span class="tok-kd">function</span><span class="tok-w"> </span><span class="tok-nx">fetchProfile</span><span class="tok-p">(</span><span class="tok-nx">userId</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-nx">signal</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">    </span><span class="tok-c1">// 真实项目中：const res = await fetch(`/api/user/${userId}`, { signal });</span>
+<span class="tok-w">    </span><span class="tok-c1">// 这里用 setTimeout 模拟延迟，并监听 signal 以支持取消</span>
+<span class="tok-w">    </span><span class="tok-k">await</span><span class="tok-w"> </span><span class="tok-ow">new</span><span class="tok-w"> </span><span class="tok-nb">Promise</span><span class="tok-p">((</span><span class="tok-nx">resolve</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-nx">reject</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">=&gt;</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-kd">const</span><span class="tok-w"> </span><span class="tok-nx">timer</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-nx">setTimeout</span><span class="tok-p">(</span><span class="tok-nx">resolve</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-mf">2000</span><span class="tok-p">);</span>
+<span class="tok-w">        </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-nx">signal</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">            </span><span class="tok-nx">signal</span><span class="tok-p">.</span><span class="tok-nx">addEventListener</span><span class="tok-p">(</span><span class="tok-s1">&#39;abort&#39;</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-p">()</span><span class="tok-w"> </span><span class="tok-p">=&gt;</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">                </span><span class="tok-nx">clearTimeout</span><span class="tok-p">(</span><span class="tok-nx">timer</span><span class="tok-p">);</span>
+<span class="tok-w">                </span><span class="tok-nx">reject</span><span class="tok-p">(</span><span class="tok-ow">new</span><span class="tok-w"> </span><span class="tok-nx">DOMException</span><span class="tok-p">(</span><span class="tok-s1">&#39;Aborted&#39;</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-s1">&#39;AbortError&#39;</span><span class="tok-p">));</span>
+<span class="tok-w">            </span><span class="tok-p">});</span>
+<span class="tok-w">        </span><span class="tok-p">}</span>
+<span class="tok-w">    </span><span class="tok-p">});</span>
+<span class="tok-w">    </span><span class="tok-k">return</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-nx">id</span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-nx">userId</span><span class="tok-p">,</span>
+<span class="tok-w">        </span><span class="tok-nx">name</span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-sb">`用户 </span><span class="tok-si">${</span><span class="tok-nx">userId</span><span class="tok-si">}</span><span class="tok-sb">`</span><span class="tok-p">,</span>
+<span class="tok-w">        </span><span class="tok-nx">bio</span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-s1">&#39;这是预加载的个人资料。&#39;</span>
+<span class="tok-w">    </span><span class="tok-p">};</span>
+<span class="tok-p">}</span>
+<span class="tok-cm">/**</span>
+<span class="tok-cm"> * 把异常收进返回值，避免污染 fork 的错误边界</span>
+<span class="tok-cm"> * @param {number} userId</span>
+<span class="tok-cm"> * @returns {Promise&lt;Result&gt;}</span>
+<span class="tok-cm"> */</span>
+<span class="tok-k">async</span><span class="tok-w"> </span><span class="tok-kd">function</span><span class="tok-w"> </span><span class="tok-nx">loadProfile</span><span class="tok-p">(</span><span class="tok-nx">userId</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">    </span><span class="tok-k">try</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-k">return</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">            </span><span class="tok-nx">profile</span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-k">await</span><span class="tok-w"> </span><span class="tok-nx">fetchProfile</span><span class="tok-p">(</span><span class="tok-nx">userId</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-nx">abortController</span><span class="tok-o">?</span><span class="tok-p">.</span><span class="tok-nx">signal</span><span class="tok-p">)</span>
+<span class="tok-w">        </span><span class="tok-p">};</span>
+<span class="tok-w">    </span><span class="tok-p">}</span>
+<span class="tok-w">    </span><span class="tok-k">catch</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-nx">e</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-kd">const</span><span class="tok-w"> </span><span class="tok-nx">error</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-cm">/** @type {Error} */</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-nx">e</span><span class="tok-p">);</span>
+<span class="tok-w">        </span><span class="tok-c1">// 被主动取消（fork discard 触发 abort）：静默抛出，让 async derived 不落地结果</span>
+<span class="tok-w">        </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-nx">error</span><span class="tok-o">?</span><span class="tok-p">.</span><span class="tok-nx">name</span><span class="tok-w"> </span><span class="tok-o">===</span><span class="tok-w"> </span><span class="tok-s1">&#39;AbortError&#39;</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-k">throw</span><span class="tok-w"> </span><span class="tok-nx">error</span><span class="tok-p">;</span>
+<span class="tok-w">        </span><span class="tok-nx">console</span><span class="tok-p">.</span><span class="tok-nx">error</span><span class="tok-p">(</span><span class="tok-nx">error</span><span class="tok-p">);</span>
+<span class="tok-w">        </span><span class="tok-k">return</span><span class="tok-w"> </span><span class="tok-p">{</span><span class="tok-w"> </span><span class="tok-nx">error</span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-s1">&#39;加载失败&#39;</span><span class="tok-w"> </span><span class="tok-p">};</span>
+<span class="tok-w">    </span><span class="tok-p">}</span>
+<span class="tok-p">}</span>
+<span class="tok-cm">/**</span>
+<span class="tok-cm"> * 1. 预加载：fork 内只做一次同步写入，请求随即在隔离上下文中起飞</span>
+<span class="tok-cm"> * @param {number} userId</span>
+<span class="tok-cm"> */</span>
+<span class="tok-kd">function</span><span class="tok-w"> </span><span class="tok-nx">preloadProfile</span><span class="tok-p">(</span><span class="tok-nx">userId</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+
+<span class="tok-w">    </span><span class="tok-c1">// 防抖窗口内重新进入同一按钮：取消即将到来的 discard，直接复用现有预载</span>
+<span class="tok-w">    </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-nx">leaveTimer</span><span class="tok-w"> </span><span class="tok-o">&amp;&amp;</span><span class="tok-w"> </span><span class="tok-nx">pendingUserId</span><span class="tok-w"> </span><span class="tok-o">===</span><span class="tok-w"> </span><span class="tok-nx">userId</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-nx">clearTimeout</span><span class="tok-p">(</span><span class="tok-nx">leaveTimer</span><span class="tok-p">);</span>
+<span class="tok-w">        </span><span class="tok-nx">leaveTimer</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-kc">null</span><span class="tok-p">;</span>
+<span class="tok-w">        </span><span class="tok-k">return</span><span class="tok-p">;</span>
+<span class="tok-w">    </span><span class="tok-p">}</span>
+
+<span class="tok-w">    </span><span class="tok-c1">// 否则清理旧的（fork + 在飞请求），建立新的预载</span>
+<span class="tok-w">    </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-nx">leaveTimer</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-nx">clearTimeout</span><span class="tok-p">(</span><span class="tok-nx">leaveTimer</span><span class="tok-p">);</span>
+<span class="tok-w">        </span><span class="tok-nx">leaveTimer</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-kc">null</span><span class="tok-p">;</span>
+<span class="tok-w">    </span><span class="tok-p">}</span>
+<span class="tok-w">    </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-nx">pendingFork</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-nx">pendingFork</span><span class="tok-p">.</span><span class="tok-nx">discard</span><span class="tok-p">();</span>
+<span class="tok-w">    </span><span class="tok-p">}</span>
+<span class="tok-w">    </span><span class="tok-nx">abortController</span><span class="tok-o">?</span><span class="tok-p">.</span><span class="tok-nx">abort</span><span class="tok-p">();</span><span class="tok-w">  </span><span class="tok-c1">// 停掉之前的请求（比如网络请求）</span>
+<span class="tok-w">    </span><span class="tok-nx">abortController</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-ow">new</span><span class="tok-w"> </span><span class="tok-nx">AbortController</span><span class="tok-p">();</span>
+
+<span class="tok-w">    </span><span class="tok-nx">pendingFork</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-nx">fork</span><span class="tok-p">(()</span><span class="tok-w"> </span><span class="tok-p">=&gt;</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-nx">selectedId</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-nx">userId</span><span class="tok-p">;</span>
+<span class="tok-w">    </span><span class="tok-p">});</span>
+<span class="tok-w">    </span><span class="tok-nx">pendingUserId</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-nx">userId</span><span class="tok-p">;</span>
+<span class="tok-w">    </span><span class="tok-nx">isPreloading</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-kc">true</span><span class="tok-p">;</span>
+<span class="tok-p">}</span>
+<span class="tok-cm">/**</span>
+<span class="tok-cm"> * 2. 提交：把 fork 批次一次性写实。</span>
+<span class="tok-cm"> *    预取到的结果本身就在 batch.current 里，所以不会二次请求</span>
+<span class="tok-cm"> * @param {number} userId</span>
+<span class="tok-cm"> */</span>
+<span class="tok-k">async</span><span class="tok-w"> </span><span class="tok-kd">function</span><span class="tok-w"> </span><span class="tok-nx">commitProfile</span><span class="tok-p">(</span><span class="tok-nx">userId</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">    </span><span class="tok-c1">// 点击是明确的提交动作：先取消任何尚未执行的防抖 discard</span>
+<span class="tok-w">    </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-nx">leaveTimer</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-nx">clearTimeout</span><span class="tok-p">(</span><span class="tok-nx">leaveTimer</span><span class="tok-p">);</span>
+<span class="tok-w">        </span><span class="tok-nx">leaveTimer</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-kc">null</span><span class="tok-p">;</span>
+<span class="tok-w">    </span><span class="tok-p">}</span>
+
+<span class="tok-w">    </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-nx">pendingFork</span><span class="tok-w"> </span><span class="tok-o">&amp;&amp;</span><span class="tok-w"> </span><span class="tok-nx">pendingUserId</span><span class="tok-w"> </span><span class="tok-o">===</span><span class="tok-w"> </span><span class="tok-nx">userId</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-c1">// 预载的正是当前用户 → 提交复用，不二次请求</span>
+<span class="tok-w">        </span><span class="tok-nx">isPreloading</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-kc">false</span><span class="tok-p">;</span><span class="tok-w"> </span><span class="tok-c1">// 已提交，不再是投机预载</span>
+<span class="tok-w">        </span><span class="tok-k">await</span><span class="tok-w"> </span><span class="tok-nx">pendingFork</span><span class="tok-p">.</span><span class="tok-nx">commit</span><span class="tok-p">();</span>
+<span class="tok-w">        </span><span class="tok-nx">pendingFork</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-kc">null</span><span class="tok-p">;</span>
+<span class="tok-w">        </span><span class="tok-nx">abortController</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-kc">null</span><span class="tok-p">;</span><span class="tok-w"> </span><span class="tok-c1">// 已提交，不再需要取消</span>
+<span class="tok-w">        </span><span class="tok-nx">pendingUserId</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-kc">null</span><span class="tok-p">;</span>
+<span class="tok-w">    </span><span class="tok-p">}</span>
+<span class="tok-w">    </span><span class="tok-c1">// 没有预载，或预载的是别的用户（例如键盘激活按钮时，鼠标还停在另一个按钮上）</span>
+<span class="tok-w">    </span><span class="tok-c1">// → 丢弃不匹配的旧 fork，按普通路径重新加载当前用户</span>
+<span class="tok-w">    </span><span class="tok-k">else</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-nx">pendingFork</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">            </span><span class="tok-nx">pendingFork</span><span class="tok-p">.</span><span class="tok-nx">discard</span><span class="tok-p">();</span>
+<span class="tok-w">            </span><span class="tok-nx">pendingFork</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-kc">null</span><span class="tok-p">;</span>
+<span class="tok-w">        </span><span class="tok-p">}</span>
+<span class="tok-w">        </span><span class="tok-nx">abortController</span><span class="tok-o">?</span><span class="tok-p">.</span><span class="tok-nx">abort</span><span class="tok-p">();</span>
+<span class="tok-w">        </span><span class="tok-nx">abortController</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-kc">null</span><span class="tok-p">;</span>
+<span class="tok-w">        </span><span class="tok-nx">pendingUserId</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-kc">null</span><span class="tok-p">;</span>
+<span class="tok-w">        </span><span class="tok-nx">isPreloading</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-kc">false</span><span class="tok-p">;</span>
+<span class="tok-w">        </span><span class="tok-nx">selectedId</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-nx">userId</span><span class="tok-p">;</span>
+<span class="tok-w">    </span><span class="tok-p">}</span>
+<span class="tok-p">}</span>
+<span class="tok-cm">/** 3. 取消：作废 fork，其中挂起的 async derived 会被 reject(OBSOLETE) */</span>
+<span class="tok-kd">function</span><span class="tok-w"> </span><span class="tok-nx">cancelPreload</span><span class="tok-p">()</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">    </span><span class="tok-c1">// 防抖：离开后延迟 discard。若期间重新 enter，preloadProfile 会取消这个定时器</span>
+<span class="tok-w">    </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-nx">leaveTimer</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-nx">clearTimeout</span><span class="tok-p">(</span><span class="tok-nx">leaveTimer</span><span class="tok-p">);</span>
+<span class="tok-w">    </span><span class="tok-p">}</span>
+<span class="tok-w">    </span><span class="tok-nx">leaveTimer</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-nx">setTimeout</span><span class="tok-p">(()</span><span class="tok-w"> </span><span class="tok-p">=&gt;</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-nx">leaveTimer</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-kc">null</span><span class="tok-p">;</span>
+<span class="tok-w">        </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-nx">pendingFork</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">            </span><span class="tok-nx">pendingFork</span><span class="tok-p">.</span><span class="tok-nx">discard</span><span class="tok-p">();</span>
+<span class="tok-w">            </span><span class="tok-nx">pendingFork</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-kc">null</span><span class="tok-p">;</span>
+<span class="tok-w">        </span><span class="tok-p">}</span>
+<span class="tok-w">        </span><span class="tok-c1">// 真正打断 in-flight 的网络请求</span>
+<span class="tok-w">        </span><span class="tok-nx">abortController</span><span class="tok-o">?</span><span class="tok-p">.</span><span class="tok-nx">abort</span><span class="tok-p">();</span>
+<span class="tok-w">        </span><span class="tok-nx">abortController</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-kc">null</span><span class="tok-p">;</span>
+<span class="tok-w">        </span><span class="tok-nx">pendingUserId</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-kc">null</span><span class="tok-p">;</span>
+<span class="tok-w">        </span><span class="tok-nx">isPreloading</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-kc">false</span><span class="tok-p">;</span>
+<span class="tok-w">    </span><span class="tok-p">},</span><span class="tok-w"> </span><span class="tok-nx">LEAVE_DEBOUNCE_MS</span><span class="tok-p">);</span>
+<span class="tok-p">}</span>
+<span class="tok-p">&lt;/</span><span class="tok-nt">script</span><span class="tok-p">&gt;</span>
+
+<span class="tok-p">&lt;</span><span class="tok-nt">style</span><span class="tok-p">&gt;</span>
+<span class="tok-p">&lt;/</span><span class="tok-nt">style</span><span class="tok-p">&gt;</span>
+
+<span class="tok-cm">&lt;!--</span>
+<span class="tok-cm">测试预加载功能 fork()</span>
+<span class="tok-cm">--&gt;</span></code></pre>
+</div>
+</div>
+</div>
 </div>
 </div>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-09-18 09:08:23 +0800
+Last updated 2026-12-16 20:58:45
 </div>
 </div>
 <script type="text/x-mathjax-config">
@@ -3483,6 +3802,31 @@ MathJax.Hub.Register.StartupHook("AsciiMath Jax Ready", function () {
   })
 })
 </script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_HTMLorMML"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<!-- toc-toolbar injected by options.rb -->
+<div id="toc-toolbar">
+  <a id="homeButton" href="/" title="Back to home">Home</a>
+  <button id="toggleButton" type="button">Open TOC</button>
+</div>
+<script>
+(function () {
+  // Home: root-domain deployment -> "/"; GitHub Pages project site
+  //       -> automatically go back to the project root
+  var home = document.getElementById('homeButton');
+  var segs = location.pathname.split('/').filter(Boolean);
+  home.href = (location.hostname.endsWith('github.io') && segs.length)
+    ? '/' + segs[0] + '/' : '/';
+
+  var toc = document.getElementById('toc');
+  var btn = document.getElementById('toggleButton');
+  // When there is no native TOC, keep only Home and hide the
+  // meaningless toggle button.
+  if (!toc) { btn.style.display = 'none'; return; }
+  btn.addEventListener('click', function () {
+    var open = toc.classList.toggle('active');
+    btn.textContent = open ? 'Close TOC' : 'Open TOC';
+  });
+})();
+</script>
 </body>
 </html>
