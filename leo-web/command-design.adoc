@@ -1,0 +1,52 @@
+= Command design in leo-web
+
+== 命令执行分发流程
+[mermaid, target=img/mermaid-2026-12-18-132838, format=svg]
+....
+---
+config:
+    flowchart:
+        wrappingWidth: 350
+        nodeSpacing: 50
+        rankSpacing: 60
+        htmlLabels: true
+        curve: basis
+    themeVariables:
+        edgeLabelBackground: "#ffffff"
+---
+flowchart TD
+    subgraph RUNTIME["阶段零 · 运行时（打开大纲）"]
+        IDX2["index.ts 入口<br/>new LeoWebApp() → setupApp()"] -->|"new LeoApp()"| APP["g.app = new LeoApp()"]
+        APP -->|"new LoadManager()"| LM["g.app.loadManager = new LoadManager()"]
+        LM -->|"await load()"| LOADM["LoadManager.load()"]
+        LOADM -->|"doPostPluginsInit()"| POST["doPostPluginsInit()"]
+        POST -->|"app.newCommander(fileName, gui)"| NC["app.newCommander()"]
+        NC -->|"new Commands(...)"| NEWC["new Commands(...)"]
+    end
+    subgraph LOAD["阶段零 · 模块加载（import 链）"]
+        IDX1["index.ts 入口<br/>(import 语句)"] -->|"import { LeoApp, LoadManager }<br/>from './core/leoApp'"| LAPP["leoApp.ts"]
+        LAPP -->|"import { Commands }<br/>from './leoCommands'"| LCMD["leoCommands.ts"]
+        LCMD -->|"class Commands 定义<br/>@cmd('clear-log') 装饰器执行<br/>→ new_cmd_decorator(name, doc, ['c'])"| DEC["@cmd('clear-log') 装饰器"]
+        DEC --> GD["g.global_commands_dict"]
+    end
+    CD["c.commandsDict"]
+    RUNTIME -->|"构造函数内<br/>c.createCommandNames()"| CD
+    LOAD -->|"createCommandNames <br/> 引用复制"| CD
+    subgraph RUN["阶段一 · 执行"]
+        IN1["Alt+X 命令面板"] -->|"经 controller.doCommand <br/> → _bindedCommands 命中 <br/> → leoUI.minibuffer()"| MB["minibuffer 遍历 c.commandsDict"]
+        IN2["菜单 / 快捷键 / 按钮"] --> DC["controller.doCommand(name)"]
+        IN3["脚本 / 内部调用"] --> DN
+        MB --> DN["c.doCommandByName(name)"]
+        DC --> Q{"_bindedCommands 命中?"}
+        Q -->|"是"| FB["执行前端绑定函数<br/>command-bindings.ts"]
+        Q -->|"否 · 则回退"| DN
+        DN --> GET["取 commandsDict[name] + 按 __ivars__ 绑定 this"]
+        GET --> EX["@cmd clear-log → g.app.gui.clearLog()"]
+        EX --> UI["LeoUI.clearLog() (override)"]
+        UI --> LP["workspace.logPane.addToLogPane('', true)<br/>→ textContent='' + scrollTop=scrollHeight"]
+        LP --> OUT(["Log 面板清空"])
+    end
+    CD -. "命令表" .-> MB
+    CD -. "命令表" .-> GET
+....
+
