@@ -27,6 +27,9 @@
 <v t="swot.20250906075341.1"><vh>@path docker</vh>
 <v t="swot.20261216180750.1"><vh>@file docker.sadoc</vh></v>
 </v>
+<v t="swot.20261219092843.1"><vh>@path english</vh>
+<v t="swot.20261219092927.1"><vh>@file single_or_double_final_consonant.sadoc</vh></v>
+</v>
 <v t="swot.20261127213355.1"><vh>@path full-stack-web-framework</vh>
 <v t="swot.20261216170827.1"><vh>@file 初识CASL权限管理.sadoc</vh></v>
 <v t="swot.20261216170941.1"><vh>@file 产品RAG知识库与AI顾问的设计与实现.sadoc</vh></v>
@@ -5455,5 +5458,6 @@ your url is: https://abc123.loca.lt
 
 </t>
 <t tx="swot.20261218203111.1"></t>
+<t tx="swot.20261219092843.1"></t>
 </tnodes>
 </leo_file>
