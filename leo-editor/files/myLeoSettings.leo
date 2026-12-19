@@ -2461,7 +2461,7 @@ if not target_p:
 else:
     # --- 2. 路径解析 ---
     file_rel_path = target_p.anyAtFileNodeName() # 例: code/easy-campus/index.html
-    project_root = c.getNodePath(target_p)       # 例: /Users/.../JavaScript高级程序设计
+    project_root = c.getPath(target_p)       # 例: /Users/.../JavaScript高级程序设计
     
     # 【核心修复】提取相对路径的目录，传给 watch，live-server 才能正确识别！
     watch_rel_dir = os.path.dirname(file_rel_path) # 例: code/easy-campus
@@ -2724,7 +2724,7 @@ else:
 <t tx="swot.20260920000641.1"># The @path on the node is effectively a directory on disk; the generated
 # .adoc and .html files live in it or in one of its subdirectories.
 # Example: /Users/swot/swot-learning/svelte-sveltekit
-target_dir = c.getNodePath(target_node)
+target_dir = c.getPath(target_node)
 print("target_dir:", target_dir)
 
 # Get the .adoc file name.
