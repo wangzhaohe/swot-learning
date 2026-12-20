@@ -1,0 +1,246 @@
+//@+leo-ver=5-thin
+//@+node:swot.20261220123809.1: * @file support_Vimium_C.sadoc
+//@@language asciidoc
+//@@tabwidth -4
+//@+others
+//@+node:swot.20261220123212.1: ** @adoc support_Vimium_C.adoc
+= Making leo-web Play Nice with Vimium C
+//@+node:swot.20261220164731.1: *3* Overview
+Vimium C is a keyboard-driven browser extension. Press `f`, and it scans the page and drops a
+short letter hint on every element it considers clickable. Type the hint, and it clicks the
+element for you.
+
+This short post explains three small commits that make the Leo editor in leo-web work smoothly
+with Vimium C:
+
+* `a7f4293` -- outline nodes can be reached with hints.
+* `94ea2f0` -- menu entries can be reached with hints.
+* `478f254` -- outline hints no longer clutter the screen while a dropdown menu is open.
+
+All three are small, focused changes spread across only two files:
+`src/outline-manager.ts` and `src/menu-manager.ts`.
+
+[TIP]
+====
+The code examples below are simplified to show the idea. The real code is in the repository
+at the commits listed above.
+====
+//@+node:swot.20261220164718.1: *3* Background: how Vimium C decides what gets a hint
+Vimium C walks the DOM and asks two simple questions for every element:
+
+. **Is it clickable?** -- It recognises `a[href]`, buttons, inputs, but also plain `div`s
+  that carry a clickable *role* such as `role="button"`. It also looks at elements with
+  `onclick` handlers or a pointer cursor.
+. **Is it hidden from hints?** -- If the element itself carries `aria-hidden="true"`,
+  Vimium C skips it.
+
+That's the whole story. When we apply it to leo-web, everything we need follows from those
+two rules.
+
+-----------------------------------------
+Rule 1 -- make it clickable:  set role="button"
+Rule 2 -- hide it from hints: set aria-hidden="true"
+-----------------------------------------
+
+//@+node:swot.20261220164707.1: *3* Commit 1: outline nodes as clickable targets
+
+Outline rows are plain `div.node` elements. Leo reacts to mouse clicks on them, so a human
+can click them with no trouble. But Vimium C has no idea they are clickable -- there is no
+`a`, no `button`, and no `role` -- so no hint is generated.
+
+The fix is one line inside `renderTree`:
+
+[source,typescript]
+----
+const div = document.createElement("div");
+div.className = "node";
+// Let Vimium C recognize nodes as clickable and generate hints reliably
+div.setAttribute("role", "button");
+----
+
+With `role="button"` in place, pressing `f` now shows a hint on every visible outline row.
+
+Commit: `a7f4293` -- *Feat: Add outline Vimium C support* (`src/outline-manager.ts`, +2 lines).
+
+//@+node:swot.20261220164647.1: *3* Commit 2: menu entries as clickable targets
+Dropdown menu entries are `div.menu-item` elements -- again plain `div`s without a role.
+They listen to `pointerdown` / `mouseenter` / `pointerup` instead of `click`, but that is
+not a problem: when Vimium C activates a hint, it dispatches the full mouse sequence
+(`pointerdown`, `mousedown`, `pointerup`, `mouseup`, `click`), so the existing handlers fire
+as usual.
+
+The only missing piece was visibility to the hint engine:
+
+[source,typescript]
+----
+const item = document.createElement("div");
+item.className = "menu-item";
+// Let Vimium C recognize menu entries as clickable and generate hints reliably
+// (same technique as outline nodes).
+if (entry.label !== "-") item.setAttribute("role", "button");
+----
+
+Separator entries (`label === "-"`) are skipped on purpose -- they are not clickable.
+
+One practical detail: submenus are `display: none` until their parent menu is opened, and
+Vimium C only scans visible elements. So reaching a submenu item takes two presses of `f`:
+the first opens the top-level menu, the second hints the submenu entries.
+
+Commit: `94ea2f0` -- *Feat: Add menu Vimium C support* (`src/menu-manager.ts`, +2 lines).
+
+//@+node:swot.20261220164634.1: *3* Commit 3: hiding outline hints while a menu is open
+//@+node:swot.20261220165058.1: *4* The problem
+With commits 1 and 2 in place, pressing `f` while a menu is open produces a confusing wall of
+hints: every menu entry *and* every outline row behind the menu gets a letter. The outline
+rows are covered by the menu, yet they still generate hints. (left screentshot)
+
+image:img/vimium-menu-and-outline-hint.webp[,640]
+image:img/vimium-only-menu-hint-ok.webp[,640]
+
+
+We want: *while a menu is open, only the menu entries should get hints*. (right screentshot)
+
+.Why not just CSS or a container attribute?
+[NOTE]
+====
+The tempting idea is to put `aria-hidden="true"` on the outline container `#outline-pane` and
+call it a day. We tried exactly that -- and it did not work.
+Reviewing the Vimium C source explained why: `getClickable` checks
+`isAriaFalse_(element, kAria.hidden)`, and `isAriaFalse_` reads `element.ariaHidden` -- the
+*element's own* attribute. It never looks at ancestors. A tag on the container is invisible
+to the check.
+====
+
+//@+node:swot.20261220165046.1: *4* The fix, in two parts
+The trick is to tag every outline row node directly. But the outline uses *virtual scrolling*:
+`renderTree` destroys and rebuilds the visible rows on every scroll. So we need two pieces
+working together.
+
+//@+node:swot.20261220165211.1: *5* Part A -- a sync function (menu-manager.ts)
+`syncOutlineHintsForMenus()` inspects the DOM to see whether any dropdown submenu is open
+(`.submenu.visible` exists), and then either tags or un-tags the outline:
+
+[source,typescript]
+----
+public syncOutlineHintsForMenus(): void {
+    const pane = workspace.layout.OUTLINE_PANE;
+    const menuOpen = !!document.querySelector('.submenu.visible');
+
+    // The pane flag is a state signal that renderTree reads.
+    if (menuOpen) pane.setAttribute('aria-hidden', 'true');
+    else        pane.removeAttribute('aria-hidden');
+
+    // Vimium checks aria-hidden on the element itself, so tag each row node.
+    pane.querySelectorAll('.node').forEach(node => {
+        if (menuOpen) node.setAttribute('aria-hidden', 'true');
+        else          node.removeAttribute('aria-hidden');
+    });
+}
+----
+
+Why derive the state from the DOM instead of keeping a boolean field? Because menus can be
+opened and closed from many code paths. A DOM query is *idempotent*: no matter how many
+times or from where the function runs, the result always matches the real UI state.
+
+The function is called at exactly two points:
+
+* `openTopMenu()` -- right after the submenu gets its `.visible` class.
+* `closeAllSubmenus()` -- after all `.visible` classes are removed.
+
+Both calls sit at the end of the methods so the DOM has already changed when the sync runs.
+//@+node:swot.20261220165151.1: *5* Part B -- mirror the state while rows are rebuilt (outline-manager.ts)
+If the menu is open and the user scrolls the outline, `renderTree` creates brand-new row
+elements. Fresh nodes do not carry the tag. So when building each row we check the pane's
+"state flag" and mirror it:
+
+[source,typescript]
+----
+// Vimium checks aria-hidden on the element itself, not on ancestors.
+// Mirror the pane's state onto each node so rows rendered while a menu is open
+// are excluded from hints too.
+if (OUTLINE_PANE.getAttribute("aria-hidden") === "true") {
+    div.setAttribute("aria-hidden", "true");
+}
+----
+
+Here the `aria-hidden` on the container is *not* actively hiding anything from Vimium --
+Vimium ignores containers. Its only job is to serve as a flag that `renderTree` can read.
+
+//@+node:swot.20261220165034.1: *4* How the pieces fit together
+//@+node:swot.20261220170500.1: *5* flowchart
+[mermaid, target=img/mermaid-2026-12-20-133036, format=svg]
+....
+flowchart TD
+    U["User opens a menu"] --> C["openTopMenu / closeAllSubmenus"]
+    C --> S["syncOutlineHintsForMenus()"]
+    S --> Q{"Any .submenu.visible?"}
+    Q -- Yes --> T["Pane: aria-hidden=true (state flag)<br/>Every .node: aria-hidden=true"]
+    Q -- No --> R["Pane flag removed<br/>Every .node: aria-hidden removed"]
+    T --> V["Vimium scans for hints"]
+    R --> V
+    V --> H{"Row itself has aria-hidden=true?"}
+    H -- Yes --> X["No hint for this row"]
+    H -- No --> Y["Hint shown"]
+    T -.->|user scrolls outline| RT["renderTree creates new .node"]
+    RT --> M{"Pane flag is aria-hidden=true?"}
+    M -- Yes --> T2["New node also gets aria-hidden=true"]
+    M -- No --> N["New node stays untagged"]
+....
+
+//@+node:swot.20261220170456.1: *5* sequenceDiagram
+And here is the full lifecycle in sequence form:
+
+[mermaid, target=img/mermaid-2026-12-20-133129, format=svg]
+....
+sequenceDiagram
+    actor U as User
+    participant M as MenuManager
+    participant O as Outline pane
+    participant V as Vimium C
+
+    U->>M: Open submenu
+    M->>M: openTopMenu() adds .visible
+    M->>O: syncOutlineHintsForMenus()
+    O-->>O: pane flag + every .node aria-hidden=true
+    U->>V: Press f
+    V-->>U: Hints only on menu entries
+
+    U->>M: Close menu
+    M->>M: closeAllSubmenus() clears .visible
+    M->>O: syncOutlineHintsForMenus()
+    O-->>O: all aria-hidden attributes removed
+    U->>V: Press f
+    V-->>U: Outline hints are back
+....
+
+Commit: `478f254` -- *Feat: Add Hide outline nodes from Vimium C link hints while a dropdown
+submenu is open* (`src/menu-manager.ts` +26, `src/outline-manager.ts` +5).
+
+//@+node:swot.20261220164557.1: *3* Scope and trade-offs
+* **Only dropdown menus are covered.** Right-click context menus are a separate mechanism and
+  are intentionally left untouched.
+
+* **Two presses of `f` for submenu entries.** This comes from Vimium C scanning only visible
+  elements: the first `f` opens the menu, the second hints its items. There is no way around
+  it on the page side.
+
+* **`aria-hidden` is borrowed, not mandated.** Semantically, `aria-hidden` is an accessibility
+  attribute meaning "not exposed to assistive technology". Vimium C repurposes it to mean
+  "not a hint target". It is a convention, not a guarantee -- so we keep the tagging narrow
+  to the outline rows while a menu is open.
+
+//@+node:swot.20261220164539.1: *3* The three commits at a glance
+[cols="1,3,1,2",options="header"]
+|===
+| Commit | What it does | File | Lines
+| `a7f4293` | Adds `role="button"` to outline rows so Vimium C sees them as clickable | `src/outline-manager.ts` | +2
+| `94ea2f0` | Adds `role="button"` to menu entries (except separators) | `src/menu-manager.ts` | +2
+| `478f254` | Hides outline hints while a dropdown submenu is open | both files | +31
+|===
+
+If you take one idea away, let it be this: *Vimium C decides everything from the element
+itself* -- `role="button"` to opt in, `aria-hidden="true"` on that same element to opt out.
+Everything else in these commits is about keeping those attributes in sync with the dynamic
+UI.
+//@-others
+//@-leo
