@@ -55,7 +55,8 @@
 </v>
 <v t="swot.20261214114306.1"><vh>@path leo-web</vh>
 <v t="swot.20261216170622.1"><vh>@file command-design.sadoc</vh></v>
-<v t="swot.20261218203111.1"><vh>--- 下面的文章应该将修改 bug 改成设计 ---</vh>
+<v t="swot.20261220123809.1"><vh>@file support_Vimium_C.sadoc</vh></v>
+<v t="swot.20261218203111.1"><vh>--- 下面的文章应该将修改 bug 改成业务逻辑设计 ---</vh>
 <v t="swot.20261216170359.1"><vh>@file Fix-Chinese-IME-input-in-body-pane.sadoc</vh></v>
 <v t="swot.20261218180849.1"><vh>@file external_file_cpu_heigh_fix_plan.sadoc</vh></v>
 </v>
