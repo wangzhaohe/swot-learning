@@ -642,7 +642,6 @@
 <v t="swot.20261216211605.1"><vh>@file Three.js.sadoc</vh></v>
 </v>
 <v t="swot.20260220145006.1"><vh>@path tools</vh>
-<v t="swot.20261216212157.1"><vh>@file 掘金博客命令行自动上传.sadoc</vh></v>
 <v t="swot.20260220171008.1"><vh>@path key_mouse</vh>
 <v t="swot.20261216212729.1"><vh>@file 键皇战况统计系统开发设计.sadoc</vh></v>
 <v t="swot.20260224111805.1"><vh>功能增加: 键盘每日和所有热力图</vh></v>
@@ -651,6 +650,8 @@
 <v t="swot.20260220153302.1"><vh>@file index.html</vh></v>
 </v>
 </v>
+<v t="swot.20261216212157.1"><vh>@file 掘金博客命令行自动上传.sadoc</vh></v>
+<v t="swot.20261221221938.1"><vh>@file Karabiner-Elements配置Colemak踩坑记.sadoc</vh></v>
 <v t="swot.20261216211831.1"><vh>内网穿透工具 localtunnel -- 不好用</vh></v>
 <v t="swot.20260228002347.1"><vh>解决 clash verge 规则不让 Cloudflare Tunnel 出去的问题</vh></v>
 <v t="swot.20260411074609.1"><vh>clash verge 订阅中的全局扩展覆写配置</vh></v>

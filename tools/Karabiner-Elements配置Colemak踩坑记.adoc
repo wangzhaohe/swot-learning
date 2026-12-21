@@ -1,0 +1,184 @@
+= Karabiner-Elements 配置 Colemak 踩坑记
+
+== 缘起
+
+微信输入法提供中文输入方案（拼音、双拼、五笔）和英文输入模式，但没有 Colemak 布局选项，也没有自定义物理键位映射的功能。
+
+Colemak 属于系统键盘布局。想在所有输入法下都用 Colemak 指法，可以用 Karabiner-Elements 在 HID 层做全局重映射。
+
+NOTE: 系统输入源保持 QWERTY，不要在系统里再添加 Colemak 输入源，避免二次映射。
+
+== 安装与授权
+
+安装方式：
+
+* 官网 https://karabiner-elements.pqrs.org/ 下载 dmg，运行 pkg 安装
+* 或者 `brew install --cask karabiner-elements`
+
+安装后要给的授权：
+
+[width="100%",cols="20%,80%",options="header",]
+|===
+|项目 |说明
+|后台服务 |系统设置 → 通用 → 登录项与扩展，Karabiner-Elements Non-Privileged Agents 和 Privileged Daemons 两个都要开
+|输入监控 |系统设置 → 隐私与安全性 → 输入监控，打开 karabiner_grabber、karabiner_observer
+|辅助功能 |系统设置 → 隐私与安全性 → 辅助功能，打开 Karabiner-Core-Service
+|驱动程序扩展 |系统设置 → 通用 → 登录项与扩展 → 驱动程序扩展，打开 .Karabiner-VirtualHIDDevice-Manager.app
+|===
+
+.后台服务：两个都要打开
+image::img/karabiner-agents.png[,600]
+
+.输入监控：karabiner_grabber 和 karabiner_observer 默认是关的
+image::img/input-monitoring.png[,600]
+
+.辅助功能：Karabiner-Core-Service 已开启
+image::img/accessibility.png[,600]
+
+== 踩坑一：驱动程序扩展没授权
+
+设置向导里前三项（后台服务、辅助功能、捕获输入事件）都打勾，唯独第四项「驱动程序扩展」是空的，右侧提示「虚拟键盘和鼠标驱动未加载」。
+
+.设置向导：驱动程序扩展未授权
+image::img/driver-extension-missing.png[,900]
+
+到「登录项与扩展 → 驱动程序扩展」打开 `.Karabiner-VirtualHIDDevice-Manager.app`，然后注销并重新登录。
+
+.驱动程序扩展开关已打开
+image::img/driver-extension-enabled.png[,600]
+
+重新登录后，按 `e` 出 `f`，Colemak 生效。
+
+== 导入 Vanilla Colemak 规则
+
+用 ProfXwing 的网页生成器：https://profxwing.github.io/karabiner-colemak/
+
+页面上有 5 个可选的 Mod 选项：
+
+* Curl (DH) Mod
+* Angle Mod
+* Wide Mod
+* Symbol Mod
+* Extend
+
+它们是叠加在标准 Colemak 上的修改，不是 5 选 1。全部不勾，就是标准（原版）Colemak。
+
+点 Install 之后浏览器会弹窗确认。这是 macOS 的自定义 URL 协议安全确认（`karabiner://`），不是安装程序。导入的只是一份 JSON 规则文本，存到 `~/.config/karabiner/assets/complex_modifications/`，还没有生效。
+
+.复杂修改：Vanilla Colemak 规则，点启用
+image::img/import-vanilla-colemak.png[,900]
+
+.启用后的复杂修改列表
+image::img/complex-modifications-enabled.png[,900]
+
+启用后验证：按 `e` 出 `f`。
+
+切换快捷键：左 Cmd + 左 Shift + 反引号，可以在 Colemak 和 QWERTY 之间切换。
+
+== 踩坑二：⌘ 和 ⌥ 互换了
+
+按 `e` 出 `f` 之后发现 Option 和 Command 互换了。
+
+二分排查：按左 Cmd + 左 Shift + 反引号切回 QWERTY，互换依然存在，说明跟 Colemak 规则无关。
+
+根因：系统设置 → 键盘 → 修饰键，选中的键盘是 `Karabiner DriverKit VirtualHIDKeyboard 1.8.0`，里面的 Option 和 Command 被设成了互换。改回默认后，内置键盘恢复正常。
+
+.虚拟键盘的修饰键设置
+image::img/modifier-keys-virtual-keyboard.png[,600]
+
+== 踩坑三：外接键盘 HP GT87 蓝牙模式下 Colemak 不生效
+
+内置键盘按 `e` 出 `f`，外接键盘 HP GT87 5.0 按 `e` 不出 `f`。
+
+.外接键盘 HP GT87 5.0 的修饰键设置
+image::img/modifier-keys-gt87.png[,600]
+
+用 Karabiner-EventViewer 排查：
+
+* 设备：HP GT87 5.0，VID 13652 / PID 64007，传输方式 Bluetooth Low Energy，同时是键盘和指针设备（is_keyboard + is_pointing_device）
+* 输入事件：按 e 能抓到，来源标注 HP GT87 5.0
+* 输出事件：内置键盘 e 输出键码 3（f）；GT87 的 e 输出键码 14（e）
+* 变量页：qwerty 为 0（Colemak 激活），virtual_hid_keyboard_ready 为 true，input_source 是微信输入法拼音
+* 临时去掉规则里的 keyboard_type_if 条件：无效
+* 临时给 GT87 加设备级 e→f 规则：无效
+
+换有线连接后，按 `e` 出 `f`。换 2.4G USB 接收器，也可以。
+
+查证：Karabiner-Elements 从 14.13.0 起支持 BLE 键盘。GT87 在蓝牙模式下被识别为键盘 + 指针的复合设备，默认不勾选「修改事件」，所以能看见按键但不改写。
+
+在 设备 页找到 HP GT87 5.0（连接方式 Bluetooth Low Energy），打开「修改事件」：
+
+.设备页：打开 HP GT87 5.0 的「修改事件」
+image::img/devices-modify-events.png[,900]
+
+打开后，蓝牙模式下 Colemak 生效。
+
+== 踩坑四：打开「修改事件」后，⌘↔⌥ 互换失效
+
+蓝牙模式 Colemak 生效后，系统设置里针对 HP GT87 5.0 的 Option↔Command 互换不起作用了。
+
+.系统设置里针对 HP GT87 5.0 的修饰键设置
+image::img/modifier-keys-gt87-bluetooth.png[,900]
+
+原因：开启「修改事件」后，按键被 Karabiner 抓取，经虚拟 HID 键盘重新注入系统。系统设置里针对物理 GT87 的修饰键映射作用在物理设备层，按键不经过物理设备直接进系统了，映射就被绕过。
+
+解法：把 ⌘↔⌥ 互换也交给 Karabiner 做。在 简单修改 页顶部选择设备 HP GT87 5.0，添加 4 条：
+
+[width="100%",cols="50%,50%",options="header",]
+|===
+|按下 |映射为
+|左 Command |左 Option
+|左 Option |左 Command
+|右 Command |右 Option
+|右 Option |右 Command
+|===
+
+注意：设备级规则不在「复杂修改」页，也不在「设备」页，而在「简单修改」页顶部的设备下拉里，选具体设备才会显示。规则写在 `~/.config/karabiner/karabiner.json` 的 `devices` 数组对应设备项的 `simple_modifications` 中。
+
+== 三种连接模式 = 三个设备 ID
+
+GT87 每换一种连接方式，macOS 就当成一台新设备，分配不同的 ID：
+
+[width="100%",cols="20%,20%,35%,25%",options="header",]
+|===
+|连接模式 |VID / PID |设备名 |⌘↔⌥ 规则
+|蓝牙 BLE |13652 / 64007 |HP GT87 5.0 |4 条
+|2.4G 接收器 |13652 / 64009 |2.4G Wireless Receiver (Compx) |4 条
+|有线 USB |9610 / 268 |Gaming Keyboard (BY Tech) |4 条
+|===
+
+所以 ⌘↔⌥ 这种设备级规则，每种模式都要各配一份。Colemak 是全局复杂规则，不认设备 ID，三种模式自动都生效。
+
+.2.4G 接收器：简单修改页，添加前
+image::img/24g-simple-modifications-empty.png[,900]
+
+.2.4G 接收器：添加 4 条后
+image::img/24g-simple-modifications.png[,900]
+
+.有线：Gaming Keyboard (BY Tech)
+image::img/wired-simple-modifications.png[,900]
+
+== 清理：6785/8249 不是 Apple 内置键盘
+
+配置里原本还有一条针对 6785 / 8249 的 ⌘↔⌥ 规则。
+
+查了一下：6785 / 8249 对应十六进制 `1a81:2039`，是 Holtek Semiconductor 的 USB 键盘。Apple 内置键盘是 1452 / 636（`05ac:027c`）。
+
+这条规则是以前某把 Holtek 主控键盘留下的残留，删除。
+
+== 最终配置
+
+* 全局复杂规则：Vanilla Colemak、Change caps_lock to control if pressed with other keys, to escape if pressed alone
+* 设备级简单修改：蓝牙 13652/64007、2.4G 13652/64009、有线 9610/268，各 4 条 ⌘↔⌥ 互换
+* 配置文件：`~/.config/karabiner/karabiner.json`
+
+== 经验清单
+
+* 权限四项缺一不可：后台服务、辅助功能、输入监控、驱动程序扩展；驱动程序扩展需要注销重新登录
+* 系统输入源保持 QWERTY
+* 按键没生效，先用 EventViewer 看输入事件、输出事件和变量（qwerty）
+* 蓝牙复合设备需要在 设备 页打开「修改事件」
+* 开了「修改事件」后，系统设置里的修饰键映射会被绕过，要改用 Karabiner 设备级 simple_modifications
+* 三模键盘的三种连接模式是三个设备 ID，设备级规则要各配一份
+* Colemak 是全局规则，⌘↔⌥ 互换是设备级规则
+
