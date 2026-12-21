@@ -33,6 +33,7 @@
 <v t="swot.20261127213355.1"><vh>@path full-stack-web-framework</vh>
 <v t="swot.20261216170827.1"><vh>@file 初识CASL权限管理.sadoc</vh></v>
 <v t="swot.20261216170941.1"><vh>@file 产品RAG知识库与AI顾问的设计与实现.sadoc</vh></v>
+<v t="swot.20261220205305.1"><vh>@file render-markdown.sadoc</vh></v>
 <v t="swot.20261216171115.1"><vh>@file OSS改服务器直接上传媒体问题.sadoc</vh></v>
 </v>
 <v t="swot.20250508160844.1"><vh>@path git</vh>
