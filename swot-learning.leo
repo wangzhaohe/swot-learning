@@ -56,6 +56,8 @@
 <v t="swot.20261216181240.1"><vh>@file Writing-AsciiDoc-in-Leo-Editor.sadoc</vh></v>
 </v>
 <v t="swot.20261214114306.1"><vh>@path leo-web</vh>
+<v t="swot.20261222163000.1"><vh>@file git-diff-command.sadoc</vh></v>
+<v t="swot.20261225174000.1"><vh>@file git-diff-command-en.sadoc</vh></v>
 <v t="swot.20261216170622.1"><vh>@file command-design.sadoc</vh></v>
 <v t="swot.20261220123809.1"><vh>@file support_Vimium_C.sadoc</vh></v>
 <v t="swot.20261218203111.1"><vh>--- 下面的文章应该将修改 bug 改成业务逻辑设计 ---</vh>

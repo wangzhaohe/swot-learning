@@ -27,7 +27,7 @@ const REPO = process.argv[2] && !process.argv[2].startsWith("--")
  *   '--buggy'
  */
 
-const BUGGY = process.argv.includes("--buggy");  // show error flag: true or false
+const BUGGY = process.argv.includes("--buggy");  // enabled by --buggy to reproduce Bug 3
 
 let git;
 try {
@@ -37,9 +37,16 @@ try {
     process.exit(1);
 }
 
-// REPO string & git model welldown, do it now!
+// REPO is ready and isomorphic-git is loaded; start the replica.
 // Replica of src/workspace.ts Uri + Fs
 class Uri {
+    // Example: new Uri("/src/../src/core/leoGit.ts")
+    //   constructor calls Uri.normalize(...) -> "/src/core/leoGit.ts"
+    //   this.resolves = ["src", "core", "leoGit.ts"]  (path segments)
+    //   this.fsPath   = "/src/core/leoGit.ts"         (canonical path)
+    // Root example (Bug 1): new Uri("/") -> resolves = [], fsPath = "/"
+    //   Empty resolves means "workspace root"; ws.stat rejects it, so
+    //   leoGit.ts's stat() returns directory stats before calling ws.stat.
     constructor(p) {
         const normalized = Uri.normalize(p);
         const parts = normalized.slice(1).split("/").filter(Boolean);
@@ -47,6 +54,12 @@ class Uri {
         this.fsPath = "/" + parts.join("/");
     }
     static normalize(p) {
+        // Walk segments left to right, resolving "." and "..":
+        //   "/a//b/./c/../d" -> "/a/b/d"
+        //   "/../x"          -> "/x"  (cannot pop above root)
+        // Invalid input throws (same messages as src/workspace.ts):
+        //   ""     -> Error("Path is empty")
+        //   "a/b"  -> Error("URI must start with '/': a/b")
         if (!p) throw new Error("Path is empty");
         p = p.trim();
         if (!p.startsWith("/"))
@@ -64,7 +77,7 @@ class Uri {
     }
 }
 // Replica of src/workspace.ts Uri + Fs
-const real = (uri) => path.join(REPO, ...uri.resolves); // arrow fun
+const real = (uri) => path.join(REPO, ...uri.resolves); // arrow function
 
 const ws = {
     stat: async (uri) => {
