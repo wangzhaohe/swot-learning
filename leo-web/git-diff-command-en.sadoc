@@ -380,7 +380,6 @@ What sets `gd` apart from a plain `git diff` is the node-level comparison that f
 
 We deliberately fixed one upstream bug. leo-editor's `make_leo_outline` ignores the string `s` passed to it and always reads the `.leo` file from disk. That means the `HEAD` side actually reads the current working-tree file, so the node-level diff for `.leo` files is always empty. leo-web uses `FastRead` to parse the string `s` instead, so `c1` really holds the historical version. This makes leo-web behave differently from upstream (see Section 7), but it matches what the upstream docstring says the method was meant to do.
 //@+node:swot.20261225174000.17: *4* 5.2 Three-Way Classification by gnx
-
 Each hidden outline collects `all_unique_nodes()` and builds dictionaries `d1`, `d2` keyed by `v.fileIndex` (gnx) (`compute_dicts`, `editFileCommands.ts:1121`). Here is how the two dictionaries are compared:
 
 [mermaid, target=img/mermaid-git-diff-gnx-2026-12-22-1630, format=svg]
@@ -418,14 +417,14 @@ Before the command worked, three bugs showed up in the browser, all caused by co
 |===
 |# |Symptom |Root cause |Fix
 
-|1 |`ENOENT: no such file or directory, lstat '.'` |isomorphic-git's `_walk` uses `.` as the root entry, so `GitWalkerFs.stat` calls `fs.lstat('//.')`. `Uri('//.')` normalizes to `/`, and `workspace.fs.stat` rejects the root path with `Path points to workspace root`. `GitFs.stat` then turns every exception into `ENOENT`|`stat` returns directory stats directly when `uri.resolves.length === 0`
+|1 |`ENOENT: no such file or directory, lstat '.'` |isomorphic-git's `_walk` uses `.` as the root entry, so `GitWalkerFs.stat` calls `fs.lstat('//.')`. `Uri.normalize('//.')` yields `/`, and `workspace.fs.stat` rejects the root path with `Path points to workspace root`. `GitFs.stat` then turned every exception into `ENOENT` (old `toErrnoError`; see 6.2)|`stat` returns directory stats directly when `uri.resolves.length === 0`
 
 |2 |`NotFoundError: A requested file or directory could not be found ...`, `statusMatrix` fails completely |Browser `DOMException` has no string `code` (but carries a legacy numeric `code=8`, see 6.3), while isomorphic-git's `isNotFoundError` only accepts a string `code` (`ENOENT` / `ENOTDIR`)|Added `toErrnoError` to translate `NotFoundError` / `TypeMismatchError` into errno
 
 |3 |Same error, log stops at pass:[`getChangedFiles(HEAD~5, HEAD~4) failed`] |`DOMException` carries a legacy *numeric* `code` (`NotFoundError.code === 8`). `toErrnoError`'s first guard, `if (err && err.code) return e`, mistook `8` for a Node errno and let the error through<br/>|Changed the guard to `typeof err.code === 'string'`
 |===
 //@+node:swot.20261225174000.19: *4* 6.1 Bug 1: lstat '.' on the Root Entry
-When `statusMatrix` starts walking the working directory, isomorphic-git's `Walk` sets the root entry's `_fullpath` to `'.'`, so `GitWalkerFs.stat` calls:
+When `statusMatrix` starts walking the working directory, isomorphic-git's `_walk` sets the root entry's `_fullpath` to `'.'`, so `GitWalkerFs.stat` calls:
 
 [source,javascript]
 ----
@@ -443,6 +442,8 @@ if (uri.resolves.length === 0) {
 
 `GitFs.stat` catches every exception and turns it into `ENOENT`. When isomorphic-git's `FileSystem.lstat` sees `ENOENT`, it returns `null`, and `GitWalkerFs.stat` then throws the clearer message `ENOENT: no such file or directory, lstat '.'`. The whole `statusMatrix` call fails.
 
+At the time of this bug, `toErrnoError` turned every exception into `ENOENT`; it was later tightened (see <<_6_2_bug_2_domexception_has_no_errno,Section 6.2>>) to rethrow unknown errors. Today the root check short-circuits before `Fs.stat` is ever called, so this error chain no longer runs.
+
 The fix treats the root path as a directory inside the adapter:
 
 [source,typescript]
@@ -456,7 +457,7 @@ const stat = async (p: string) => {
 };
 ----
 
-Once the root entry is known to be a directory, `statusMatrix` filters it out during its map phase, so it never appears in the result.
+Once the root entry is known to be a directory, `statusMatrix` filters it out during its map phase, so it never appears in the result. `makeStats('directory', 0, 0)` returns a Node-style Stats object with `isDirectory() === true`; `GitWalkerFs.stat` maps that to git's `'tree'` via `stat.isDirectory() ? 'tree' : 'blob'`, which is what `GitWalkerFs.readdir` checks for. In `statusMatrix`'s map callback, `if ((workdirType === 'tree' || workdirType === 'special') && !isBlob) return` drops pure directories, including the root.
 //@+node:swot.20261225174000.20: *4* 6.2 Bug 2: DOMException Has No errno
 
 isomorphic-git uses `isNotFoundError` to distinguish "file does not exist, ignore" from "real error":
