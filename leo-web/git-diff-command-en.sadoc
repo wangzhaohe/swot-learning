@@ -120,8 +120,6 @@ There are three layers. The command layer only provides the entry point. `GitDif
 //@+node:swot.20261226112417.1: *4* 3.0 Architecture: git-diff
 [mermaid, target=img/mermaid-git-diff-arch-2026-12-22-1630, format=svg]
 ....
-//@+others
-//@+node:swot.20261226111333.1: *5* config
 ---
 config:
     flowchart:
@@ -133,14 +131,15 @@ config:
     themeVariables:
         edgeLabelBackground: "#ffffff"
 ---
-//@+node:swot.20261226111359.1: *5* flowchart TB
 flowchart TB
+    //@+others
+    //@+node:swot.20261226111359.1: *5* flowchart TB
     subgraph BROWSER["leo-web (browser SPA)"]
         subgraph editFileCommands ["@file src/commands/editFileCommands.ts"]
             CMD["@cmd('gd') / @cmd('git-diff') <br/> gitDiff()"]
             GDC["GitDiffController<br/>git_diff / diff_revs / diff_file / ..."]
             CMP["CompareLeoOutlines-style comparison: <br/> compute_dicts / create_compare_node"]
-            HID["make_leo_outline / make_at_file_outline<br/>make_at_clean_outline <br/> (called by diff_file 2 times for 2 versions)"]
+            HID["make_leo_outline / make_at_file_outline<br/>make_at_clean_outline <br/> (once per revision, called by diff_file)"]
             make_diff_outlines
             AT["hidden outline construction: <br/> atFileCommands / shadowController / FastRead"]
         end
@@ -172,21 +171,25 @@ flowchart TB
     RT --> GFS
     GFS --> WFS
     WFS --> OBJ
-//@-others
+    //@-others
 ....
-//@+node:swot.20261225174000.11: *4* 3.1 leoGit.ts: The GitFs Adapter
 
-`GitFs` is the smallest layer, but the most important one. It makes `workspace.fs` look like the `fs.promises` object that isomorphic-git expects (`readFile`, `readdir`, `stat`, `lstat`, `mkdir`, `rmdir`, `unlink`, `readlink`, `symlink`, `writeFile`).
+//@+node:swot.20261225174000.11: *4* 3.1 leoGit.ts: The GitFs Adapter
+`GitFs` is the smallest layer, but the most important one. It makes `workspace.fs` look like the `fs.promises` object that isomorphic-git expects (`readFile`, `readdir`, `stat`, `lstat`, `mkdir`, `rmdir`, `unlink`, `readlink`, `symlink`, `writeFile`) -- 10 methods.
 
 Implementation notes:
 
-* *Both forms of the encoding argument*: isomorphic-git sometimes passes the string `'utf8'`, and other times an object `{ encoding: 'utf8' }`. Our first version only checked the object form. As a result, `.gitignore` came back as raw bytes (`Uint8Array`), ignore rules stopped working, and `node_modules` was counted as changed;
-* *Error translation* (`toErrnoError`): converts browser `DOMException` objects into Node-style errno errors (see Section 6);
-* *Root-path special case*: `stat` returns directory stats directly when a path normalizes to `/` (see 6.1);
+* *Both forms of the encoding argument*: `GitFs.promises.readFile` is defined as `readFile: async (p: string, options?: any) => { ... }`. isomorphic-git sometimes passes the string `'utf8'`, and other times an object `{ encoding: 'utf8' }`. Our first version only checked the object form. As a result, `.gitignore` came back as raw bytes (`Uint8Array`), ignore rules stopped working, and then `node_modules` directory was counted as changed;
+
+* *Error translation* (`toErrnoError`): a browser `DOMException` carries a legacy numeric `code` (`NotFoundError` has `code = 8`), while isomorphic-git's `isNotFoundError` expects a string errno such as `'ENOENT'`. `toErrnoError` bridges that gap by producing a Node-style `Error` with a string `code`; other exceptions are re-thrown unchanged (see <<_6_2_bug_2_domexception_has_no_errno,Section 6.2>>);
+
+* *Root-path special case*: isomorphic-git's `statusMatrix` calls `lstat('//.')` for the root entry, which normalizes to the workspace root itself (`uri.resolves.length === 0`). `workspace.fs.stat` rejects that path, so `GitFs.stat` returns `makeStats('directory', 0, 0)` directly (see <<_6_1_bug_1_lstat_on_the_root_entry,Section 6.1>>);
+
 * *No index write-back* (`refresh: false`): `statusMatrix` is told not to update the stat cache, so the user's `.git/index` is not touched;
+
 * *Binary blacklist*: the same 15 extensions as leo-editor's `get_files` (`.bmp`, `.db`, `.exe`, `.gif`, `.gz`, `.inv`, `.jpg`, `.mov`, `.mp4`, `.pdf`, `.png`, `.tar`, `.tif`, `.whl`, `.zip`) to keep binary files out of the outline.
 
-[width="100%",cols="32%,68%",options="header",]
+[width="100%",cols="25%,75%",options="header",]
 |===
 |Exported function |Description
 |`findGitDir()` |Returns `'/'` if `/.git` is a directory, otherwise `''`
@@ -196,19 +199,39 @@ Implementation notes:
 |`getBranchName()` |`currentBranch({ fullname: false })`
 |===
 //@+node:swot.20261225174000.12: *4* 3.2 GitDiffController: The Command Controller
-`GitDiffController` (`src/commands/editFileCommands.ts:899`) has 19 methods, ported from leo-editor with the same names and the same call order. Of these, 13 are translated almost as-is, 4 now call `leoGit.ts` instead of the `git` CLI (`get_parent_of_git_directory` / `get_files` / `get_file_from_rev` / `get_revno`), and 2 behave differently (`git_diff` uses parent-commit fallback instead of the reflog, and `make_leo_outline` parses the string it is given).
+`GitDiffController` (`src/commands/editFileCommands.ts:899`) has 19 methods, ported from leo-editor with the same names and the same call order. Of these, 13 are translated almost as-is, 4 now call `leoGit.ts` instead of the `git` CLI (`get_parent_of_git_directory` / `get_files` / `get_file_from_rev` / `get_revno`), and 2 behave differently (`git_diff` uses parent-commit fallback instead of the reflog which leo-editor using, and `make_leo_outline` parses the string it is given).
 
 Two more implementation details:
 
 * To build hidden outlines, it calls `g.app.newCommander(fn, g.app.nullGui)` plus `FastRead` / `atFileCommands` / `shadowController` — the same internals used by `CompareLeoOutlines` (`src/core/leoCompare.ts:713`);
-* The branch name comes from `currentBranch()`, and `branches_match` uses the same check as upstream (`branch === rev2` or `rev2 === 'HEAD'` or `rev1 === 'HEAD' && rev2 === ''`).
+
+* *Why `branches_match` exists*: `branch` is the current branch name from `currentBranch()`. 
+  ** For a `Changed` node, `create_compare_node` can either clone the matching node from the current outline (a live node with its subtree) or insert a plain text `New:` node. 
+  ** Cloning is safe only when the diff's newer side (`rev2`) matches the current outline. The check is `(branch === rev2 or rev2 === 'HEAD' or rev1 === 'HEAD' && rev2 === '')`. It covers three ways to say that: 
+    *** or `rev2` equals `branch` (used by upstream's branch-comparison command)
+    *** or `rev2` is `'HEAD'`
+    *** or `rev1` is `'HEAD'` and `rev2` is `''` (the default `gd`, where `''` means the working tree). 
+  ** When none match, you get the `New:` text node. For example, the parent-commit fallback passes `HEAD~1` and `HEAD~0`; because `'HEAD~0'` is not literally `'HEAD'`, all three checks fail.
 
 At the end, `finish()` runs `c.checkOutlineXML(true)`. If the generated diff tree would produce an invalid outline, it is removed and the user is notified — same as upstream.
 
 [mermaid, target=img/mermaid-gdc-callgraph-2026-12-25-1320, format=svg]
 ....
+---
+config:
+    flowchart:
+        wrappingWidth: 350
+        nodeSpacing: 50
+        rankSpacing: 60
+        htmlLabels: true
+        curve: basis
+    themeVariables:
+        edgeLabelBackground: "#ffffff"
+---
 flowchart TD
-    CMD["gd / gitDiff entry"] --> CTOR["constructor"]
+    //@+others
+    //@+node:swot.20261226234410.1: *5* flowchart
+    CMD["@cmd('gd') / @cmd('git-diff') <br/> gitDiff()"] --> CTOR["constructor"]
     CTOR --> RS["reloadSettings"]
     RS --> GD["git_diff"]
 
@@ -244,20 +267,24 @@ flowchart TD
     end
 
     subgraph S4["④ Node-level diff: write back the result tree"]
-        MLO --> MDO["make_diff_outlines"]
-        MAFO --> MDO
-        MACO --> MDO
+        DF -->|"calls with c1, c2"| MDO["make_diff_outlines"]
+        MLO -. "return → DF.c1/c2" .-> MDO
+        MAFO -. "return → DF.c1/c2" .-> MDO
+        MACO -. "return → DF.c1/c2" .-> MDO
         MDO -->|"getBranchName"| LEOGIT
         MDO --> CD["compute_dicts"]
         MDO -->|"Added / Deleted / Changed"| CCN["create_compare_node ×3"]
-        CD --> CCN
+        CD -. "added / deleted / changed" .-> CCN
         CCN --> FG["find_gnx"]
         CCN --> TREE["diff: Added / Deleted / Changed subtrees"]
         DR --> FIN["finish"]
         FIN --> DONE["Validate XML, select and expand root"]
     end
+    //@-others
 ....
-//@+node:swot.20261225174000.13: *3* 4. Execution Flow of gd
+Solid arrows are method calls; dashed arrows pass data (the hidden outlines `c1`/`c2`, or the three dictionaries from `compute_dicts`). In particular, `diff_file` calls `make_diff_outlines` once both outlines exist (`editFileCommands.ts:1031`), not the three `make_*_outline` methods.
+
+//@+node:swot.20261225174000.13: *3* 4. Execution Flow of gd command
 After the user presses `Alt+X` and types `gd`, here is what actually happens:
 
 [mermaid, target=img/mermaid-git-diff-flow-2026-12-22-1630, format=svg]
@@ -309,8 +336,7 @@ sequenceDiagram
     end
 ....
 //@+node:swot.20261225174000.14: *4* 4.1 Parent-Commit Fallback When Nothing Changed
-
-When the working tree has no uncommitted changes, `git_diff` walks back through history until it finds the first range with changes:
+When the working tree has no uncommitted changes, `git_diff` walks back through history until it finds the first pair of revisions with changed files. It starts with pass:[`HEAD~1..HEAD~0`] (the latest commit), then pass:[`HEAD~2..HEAD~1`], and so on up to pass:[`HEAD~5..HEAD~4`]:
 
 [mermaid, target=img/mermaid-git-diff-fallback-2026-12-22-1630, format=svg]
 ....
@@ -327,17 +353,24 @@ stateDiagram-v2
     NoResult --> [*]: print no-changes message
 ....
 
-Upstream uses the reflog (`HEAD@{n}`) to remember the last 5 places `HEAD` moved — commit, checkout, reset, and so on. leo-web walks back along the parent chain (`HEAD~n`) instead, which only covers direct ancestors. This is the biggest semantic difference between the two.
+Upstream(leo-editor) uses the reflog (`HEAD@{n}`) to remember the last 5 places `HEAD` moved — commit, checkout, reset, and so on. leo-web walks back along the parent chain (`HEAD~n`) instead, which only covers direct ancestors. This is the biggest semantic difference between the two.
 //@+node:swot.20261225174000.15: *3* 5. Node-Level Outline Diff
-This is what sets `gd` apart from a plain `git diff`. After creating the file-level patch node, `diff_file` builds a hidden `Commands` instance for each side (`c1` for `rev1`, `c2` for `rev2`), then compares them node by node.
-//@+node:swot.20261225174000.16: *4* 5.1 The Three make_*_outline Methods
+WARNING: It is leo-editor's outline node, NOT Node.js
 
+What sets `gd` apart from a plain `git diff` is the node-level comparison that follows: after creating the file-level patch node, `diff_file` builds a hidden `Commands` instance for each side (`c1` for `rev1`, `c2` for `rev2`), then compares them node by node.
+//@+node:swot.20261225174000.16: *4* 5.1 The Three make_*_outline Methods
 [width="100%",cols="24%,22%,54%",options="header",]
 |===
 |Method |Applies to |Approach
-|`make_leo_outline` |`.leo` / `.leojs` |`newCommander(fn, nullGui)` + `FastRead.readJsonFile` (`.leojs`) or `readFile` (`.leo`), reading from the passed-in string `s`
-|`make_at_file_outline` |Derived files containing `@+leo-ver=` |After `initReadIvars`, `fast_read_into_root(c, s, ...)` parses the whole text directly
-|`make_at_clean_outline` |A matching at-file node exists in the current outline (`@file` / `@auto` / `@clean`, etc.) |`copyTreeFromSelfTo(hidden_root, true)` copies nodes and gnx, then `write_at_clean_sentinels`, `markerFromFileLines`, `separate_sentinels`, and `propagate_changed_lines` map working-tree text changes back onto the node structure
+
+|`make_leo_outline` 
+|`.leo` / `.leojs` |`newCommander(fn, nullGui)` + `FastRead.readJsonFile` (`.leojs`) or `readFile` (`.leo`), reading from the passed-in string `s`
+
+|`make_at_file_outline` 
+|Derived files containing `@+leo-ver=` |After `initReadIvars`, `fast_read_into_root(c, s, ...)` parses the whole text directly
+
+|`make_at_clean_outline` |No `@+leo-ver=` line, and a matching at-file node exists in the current outline (`@clean` / `@auto`) 
+|`copyTreeFromSelfTo(hidden_root, true)` copies nodes and gnx, then `write_at_clean_sentinels`, `markerFromFileLines`, `separate_sentinels`, and `propagate_changed_lines` map working-tree text changes back onto the node structure
 |===
 
 `find_file` checks `isAnyAtFileNode()`, so `@auto` and `@clean` match too, not just `@file`. They differ in how fine-grained the diff can be:
