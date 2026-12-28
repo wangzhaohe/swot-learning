@@ -140,7 +140,7 @@ flowchart TB
             CMD["@cmd('gd') / @cmd('git-diff') <br/> gitDiff()"]
             GDC["GitDiffController<br/>git_diff / diff_revs / diff_file / ..."]
             CMP["CompareLeoOutlines-style comparison: <br/> compute_dicts / create_compare_node"]
-            HID["make_leo_outline / make_at_file_outline<br/>make_at_clean_outline <br/> (called by diff_file 2 times for 2 versions)"]
+            HID["make_leo_outline / make_at_file_outline<br/>make_at_clean_outline <br/> (once per revision, called by diff_file)"]
             make_diff_outlines
             AT["hidden outline construction: <br/> atFileCommands / shadowController / FastRead"]
         end
@@ -175,18 +175,21 @@ flowchart TB
 ....
 
 === 3.1 leoGit.ts: The GitFs Adapter
-
-`GitFs` is the smallest layer, but the most important one. It makes `workspace.fs` look like the `fs.promises` object that isomorphic-git expects (`readFile`, `readdir`, `stat`, `lstat`, `mkdir`, `rmdir`, `unlink`, `readlink`, `symlink`, `writeFile`).
+`GitFs` is the smallest layer, but the most important one. It makes `workspace.fs` look like the `fs.promises` object that isomorphic-git expects (`readFile`, `readdir`, `stat`, `lstat`, `mkdir`, `rmdir`, `unlink`, `readlink`, `symlink`, `writeFile`) -- 10 methods.
 
 Implementation notes:
 
-* *Both forms of the encoding argument*: isomorphic-git sometimes passes the string `'utf8'`, and other times an object `{ encoding: 'utf8' }`. Our first version only checked the object form. As a result, `.gitignore` came back as raw bytes (`Uint8Array`), ignore rules stopped working, and `node_modules` was counted as changed;
-* *Error translation* (`toErrnoError`): converts browser `DOMException` objects into Node-style errno errors (see Section 6);
-* *Root-path special case*: `stat` returns directory stats directly when a path normalizes to `/` (see 6.1);
+* *Both forms of the encoding argument*: `GitFs.promises.readFile` is defined as `readFile: async (p: string, options?: any) => { ... }`. isomorphic-git sometimes passes the string `'utf8'`, and other times an object `{ encoding: 'utf8' }`. Our first version only checked the object form. As a result, `.gitignore` came back as raw bytes (`Uint8Array`), ignore rules stopped working, and then `node_modules` directory was counted as changed;
+
+* *Error translation* (`toErrnoError`): a browser `DOMException` carries a legacy numeric `code` (`NotFoundError` has `code = 8`), while isomorphic-git's `isNotFoundError` expects a string errno such as `'ENOENT'`. `toErrnoError` bridges that gap by producing a Node-style `Error` with a string `code`; other exceptions are re-thrown unchanged (see <<_6_2_bug_2_domexception_has_no_errno,Section 6.2>>);
+
+* *Root-path special case*: isomorphic-git's `statusMatrix` calls `lstat('//.')` for the root entry, which normalizes to the workspace root itself (`uri.resolves.length === 0`). `workspace.fs.stat` rejects that path, so `GitFs.stat` returns `makeStats('directory', 0, 0)` directly (see <<_6_1_bug_1_lstat_on_the_root_entry,Section 6.1>>);
+
 * *No index write-back* (`refresh: false`): `statusMatrix` is told not to update the stat cache, so the user's `.git/index` is not touched;
+
 * *Binary blacklist*: the same 15 extensions as leo-editor's `get_files` (`.bmp`, `.db`, `.exe`, `.gif`, `.gz`, `.inv`, `.jpg`, `.mov`, `.mp4`, `.pdf`, `.png`, `.tar`, `.tif`, `.whl`, `.zip`) to keep binary files out of the outline.
 
-[width="100%",cols="32%,68%",options="header",]
+[width="100%",cols="25%,75%",options="header",]
 |===
 |Exported function |Description
 |`findGitDir()` |Returns `'/'` if `/.git` is a directory, otherwise `''`
@@ -197,19 +200,37 @@ Implementation notes:
 |===
 
 === 3.2 GitDiffController: The Command Controller
-`GitDiffController` (`src/commands/editFileCommands.ts:899`) has 19 methods, ported from leo-editor with the same names and the same call order. Of these, 13 are translated almost as-is, 4 now call `leoGit.ts` instead of the `git` CLI (`get_parent_of_git_directory` / `get_files` / `get_file_from_rev` / `get_revno`), and 2 behave differently (`git_diff` uses parent-commit fallback instead of the reflog, and `make_leo_outline` parses the string it is given).
+`GitDiffController` (`src/commands/editFileCommands.ts:899`) has 19 methods, ported from leo-editor with the same names and the same call order. Of these, 13 are translated almost as-is, 4 now call `leoGit.ts` instead of the `git` CLI (`get_parent_of_git_directory` / `get_files` / `get_file_from_rev` / `get_revno`), and 2 behave differently (`git_diff` uses parent-commit fallback instead of the reflog which leo-editor using, and `make_leo_outline` parses the string it is given).
 
 Two more implementation details:
 
 * To build hidden outlines, it calls `g.app.newCommander(fn, g.app.nullGui)` plus `FastRead` / `atFileCommands` / `shadowController` — the same internals used by `CompareLeoOutlines` (`src/core/leoCompare.ts:713`);
-* The branch name comes from `currentBranch()`, and `branches_match` uses the same check as upstream (`branch === rev2` or `rev2 === 'HEAD'` or `rev1 === 'HEAD' && rev2 === ''`).
+
+* *Why `branches_match` exists*: `branch` is the current branch name from `currentBranch()`. 
+  ** For a `Changed` node, `create_compare_node` can either clone the matching node from the current outline (a live node with its subtree) or insert a plain text `New:` node. 
+  ** Cloning is safe only when the diff's newer side (`rev2`) matches the current outline. The check is `(branch === rev2 or rev2 === 'HEAD' or rev1 === 'HEAD' && rev2 === '')`. It covers three ways to say that: 
+    *** or `rev2` equals `branch` (used by upstream's branch-comparison command)
+    *** or `rev2` is `'HEAD'`
+    *** or `rev1` is `'HEAD'` and `rev2` is `''` (the default `gd`, where `''` means the working tree). 
+  ** When none match, you get the `New:` text node. For example, the parent-commit fallback passes `HEAD~1` and `HEAD~0`; because `'HEAD~0'` is not literally `'HEAD'`, all three checks fail.
 
 At the end, `finish()` runs `c.checkOutlineXML(true)`. If the generated diff tree would produce an invalid outline, it is removed and the user is notified — same as upstream.
 
 [mermaid, target=img/mermaid-gdc-callgraph-2026-12-25-1320, format=svg]
 ....
+---
+config:
+    flowchart:
+        wrappingWidth: 350
+        nodeSpacing: 50
+        rankSpacing: 60
+        htmlLabels: true
+        curve: basis
+    themeVariables:
+        edgeLabelBackground: "#ffffff"
+---
 flowchart TD
-    CMD["gd / gitDiff entry"] --> CTOR["constructor"]
+    CMD["@cmd('gd') / @cmd('git-diff') <br/> gitDiff()"] --> CTOR["constructor"]
     CTOR --> RS["reloadSettings"]
     RS --> GD["git_diff"]
 
@@ -245,21 +266,23 @@ flowchart TD
     end
 
     subgraph S4["④ Node-level diff: write back the result tree"]
-        MLO --> MDO["make_diff_outlines"]
-        MAFO --> MDO
-        MACO --> MDO
+        DF -->|"calls with c1, c2"| MDO["make_diff_outlines"]
+        MLO -. "return → DF.c1/c2" .-> MDO
+        MAFO -. "return → DF.c1/c2" .-> MDO
+        MACO -. "return → DF.c1/c2" .-> MDO
         MDO -->|"getBranchName"| LEOGIT
         MDO --> CD["compute_dicts"]
         MDO -->|"Added / Deleted / Changed"| CCN["create_compare_node ×3"]
-        CD --> CCN
+        CD -. "added / deleted / changed" .-> CCN
         CCN --> FG["find_gnx"]
         CCN --> TREE["diff: Added / Deleted / Changed subtrees"]
         DR --> FIN["finish"]
         FIN --> DONE["Validate XML, select and expand root"]
     end
 ....
+Solid arrows are method calls; dashed arrows pass data (the hidden outlines `c1`/`c2`, or the three dictionaries from `compute_dicts`). In particular, `diff_file` calls `make_diff_outlines` once both outlines exist (`editFileCommands.ts:1031`), not the three `make_*_outline` methods.
 
-== 4. Execution Flow of gd
+== 4. Execution Flow of gd command
 After the user presses `Alt+X` and types `gd`, here is what actually happens:
 
 [mermaid, target=img/mermaid-git-diff-flow-2026-12-22-1630, format=svg]
@@ -312,8 +335,7 @@ sequenceDiagram
 ....
 
 === 4.1 Parent-Commit Fallback When Nothing Changed
-
-When the working tree has no uncommitted changes, `git_diff` walks back through history until it finds the first range with changes:
+When the working tree has no uncommitted changes, `git_diff` walks back through history until it finds the first pair of revisions with changed files. It starts with pass:[`HEAD~1..HEAD~0`] (the latest commit), then pass:[`HEAD~2..HEAD~1`], and so on up to pass:[`HEAD~5..HEAD~4`]:
 
 [mermaid, target=img/mermaid-git-diff-fallback-2026-12-22-1630, format=svg]
 ....
@@ -330,19 +352,26 @@ stateDiagram-v2
     NoResult --> [*]: print no-changes message
 ....
 
-Upstream uses the reflog (`HEAD@{n}`) to remember the last 5 places `HEAD` moved — commit, checkout, reset, and so on. leo-web walks back along the parent chain (`HEAD~n`) instead, which only covers direct ancestors. This is the biggest semantic difference between the two.
+Upstream(leo-editor) uses the reflog (`HEAD@{n}`) to remember the last 5 places `HEAD` moved — commit, checkout, reset, and so on. leo-web walks back along the parent chain (`HEAD~n`) instead, which only covers direct ancestors. This is the biggest semantic difference between the two.
 
 == 5. Node-Level Outline Diff
-This is what sets `gd` apart from a plain `git diff`. After creating the file-level patch node, `diff_file` builds a hidden `Commands` instance for each side (`c1` for `rev1`, `c2` for `rev2`), then compares them node by node.
+WARNING: It is leo-editor's outline node, NOT Node.js
+
+What sets `gd` apart from a plain `git diff` is the node-level comparison that follows: after creating the file-level patch node, `diff_file` builds a hidden `Commands` instance for each side (`c1` for `rev1`, `c2` for `rev2`), then compares them node by node.
 
 === 5.1 The Three make_*_outline Methods
-
 [width="100%",cols="24%,22%,54%",options="header",]
 |===
 |Method |Applies to |Approach
-|`make_leo_outline` |`.leo` / `.leojs` |`newCommander(fn, nullGui)` + `FastRead.readJsonFile` (`.leojs`) or `readFile` (`.leo`), reading from the passed-in string `s`
-|`make_at_file_outline` |Derived files containing `@+leo-ver=` |After `initReadIvars`, `fast_read_into_root(c, s, ...)` parses the whole text directly
-|`make_at_clean_outline` |A matching at-file node exists in the current outline (`@file` / `@auto` / `@clean`, etc.) |`copyTreeFromSelfTo(hidden_root, true)` copies nodes and gnx, then `write_at_clean_sentinels`, `markerFromFileLines`, `separate_sentinels`, and `propagate_changed_lines` map working-tree text changes back onto the node structure
+
+|`make_leo_outline` 
+|`.leo` / `.leojs` |`newCommander(fn, nullGui)` + `FastRead.readJsonFile` (`.leojs`) or `readFile` (`.leo`), reading from the passed-in string `s`
+
+|`make_at_file_outline` 
+|Derived files containing `@+leo-ver=` |After `initReadIvars`, `fast_read_into_root(c, s, ...)` parses the whole text directly
+
+|`make_at_clean_outline` |No `@+leo-ver=` line, and a matching at-file node exists in the current outline (`@clean` / `@auto`) 
+|`copyTreeFromSelfTo(hidden_root, true)` copies nodes and gnx, then `write_at_clean_sentinels`, `markerFromFileLines`, `separate_sentinels`, and `propagate_changed_lines` map working-tree text changes back onto the node structure
 |===
 
 `find_file` checks `isAnyAtFileNode()`, so `@auto` and `@clean` match too, not just `@file`. They differ in how fine-grained the diff can be:
@@ -353,7 +382,6 @@ This is what sets `gd` apart from a plain `git diff`. After creating the file-le
 We deliberately fixed one upstream bug. leo-editor's `make_leo_outline` ignores the string `s` passed to it and always reads the `.leo` file from disk. That means the `HEAD` side actually reads the current working-tree file, so the node-level diff for `.leo` files is always empty. leo-web uses `FastRead` to parse the string `s` instead, so `c1` really holds the historical version. This makes leo-web behave differently from upstream (see Section 7), but it matches what the upstream docstring says the method was meant to do.
 
 === 5.2 Three-Way Classification by gnx
-
 Each hidden outline collects `all_unique_nodes()` and builds dictionaries `d1`, `d2` keyed by `v.fileIndex` (gnx) (`compute_dicts`, `editFileCommands.ts:1121`). Here is how the two dictionaries are compared:
 
 [mermaid, target=img/mermaid-git-diff-gnx-2026-12-22-1630, format=svg]
@@ -392,7 +420,7 @@ Before the command worked, three bugs showed up in the browser, all caused by co
 |===
 |# |Symptom |Root cause |Fix
 
-|1 |`ENOENT: no such file or directory, lstat '.'` |isomorphic-git's `_walk` uses `.` as the root entry, so `GitWalkerFs.stat` calls `fs.lstat('//.')`. `Uri('//.')` normalizes to `/`, and `workspace.fs.stat` rejects the root path with `Path points to workspace root`. `GitFs.stat` then turns every exception into `ENOENT`|`stat` returns directory stats directly when `uri.resolves.length === 0`
+|1 |`ENOENT: no such file or directory, lstat '.'` |isomorphic-git's `_walk` uses `.` as the root entry, so `GitWalkerFs.stat` calls `fs.lstat('//.')`. `Uri.normalize('//.')` yields `/`, and `workspace.fs.stat` rejects the root path with `Path points to workspace root`. `GitFs.stat` then turned every exception into `ENOENT` (old `toErrnoError`; see 6.2)|`stat` returns directory stats directly when `uri.resolves.length === 0`
 
 |2 |`NotFoundError: A requested file or directory could not be found ...`, `statusMatrix` fails completely |Browser `DOMException` has no string `code` (but carries a legacy numeric `code=8`, see 6.3), while isomorphic-git's `isNotFoundError` only accepts a string `code` (`ENOENT` / `ENOTDIR`)|Added `toErrnoError` to translate `NotFoundError` / `TypeMismatchError` into errno
 
@@ -400,7 +428,7 @@ Before the command worked, three bugs showed up in the browser, all caused by co
 |===
 
 === 6.1 Bug 1: lstat '.' on the Root Entry
-When `statusMatrix` starts walking the working directory, isomorphic-git's `Walk` sets the root entry's `_fullpath` to `'.'`, so `GitWalkerFs.stat` calls:
+When `statusMatrix` starts walking the working directory, isomorphic-git's `_walk` sets the root entry's `_fullpath` to `'.'`, so `GitWalkerFs.stat` calls:
 
 [source,javascript]
 ----
@@ -418,7 +446,9 @@ if (uri.resolves.length === 0) {
 
 `GitFs.stat` catches every exception and turns it into `ENOENT`. When isomorphic-git's `FileSystem.lstat` sees `ENOENT`, it returns `null`, and `GitWalkerFs.stat` then throws the clearer message `ENOENT: no such file or directory, lstat '.'`. The whole `statusMatrix` call fails.
 
-The fix treats the root path as a directory inside the adapter:
+At the time of this bug, `toErrnoError` turned every exception into `ENOENT`; it was later tightened (see <<_6_2_bug_2_domexception_has_no_errno,Section 6.2>>) to rethrow unknown errors. Today the root check short-circuits before `Fs.stat` is ever called, so this error chain no longer runs.
+
+The fix is in `makeGitFs()` in `src/core/leoGit.ts`: its `stat` function (also exposed as `lstat`) treats the root path as a directory inside the adapter:
 
 [source,typescript]
 ----
@@ -431,7 +461,7 @@ const stat = async (p: string) => {
 };
 ----
 
-Once the root entry is known to be a directory, `statusMatrix` filters it out during its map phase, so it never appears in the result.
+Once the root entry is known to be a directory, `statusMatrix` filters it out during its map phase, so it never appears in the result. `makeStats('directory', 0, 0)` returns a Node-style Stats object with `isDirectory() === true`; `GitWalkerFs.stat` maps that to git's `'tree'` via `stat.isDirectory() ? 'tree' : 'blob'`, which is what `GitWalkerFs.readdir` checks for. In `statusMatrix`'s map callback, `if ((workdirType === 'tree' || workdirType === 'special') && !isBlob) return` drops pure directories, including the root.
 
 === 6.2 Bug 2: DOMException Has No errno
 
@@ -448,7 +478,7 @@ function isNotFoundError(err) {
 
 In the browser, the File System Access API throws a `DOMException` (`name: 'NotFoundError'`) when `getFileHandle` cannot find a file. It has no string `code: 'ENOENT'` — only the legacy numeric `code = 8` (see 6.3). So isomorphic-git treated every normal "file not here" probe as a fatal error.
 
-The most common trigger is `GitIgnoreManager.isIgnored`: for each untracked file, it checks `/.gitignore`, `/src/.gitignore`, `/src/core/.gitignore`, and so on, without checking whether the file exists first. It expects `ENOENT` to mean "no `.gitignore` at this level".
+The most common trigger is `GitIgnoreManager.isIgnored`: for each untracked file, it reads `/.gitignore`, `/src/.gitignore`, `/src/core/.gitignore`, and so on, without checking whether each `.gitignore` exists first. It expects `ENOENT` to mean "no `.gitignore` at this level".
 
 The fix adds `toErrnoError(e, wrongTypeCode)` and calls it in `GitFs.readFile`, `readdir`, and `stat`:
 
@@ -456,9 +486,62 @@ The fix adds `toErrnoError(e, wrongTypeCode)` and calls it in `GitFs.readFile`, 
 * `TypeMismatchError` → the caller's `'EISDIR'` / `'ENOTDIR'`;
 * Any other error (for example `NotAllowedError`) is rethrown unchanged, not swallowed.
 
+.Fixed code in src/core/leoGit.ts
+[source,javascript]
+----
+function toErrnoError(e: unknown, wrongTypeCode: string): unknown {
+    const err: any = e as any;
+    // DOMException also has a numeric legacy `code` (NotFoundError -> 8),
+    // which is NOT a Node-style errno string. Only bail out on string codes.
+    if (err && typeof err.code === 'string') {
+        return e;  // Already Node-style.
+    }
+    const name = err && err.name;
+    const msg = err && typeof err.message === 'string' ? err.message : '';
+    if (name === 'NotFoundError' || msg.startsWith('Entry not found:')) {
+        const r: any = new Error('ENOENT: no such file or directory');
+        r.code = 'ENOENT';
+        return r;
+    }
+    if (name === 'TypeMismatchError') {
+        const r: any = new Error(`${wrongTypeCode}: wrong file type`);
+        r.code = wrongTypeCode;
+        return r;
+    }
+    return e;  // Re-throw unknown errors (e.g. NotAllowedError).
+}
+----
+
 While debugging this, we also found a subtler bug. `readFile` used to recognize only the object form `{ encoding: 'utf8' }`, while isomorphic-git passes the plain string `'utf8'` when reading `.gitignore` and `.git/info/exclude`. Without that check, `readFile` returned raw bytes (`Uint8Array`), ignore rules broke, and thousands of files under `node_modules` were counted as changed.
 
+.Fixed code in src/core/leoGit.ts
+[source,javascript]
+----
+function makeGitFs() {
+    ...
+    return {
+        promises: {
+            // Return a string for utf8 reads (refs, .gitignore, ...) and
+            // Uint8Array otherwise. isomorphic-git passes the encoding either
+            // as a plain string ('utf8') or as an options object ({ encoding: 'utf8' }).
+            readFile: async (p: string, options?: any) => {
+                let bytes;
+                try {
+                    bytes = await workspace.fs.readFile(toUri(p));
+                } catch (e) {
+                    throw toErrnoError(e, 'EISDIR');
+                }
+                const enc = typeof options === 'string' ? options : (options && options.encoding);
+                if (enc === 'utf8' || enc === 'utf-8') {
+                    return toUnicode(bytes);
+                }
+                return bytes;
+            },
+            ...
+----
+
 === 6.3 Bug 3: The Numeric code on DOMException
+Section 6.2 shows the final `toErrnoError`. Its first guard, however, was written as `if (err && err.code)`, which looked reasonable but failed on `DOMException`'s numeric `code` -- that is Bug 3.
 
 After fixing Bug 2, the browser still reported `NotFoundError: A requested file or directory could not be found at the time an operation was processed.`, with the last log line pointing straight at pass:[`getChangedFiles(HEAD~5, HEAD~4)`]. The cause was the first guard in `toErrnoError`:
 
@@ -470,6 +553,17 @@ if (err && err.code) {
 ----
 
 A `DOMException` also has a legacy *numeric* `code` besides `name` (`8` for `NotFoundError`, `17` for `TypeMismatchError`). In JavaScript, `8` is truthy, so `if (err && err.code)` returned the original `DOMException` on the first line. The later `name`-based translation never ran. isomorphic-git's `isNotFoundError` requires `typeof code === 'string'`, so it rejected the error again. The exception bubbled up to `getChangedFiles`'s `catch`, which returned an empty array.
+
+The fix requires a *string* `code` before treating an error as already Node-style (the correct guard shown in Section 6.2):
+
+[source,typescript]
+----
+// DOMException also has a numeric legacy `code` (NotFoundError -> 8),
+// which is NOT a Node-style errno string. Only bail out on string codes.
+if (err && typeof err.code === 'string') {
+    return e;  // Already Node-style.
+}
+----
 
 The final error-handling chain:
 
@@ -549,15 +643,20 @@ Walk through `webpack.config.js` to see how the numbers change:
 `rows.filter(([f, h, w]) => !(h === 1 && w === 1))` in the replica script means "drop clean files whose working tree equals HEAD"; the remaining 7 rows are four `1/2/1` and three `0/2/0`, matching the script's `CHANGED` array one-to-one.
 
 == 7. Differences from leo-editor
-The main call chain is almost the same as upstream: `git_diff → diff_revs → get_files → create_root → diff_file → make_*_outline → make_diff_outlines → compute_dicts → create_compare_node → finish`. Node headline formats (`git diff HEAD `, `diff: <fn>`, `Added:` / `Deleted:`, `diff: Added/Deleted/Changed`, `diff: <v2.h>`, `Old:` / `New:`), gnx three-way classification, clone reuse conditions, and `@ignore` / `@nosearch` / `@language patch` prefixes all match upstream. The differences:
+The main call chain of leo-web is almost the same as upstream(leo-editor): `git_diff → diff_revs → get_files → create_root → diff_file → make_*_outline → make_diff_outlines → compute_dicts → create_compare_node → finish`. Node headline formats (`git diff HEAD `, `diff: <fn>`, `Added:` / `Deleted:`, `diff: Added/Deleted/Changed`, `diff: <v2.h>`, `Old:` / `New:`), gnx three-way classification (Added,deleted,changed), clone reuse conditions, and `@ignore` / `@nosearch` / `@language patch` prefixes all match upstream(leo-editor). The differences:
 
 [width="100%",cols="5%,10%,25%,20%,40%",options="header",]
 |===
 |# |Item |leo-editor |leo-web |Impact
+
 |1 |Untracked files |`git diff --name-only HEAD` excludes untracked files |`statusMatrix` includes untracked files |`gd` in the same repo shows extra `Added:` untracked-file nodes; ignore `.workbuddy/` via `.git/info/exclude` to reduce noise
-|2 |`.git` discovery |Walk up from the outline directory |Only workspace root `/.git` directory |Subdirectories and worktrees unsupported
+
+|2 |`.git` discovery |Walk up from the outline directory |Only workspace root `/.git` directory |The chosen root must be the repo root (with `.git` directly inside it). Picking a subdirectory cannot reach the parent `.git`, and worktrees (where `.git` is a file) do not work
+
 |3 |Fallback on no changes |reflog `HEAD@{1}..HEAD@{5}` |Parent-commit pass:[`HEAD~1..HEAD~5`] |Does not cover non-commit HEAD moves such as checkout / reset
+
 |4 |`get_revno` |`git show --format=%h`, usually 7 chars |`oid.slice(0, 8)`, 8 chars |Top-level `HEAD=` hash is 1 char longer
+
 |5 |`make_leo_outline` |Ignores the passed-in string, always reads disk `path` |`FastRead` reads from the passed-in string |Intentional upstream bug fix; node-level diff of `.leo` files now actually reflects historical versions
 |===
 
@@ -590,7 +689,7 @@ These pitfalls only need to be solved once. Once the adapter contract is clear, 
 This article uses terms from three areas: the browser filesystem, git's object store, and Leo outlines. Below are terms that are easy to mix up, grouped by topic, with the source-code locations where they appear.
 
 === A.1 Paths and Filesystem
-[width="100%",cols="25%,75%",options="header",]
+[width="100%",cols="20%,80%",options="header",]
 |===
 |Term |Meaning
 
@@ -645,11 +744,11 @@ This article uses terms from three areas: the browser filesystem, git's object s
 
 |`unified patch` |Common line-by-line text diff format using `@@ -a,b +c,d @@` hunk headers and `-` / `+` at line starts for deletions/additions. The body of every `diff: <file>` node is one such patch
 
-|Untracked files |Files present in the working tree but never `git add`ed. Upstream's `git diff --name-only HEAD` excludes them; leo-web's `statusMatrix` includes them, so extra `Added:` nodes appear in the diff result
+|Untracked files |Files in the working tree that are in neither HEAD nor the index (staging area). Upstream's `git diff --name-only HEAD` excludes them; leo-web's `statusMatrix` includes those not ignored by `.gitignore` / `.git/info/exclude`, producing an extra `Added: diff: <fn>` file node whose body is the whole file as a patch (no node-level `diff: Added` subtree)
 
 |`.git/info/exclude` |A local ignore file for this repo: it only applies on this machine and is never committed. Listing `.workbuddy/` there makes both `git status` and `statusMatrix` skip it without touching the shared `.gitignore`
 
-|`worktree` |Git's "linked worktree" feature, where `.git` is a text file pointing to the real gitdir instead of a directory. leo-web's MVP only accepts `/.git` as a directory, so worktrees are unsupported
+|`worktree` |A second working directory linked to the same repository, created by `git worktree add`. In a worktree, `.git` is a text file (containing `gitdir: ...`) instead of a directory. `findGitDir()` only accepts `/.git` as a directory, so `gd` does not work in a worktree
 |===
 
 === A.3 Error Model

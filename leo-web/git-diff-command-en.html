@@ -666,7 +666,7 @@ pre.pygments .tok-il { color: #666666 } /* Literal.Number.Integer.Long */
 <li><a href="#_3_2_gitdiffcontroller_the_command_controller">3.2 GitDiffController: The Command Controller</a></li>
 </ul>
 </li>
-<li><a href="#_4_execution_flow_of_gd">4. Execution Flow of gd</a>
+<li><a href="#_4_execution_flow_of_gd_command">4. Execution Flow of gd command</a>
 <ul class="sectlevel2">
 <li><a href="#_4_1_parent_commit_fallback_when_nothing_changed">4.1 Parent-Commit Fallback When Nothing Changed</a></li>
 </ul>
@@ -1002,7 +1002,7 @@ pre.pygments .tok-il { color: #666666 } /* Literal.Number.Integer.Long */
 <div class="sect2">
 <h3 id="_3_1_leogit_ts_the_gitfs_adapter">3.1 leoGit.ts: The GitFs Adapter</h3>
 <div class="paragraph">
-<p><code>GitFs</code> is the smallest layer, but the most important one. It makes <code>workspace.fs</code> look like the <code>fs.promises</code> object that isomorphic-git expects (<code>readFile</code>, <code>readdir</code>, <code>stat</code>, <code>lstat</code>, <code>mkdir</code>, <code>rmdir</code>, <code>unlink</code>, <code>readlink</code>, <code>symlink</code>, <code>writeFile</code>).</p>
+<p><code>GitFs</code> is the smallest layer, but the most important one. It makes <code>workspace.fs</code> look like the <code>fs.promises</code> object that isomorphic-git expects (<code>readFile</code>, <code>readdir</code>, <code>stat</code>, <code>lstat</code>, <code>mkdir</code>, <code>rmdir</code>, <code>unlink</code>, <code>readlink</code>, <code>symlink</code>, <code>writeFile</code>)&#8201;&#8212;&#8201;10 methods.</p>
 </div>
 <div class="paragraph">
 <p>Implementation notes:</p>
@@ -1010,13 +1010,13 @@ pre.pygments .tok-il { color: #666666 } /* Literal.Number.Integer.Long */
 <div class="ulist">
 <ul>
 <li>
-<p><strong>Both forms of the encoding argument</strong>: isomorphic-git sometimes passes the string <code>'utf8'</code>, and other times an object <code>{ encoding: 'utf8' }</code>. Our first version only checked the object form. As a result, <code>.gitignore</code> came back as raw bytes (<code>Uint8Array</code>), ignore rules stopped working, and <code>node_modules</code> was counted as changed;</p>
+<p><strong>Both forms of the encoding argument</strong>: <code>GitFs.promises.readFile</code> is defined as <code>readFile: async (p: string, options?: any) &#8658; { &#8230;&#8203; }</code>. isomorphic-git sometimes passes the string <code>'utf8'</code>, and other times an object <code>{ encoding: 'utf8' }</code>. Our first version only checked the object form. As a result, <code>.gitignore</code> came back as raw bytes (<code>Uint8Array</code>), ignore rules stopped working, and then <code>node_modules</code> directory was counted as changed;</p>
 </li>
 <li>
-<p><strong>Error translation</strong> (<code>toErrnoError</code>): converts browser <code>DOMException</code> objects into Node-style errno errors (see Section 6);</p>
+<p><strong>Error translation</strong> (<code>toErrnoError</code>): a browser <code>DOMException</code> carries a legacy numeric <code>code</code> (<code>NotFoundError</code> has <code>code = 8</code>), while isomorphic-git&#8217;s <code>isNotFoundError</code> expects a string errno such as <code>'ENOENT'</code>. <code>toErrnoError</code> bridges that gap by producing a Node-style <code>Error</code> with a string <code>code</code>; other exceptions are re-thrown unchanged (see <a href="#_6_2_bug_2_domexception_has_no_errno">Section 6.2</a>);</p>
 </li>
 <li>
-<p><strong>Root-path special case</strong>: <code>stat</code> returns directory stats directly when a path normalizes to <code>/</code> (see 6.1);</p>
+<p><strong>Root-path special case</strong>: isomorphic-git&#8217;s <code>statusMatrix</code> calls <code>lstat('//.')</code> for the root entry, which normalizes to the workspace root itself (<code>uri.resolves.length === 0</code>). <code>workspace.fs.stat</code> rejects that path, so <code>GitFs.stat</code> returns <code>makeStats('directory', 0, 0)</code> directly (see <a href="#_6_1_bug_1_lstat_on_the_root_entry">Section 6.1</a>);</p>
 </li>
 <li>
 <p><strong>No index write-back</strong> (<code>refresh: false</code>): <code>statusMatrix</code> is told not to update the stat cache, so the user&#8217;s <code>.git/index</code> is not touched;</p>
@@ -1028,8 +1028,8 @@ pre.pygments .tok-il { color: #666666 } /* Literal.Number.Integer.Long */
 </div>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
-<col style="width: 32%;">
-<col style="width: 68%;">
+<col style="width: 25%;">
+<col style="width: 75%;">
 </colgroup>
 <thead>
 <tr>
@@ -1064,7 +1064,7 @@ pre.pygments .tok-il { color: #666666 } /* Literal.Number.Integer.Long */
 <div class="sect2">
 <h3 id="_3_2_gitdiffcontroller_the_command_controller">3.2 GitDiffController: The Command Controller</h3>
 <div class="paragraph">
-<p><code>GitDiffController</code> (<code>src/commands/editFileCommands.ts:899</code>) has 19 methods, ported from leo-editor with the same names and the same call order. Of these, 13 are translated almost as-is, 4 now call <code>leoGit.ts</code> instead of the <code>git</code> CLI (<code>get_parent_of_git_directory</code> / <code>get_files</code> / <code>get_file_from_rev</code> / <code>get_revno</code>), and 2 behave differently (<code>git_diff</code> uses parent-commit fallback instead of the reflog, and <code>make_leo_outline</code> parses the string it is given).</p>
+<p><code>GitDiffController</code> (<code>src/commands/editFileCommands.ts:899</code>) has 19 methods, ported from leo-editor with the same names and the same call order. Of these, 13 are translated almost as-is, 4 now call <code>leoGit.ts</code> instead of the <code>git</code> CLI (<code>get_parent_of_git_directory</code> / <code>get_files</code> / <code>get_file_from_rev</code> / <code>get_revno</code>), and 2 behave differently (<code>git_diff</code> uses parent-commit fallback instead of the reflog which leo-editor using, and <code>make_leo_outline</code> parses the string it is given).</p>
 </div>
 <div class="paragraph">
 <p>Two more implementation details:</p>
@@ -1075,7 +1075,33 @@ pre.pygments .tok-il { color: #666666 } /* Literal.Number.Integer.Long */
 <p>To build hidden outlines, it calls <code>g.app.newCommander(fn, g.app.nullGui)</code> plus <code>FastRead</code> / <code>atFileCommands</code> / <code>shadowController</code> — the same internals used by <code>CompareLeoOutlines</code> (<code>src/core/leoCompare.ts:713</code>);</p>
 </li>
 <li>
-<p>The branch name comes from <code>currentBranch()</code>, and <code>branches_match</code> uses the same check as upstream (<code>branch === rev2</code> or <code>rev2 === 'HEAD'</code> or <code>rev1 === 'HEAD' &amp;&amp; rev2 === ''</code>).</p>
+<p><strong>Why <code>branches_match</code> exists</strong>: <code>branch</code> is the current branch name from <code>currentBranch()</code>.</p>
+<div class="ulist">
+<ul>
+<li>
+<p>For a <code>Changed</code> node, <code>create_compare_node</code> can either clone the matching node from the current outline (a live node with its subtree) or insert a plain text <code>New:</code> node.</p>
+</li>
+<li>
+<p>Cloning is safe only when the diff&#8217;s newer side (<code>rev2</code>) matches the current outline. The check is <code>(branch === rev2 or rev2 === 'HEAD' or rev1 === 'HEAD' &amp;&amp; rev2 === '')</code>. It covers three ways to say that:</p>
+<div class="ulist">
+<ul>
+<li>
+<p>or <code>rev2</code> equals <code>branch</code> (used by upstream&#8217;s branch-comparison command)</p>
+</li>
+<li>
+<p>or <code>rev2</code> is <code>'HEAD'</code></p>
+</li>
+<li>
+<p>or <code>rev1</code> is <code>'HEAD'</code> and <code>rev2</code> is <code>''</code> (the default <code>gd</code>, where <code>''</code> means the working tree).</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p>When none match, you get the <code>New:</code> text node. For example, the parent-commit fallback passes <code>HEAD~1</code> and <code>HEAD~0</code>; because <code>'HEAD~0'</code> is not literally <code>'HEAD'</code>, all three checks fail.</p>
+</li>
+</ul>
+</div>
 </li>
 </ul>
 </div>
@@ -1084,14 +1110,17 @@ pre.pygments .tok-il { color: #666666 } /* Literal.Number.Integer.Long */
 </div>
 <div class="imageblock">
 <div class="content">
-<img src="img/mermaid-gdc-callgraph-2026-12-25-1320.svg" alt="mermaid gdc callgraph 2026 12 25 1320" width="1139" height="2940">
+<img src="img/mermaid-gdc-callgraph-2026-12-25-1320.svg" alt="mermaid gdc callgraph 2026 12 25 1320" width="1419" height="2865">
 </div>
+</div>
+<div class="paragraph">
+<p>Solid arrows are method calls; dashed arrows pass data (the hidden outlines <code>c1</code>/<code>c2</code>, or the three dictionaries from <code>compute_dicts</code>). In particular, <code>diff_file</code> calls <code>make_diff_outlines</code> once both outlines exist (<code>editFileCommands.ts:1031</code>), not the three <code>make_*_outline</code> methods.</p>
 </div>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_4_execution_flow_of_gd">4. Execution Flow of gd</h2>
+<h2 id="_4_execution_flow_of_gd_command">4. Execution Flow of gd command</h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p>After the user presses <code>Alt+X</code> and types <code>gd</code>, here is what actually happens:</p>
@@ -1104,7 +1133,7 @@ pre.pygments .tok-il { color: #666666 } /* Literal.Number.Integer.Long */
 <div class="sect2">
 <h3 id="_4_1_parent_commit_fallback_when_nothing_changed">4.1 Parent-Commit Fallback When Nothing Changed</h3>
 <div class="paragraph">
-<p>When the working tree has no uncommitted changes, <code>git_diff</code> walks back through history until it finds the first range with changes:</p>
+<p>When the working tree has no uncommitted changes, <code>git_diff</code> walks back through history until it finds the first pair of revisions with changed files. It starts with `HEAD~1..HEAD~0` (the latest commit), then `HEAD~2..HEAD~1`, and so on up to `HEAD~5..HEAD~4`:</p>
 </div>
 <div class="imageblock">
 <div class="content">
@@ -1112,7 +1141,7 @@ pre.pygments .tok-il { color: #666666 } /* Literal.Number.Integer.Long */
 </div>
 </div>
 <div class="paragraph">
-<p>Upstream uses the reflog (<code>HEAD@{n}</code>) to remember the last 5 places <code>HEAD</code> moved — commit, checkout, reset, and so on. leo-web walks back along the parent chain (<code>HEAD~n</code>) instead, which only covers direct ancestors. This is the biggest semantic difference between the two.</p>
+<p>Upstream(leo-editor) uses the reflog (<code>HEAD@{n}</code>) to remember the last 5 places <code>HEAD</code> moved — commit, checkout, reset, and so on. leo-web walks back along the parent chain (<code>HEAD~n</code>) instead, which only covers direct ancestors. This is the biggest semantic difference between the two.</p>
 </div>
 </div>
 </div>
@@ -1120,8 +1149,20 @@ pre.pygments .tok-il { color: #666666 } /* Literal.Number.Integer.Long */
 <div class="sect1">
 <h2 id="_5_node_level_outline_diff">5. Node-Level Outline Diff</h2>
 <div class="sectionbody">
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="‼️"></i>
+</td>
+<td class="content">
+It is leo-editor&#8217;s outline node, NOT Node.js
+</td>
+</tr>
+</table>
+</div>
 <div class="paragraph">
-<p>This is what sets <code>gd</code> apart from a plain <code>git diff</code>. After creating the file-level patch node, <code>diff_file</code> builds a hidden <code>Commands</code> instance for each side (<code>c1</code> for <code>rev1</code>, <code>c2</code> for <code>rev2</code>), then compares them node by node.</p>
+<p>What sets <code>gd</code> apart from a plain <code>git diff</code> is the node-level comparison that follows: after creating the file-level patch node, <code>diff_file</code> builds a hidden <code>Commands</code> instance for each side (<code>c1</code> for <code>rev1</code>, <code>c2</code> for <code>rev2</code>), then compares them node by node.</p>
 </div>
 <div class="sect2">
 <h3 id="_5_1_the_three_make_outline_methods">5.1 The Three make_*_outline Methods</h3>
@@ -1151,7 +1192,7 @@ pre.pygments .tok-il { color: #666666 } /* Literal.Number.Integer.Long */
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>make_at_clean_outline</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">A matching at-file node exists in the current outline (<code>@file</code> / <code>@auto</code> / <code>@clean</code>, etc.)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">No <code>@+leo-ver=</code> line, and a matching at-file node exists in the current outline (<code>@clean</code> / <code>@auto</code>)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>copyTreeFromSelfTo(hidden_root, true)</code> copies nodes and gnx, then <code>write_at_clean_sentinels</code>, <code>markerFromFileLines</code>, <code>separate_sentinels</code>, and <code>propagate_changed_lines</code> map working-tree text changes back onto the node structure</p></td>
 </tr>
 </tbody>
@@ -1256,7 +1297,7 @@ pre.pygments .tok-il { color: #666666 } /* Literal.Number.Integer.Long */
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">1</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>ENOENT: no such file or directory, lstat '.'</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">isomorphic-git&#8217;s <code>_walk</code> uses <code>.</code> as the root entry, so <code>GitWalkerFs.stat</code> calls <code>fs.lstat('//.')</code>. <code>Uri('//.')</code> normalizes to <code>/</code>, and <code>workspace.fs.stat</code> rejects the root path with <code>Path points to workspace root</code>. <code>GitFs.stat</code> then turns every exception into <code>ENOENT</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">isomorphic-git&#8217;s <code>_walk</code> uses <code>.</code> as the root entry, so <code>GitWalkerFs.stat</code> calls <code>fs.lstat('//.')</code>. <code>Uri.normalize('//.')</code> yields <code>/</code>, and <code>workspace.fs.stat</code> rejects the root path with <code>Path points to workspace root</code>. <code>GitFs.stat</code> then turned every exception into <code>ENOENT</code> (old <code>toErrnoError</code>; see 6.2)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>stat</code> returns directory stats directly when <code>uri.resolves.length === 0</code></p></td>
 </tr>
 <tr>
@@ -1276,7 +1317,7 @@ pre.pygments .tok-il { color: #666666 } /* Literal.Number.Integer.Long */
 <div class="sect2">
 <h3 id="_6_1_bug_1_lstat_on_the_root_entry">6.1 Bug 1: lstat '.' on the Root Entry</h3>
 <div class="paragraph">
-<p>When <code>statusMatrix</code> starts walking the working directory, isomorphic-git&#8217;s <code>Walk</code> sets the root entry&#8217;s <code>_fullpath</code> to <code>'.'</code>, so <code>GitWalkerFs.stat</code> calls:</p>
+<p>When <code>statusMatrix</code> starts walking the working directory, isomorphic-git&#8217;s <code>_walk</code> sets the root entry&#8217;s <code>_fullpath</code> to <code>'.'</code>, so <code>GitWalkerFs.stat</code> calls:</p>
 </div>
 <div class="listingblock">
 <div class="content">
@@ -1297,7 +1338,10 @@ pre.pygments .tok-il { color: #666666 } /* Literal.Number.Integer.Long */
 <p><code>GitFs.stat</code> catches every exception and turns it into <code>ENOENT</code>. When isomorphic-git&#8217;s <code>FileSystem.lstat</code> sees <code>ENOENT</code>, it returns <code>null</code>, and <code>GitWalkerFs.stat</code> then throws the clearer message <code>ENOENT: no such file or directory, lstat '.'</code>. The whole <code>statusMatrix</code> call fails.</p>
 </div>
 <div class="paragraph">
-<p>The fix treats the root path as a directory inside the adapter:</p>
+<p>At the time of this bug, <code>toErrnoError</code> turned every exception into <code>ENOENT</code>; it was later tightened (see <a href="#_6_2_bug_2_domexception_has_no_errno">Section 6.2</a>) to rethrow unknown errors. Today the root check short-circuits before <code>Fs.stat</code> is ever called, so this error chain no longer runs.</p>
+</div>
+<div class="paragraph">
+<p>The fix is in <code>makeGitFs()</code> in <code>src/core/leoGit.ts</code>: its <code>stat</code> function (also exposed as <code>lstat</code>) treats the root path as a directory inside the adapter:</p>
 </div>
 <div class="listingblock">
 <div class="content">
@@ -1311,7 +1355,7 @@ pre.pygments .tok-il { color: #666666 } /* Literal.Number.Integer.Long */
 </div>
 </div>
 <div class="paragraph">
-<p>Once the root entry is known to be a directory, <code>statusMatrix</code> filters it out during its map phase, so it never appears in the result.</p>
+<p>Once the root entry is known to be a directory, <code>statusMatrix</code> filters it out during its map phase, so it never appears in the result. <code>makeStats('directory', 0, 0)</code> returns a Node-style Stats object with <code>isDirectory() === true</code>; <code>GitWalkerFs.stat</code> maps that to git&#8217;s <code>'tree'</code> via <code>stat.isDirectory() ? 'tree' : 'blob'</code>, which is what <code>GitWalkerFs.readdir</code> checks for. In <code>statusMatrix&#8217;s map callback, `if ((workdirType === 'tree' || workdirType === 'special') &amp;&amp; !isBlob) return</code> drops pure directories, including the root.</p>
 </div>
 </div>
 <div class="sect2">
@@ -1332,7 +1376,7 @@ pre.pygments .tok-il { color: #666666 } /* Literal.Number.Integer.Long */
 <p>In the browser, the File System Access API throws a <code>DOMException</code> (<code>name: 'NotFoundError'</code>) when <code>getFileHandle</code> cannot find a file. It has no string <code>code: 'ENOENT'</code> — only the legacy numeric <code>code = 8</code> (see 6.3). So isomorphic-git treated every normal "file not here" probe as a fatal error.</p>
 </div>
 <div class="paragraph">
-<p>The most common trigger is <code>GitIgnoreManager.isIgnored</code>: for each untracked file, it checks <code>/.gitignore</code>, <code>/src/.gitignore</code>, <code>/src/core/.gitignore</code>, and so on, without checking whether the file exists first. It expects <code>ENOENT</code> to mean "no <code>.gitignore</code> at this level".</p>
+<p>The most common trigger is <code>GitIgnoreManager.isIgnored</code>: for each untracked file, it reads <code>/.gitignore</code>, <code>/src/.gitignore</code>, <code>/src/core/.gitignore</code>, and so on, without checking whether each <code>.gitignore</code> exists first. It expects <code>ENOENT</code> to mean "no <code>.gitignore</code> at this level".</p>
 </div>
 <div class="paragraph">
 <p>The fix adds <code>toErrnoError(e, wrongTypeCode)</code> and calls it in <code>GitFs.readFile</code>, <code>readdir</code>, and <code>stat</code>:</p>
@@ -1350,12 +1394,67 @@ pre.pygments .tok-il { color: #666666 } /* Literal.Number.Integer.Long */
 </li>
 </ul>
 </div>
+<div class="listingblock">
+<div class="title">Fixed code in src/core/leoGit.ts</div>
+<div class="content">
+<pre class="pygments highlight"><code data-lang="javascript"><span></span><span class="tok-kd">function</span><span class="tok-w"> </span><span class="tok-nx">toErrnoError</span><span class="tok-p">(</span><span class="tok-nx">e</span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-nx">unknown</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-nx">wrongTypeCode</span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-nx">string</span><span class="tok-p">)</span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-nx">unknown</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">    </span><span class="tok-kd">const</span><span class="tok-w"> </span><span class="tok-nx">err</span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-nx">any</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-nx">e</span><span class="tok-w"> </span><span class="tok-kr">as</span><span class="tok-w"> </span><span class="tok-nx">any</span><span class="tok-p">;</span>
+<span class="tok-w">    </span><span class="tok-c1">// DOMException also has a numeric legacy `code` (NotFoundError -&gt; 8),</span>
+<span class="tok-w">    </span><span class="tok-c1">// which is NOT a Node-style errno string. Only bail out on string codes.</span>
+<span class="tok-w">    </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-nx">err</span><span class="tok-w"> </span><span class="tok-o">&amp;&amp;</span><span class="tok-w"> </span><span class="tok-ow">typeof</span><span class="tok-w"> </span><span class="tok-nx">err</span><span class="tok-p">.</span><span class="tok-nx">code</span><span class="tok-w"> </span><span class="tok-o">===</span><span class="tok-w"> </span><span class="tok-s1">&#39;string&#39;</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-k">return</span><span class="tok-w"> </span><span class="tok-nx">e</span><span class="tok-p">;</span><span class="tok-w">  </span><span class="tok-c1">// Already Node-style.</span>
+<span class="tok-w">    </span><span class="tok-p">}</span>
+<span class="tok-w">    </span><span class="tok-kd">const</span><span class="tok-w"> </span><span class="tok-nx">name</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-nx">err</span><span class="tok-w"> </span><span class="tok-o">&amp;&amp;</span><span class="tok-w"> </span><span class="tok-nx">err</span><span class="tok-p">.</span><span class="tok-nx">name</span><span class="tok-p">;</span>
+<span class="tok-w">    </span><span class="tok-kd">const</span><span class="tok-w"> </span><span class="tok-nx">msg</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-nx">err</span><span class="tok-w"> </span><span class="tok-o">&amp;&amp;</span><span class="tok-w"> </span><span class="tok-ow">typeof</span><span class="tok-w"> </span><span class="tok-nx">err</span><span class="tok-p">.</span><span class="tok-nx">message</span><span class="tok-w"> </span><span class="tok-o">===</span><span class="tok-w"> </span><span class="tok-s1">&#39;string&#39;</span><span class="tok-w"> </span><span class="tok-o">?</span><span class="tok-w"> </span><span class="tok-nx">err</span><span class="tok-p">.</span><span class="tok-nx">message</span><span class="tok-w"> </span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-s1">&#39;&#39;</span><span class="tok-p">;</span>
+<span class="tok-w">    </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-nx">name</span><span class="tok-w"> </span><span class="tok-o">===</span><span class="tok-w"> </span><span class="tok-s1">&#39;NotFoundError&#39;</span><span class="tok-w"> </span><span class="tok-o">||</span><span class="tok-w"> </span><span class="tok-nx">msg</span><span class="tok-p">.</span><span class="tok-nx">startsWith</span><span class="tok-p">(</span><span class="tok-s1">&#39;Entry not found:&#39;</span><span class="tok-p">))</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-kd">const</span><span class="tok-w"> </span><span class="tok-nx">r</span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-nx">any</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-ow">new</span><span class="tok-w"> </span><span class="tok-ne">Error</span><span class="tok-p">(</span><span class="tok-s1">&#39;ENOENT: no such file or directory&#39;</span><span class="tok-p">);</span>
+<span class="tok-w">        </span><span class="tok-nx">r</span><span class="tok-p">.</span><span class="tok-nx">code</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-s1">&#39;ENOENT&#39;</span><span class="tok-p">;</span>
+<span class="tok-w">        </span><span class="tok-k">return</span><span class="tok-w"> </span><span class="tok-nx">r</span><span class="tok-p">;</span>
+<span class="tok-w">    </span><span class="tok-p">}</span>
+<span class="tok-w">    </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-nx">name</span><span class="tok-w"> </span><span class="tok-o">===</span><span class="tok-w"> </span><span class="tok-s1">&#39;TypeMismatchError&#39;</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-kd">const</span><span class="tok-w"> </span><span class="tok-nx">r</span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-nx">any</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-ow">new</span><span class="tok-w"> </span><span class="tok-ne">Error</span><span class="tok-p">(</span><span class="tok-sb">`</span><span class="tok-si">${</span><span class="tok-nx">wrongTypeCode</span><span class="tok-si">}</span><span class="tok-sb">: wrong file type`</span><span class="tok-p">);</span>
+<span class="tok-w">        </span><span class="tok-nx">r</span><span class="tok-p">.</span><span class="tok-nx">code</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-nx">wrongTypeCode</span><span class="tok-p">;</span>
+<span class="tok-w">        </span><span class="tok-k">return</span><span class="tok-w"> </span><span class="tok-nx">r</span><span class="tok-p">;</span>
+<span class="tok-w">    </span><span class="tok-p">}</span>
+<span class="tok-w">    </span><span class="tok-k">return</span><span class="tok-w"> </span><span class="tok-nx">e</span><span class="tok-p">;</span><span class="tok-w">  </span><span class="tok-c1">// Re-throw unknown errors (e.g. NotAllowedError).</span>
+<span class="tok-p">}</span></code></pre>
+</div>
+</div>
 <div class="paragraph">
 <p>While debugging this, we also found a subtler bug. <code>readFile</code> used to recognize only the object form <code>{ encoding: 'utf8' }</code>, while isomorphic-git passes the plain string <code>'utf8'</code> when reading <code>.gitignore</code> and <code>.git/info/exclude</code>. Without that check, <code>readFile</code> returned raw bytes (<code>Uint8Array</code>), ignore rules broke, and thousands of files under <code>node_modules</code> were counted as changed.</p>
+</div>
+<div class="listingblock">
+<div class="title">Fixed code in src/core/leoGit.ts</div>
+<div class="content">
+<pre class="pygments highlight"><code data-lang="javascript"><span></span><span class="tok-kd">function</span><span class="tok-w"> </span><span class="tok-nx">makeGitFs</span><span class="tok-p">()</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">    </span><span class="tok-p">...</span>
+<span class="tok-w">    </span><span class="tok-k">return</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-nx">promises</span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">            </span><span class="tok-c1">// Return a string for utf8 reads (refs, .gitignore, ...) and</span>
+<span class="tok-w">            </span><span class="tok-c1">// Uint8Array otherwise. isomorphic-git passes the encoding either</span>
+<span class="tok-w">            </span><span class="tok-c1">// as a plain string (&#39;utf8&#39;) or as an options object ({ encoding: &#39;utf8&#39; }).</span>
+<span class="tok-w">            </span><span class="tok-nx">readFile</span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-k">async</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-nx">p</span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-nx">string</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-nx">options</span><span class="tok-o">?:</span><span class="tok-w"> </span><span class="tok-nx">any</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">=&gt;</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">                </span><span class="tok-kd">let</span><span class="tok-w"> </span><span class="tok-nx">bytes</span><span class="tok-p">;</span>
+<span class="tok-w">                </span><span class="tok-k">try</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">                    </span><span class="tok-nx">bytes</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-k">await</span><span class="tok-w"> </span><span class="tok-nx">workspace</span><span class="tok-p">.</span><span class="tok-nx">fs</span><span class="tok-p">.</span><span class="tok-nx">readFile</span><span class="tok-p">(</span><span class="tok-nx">toUri</span><span class="tok-p">(</span><span class="tok-nx">p</span><span class="tok-p">));</span>
+<span class="tok-w">                </span><span class="tok-p">}</span><span class="tok-w"> </span><span class="tok-k">catch</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-nx">e</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">                    </span><span class="tok-k">throw</span><span class="tok-w"> </span><span class="tok-nx">toErrnoError</span><span class="tok-p">(</span><span class="tok-nx">e</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-s1">&#39;EISDIR&#39;</span><span class="tok-p">);</span>
+<span class="tok-w">                </span><span class="tok-p">}</span>
+<span class="tok-w">                </span><span class="tok-kd">const</span><span class="tok-w"> </span><span class="tok-nx">enc</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-ow">typeof</span><span class="tok-w"> </span><span class="tok-nx">options</span><span class="tok-w"> </span><span class="tok-o">===</span><span class="tok-w"> </span><span class="tok-s1">&#39;string&#39;</span><span class="tok-w"> </span><span class="tok-o">?</span><span class="tok-w"> </span><span class="tok-nx">options</span><span class="tok-w"> </span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-nx">options</span><span class="tok-w"> </span><span class="tok-o">&amp;&amp;</span><span class="tok-w"> </span><span class="tok-nx">options</span><span class="tok-p">.</span><span class="tok-nx">encoding</span><span class="tok-p">);</span>
+<span class="tok-w">                </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-nx">enc</span><span class="tok-w"> </span><span class="tok-o">===</span><span class="tok-w"> </span><span class="tok-s1">&#39;utf8&#39;</span><span class="tok-w"> </span><span class="tok-o">||</span><span class="tok-w"> </span><span class="tok-nx">enc</span><span class="tok-w"> </span><span class="tok-o">===</span><span class="tok-w"> </span><span class="tok-s1">&#39;utf-8&#39;</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">                    </span><span class="tok-k">return</span><span class="tok-w"> </span><span class="tok-nx">toUnicode</span><span class="tok-p">(</span><span class="tok-nx">bytes</span><span class="tok-p">);</span>
+<span class="tok-w">                </span><span class="tok-p">}</span>
+<span class="tok-w">                </span><span class="tok-k">return</span><span class="tok-w"> </span><span class="tok-nx">bytes</span><span class="tok-p">;</span>
+<span class="tok-w">            </span><span class="tok-p">},</span>
+<span class="tok-w">            </span><span class="tok-p">...</span></code></pre>
+</div>
 </div>
 </div>
 <div class="sect2">
 <h3 id="_6_3_bug_3_the_numeric_code_on_domexception">6.3 Bug 3: The Numeric code on DOMException</h3>
+<div class="paragraph">
+<p>Section 6.2 shows the final <code>toErrnoError</code>. Its first guard, however, was written as <code>if (err &amp;&amp; err.code)</code>, which looked reasonable but failed on <code>DOMException&#8217;s numeric `code</code>&#8201;&#8212;&#8201;that is Bug 3.</p>
+</div>
 <div class="paragraph">
 <p>After fixing Bug 2, the browser still reported <code>NotFoundError: A requested file or directory could not be found at the time an operation was processed.</code>, with the last log line pointing straight at `getChangedFiles(HEAD~5, HEAD~4)`. The cause was the first guard in <code>toErrnoError</code>:</p>
 </div>
@@ -1368,6 +1467,18 @@ pre.pygments .tok-il { color: #666666 } /* Literal.Number.Integer.Long */
 </div>
 <div class="paragraph">
 <p>A <code>DOMException</code> also has a legacy <strong>numeric</strong> <code>code</code> besides <code>name</code> (<code>8</code> for <code>NotFoundError</code>, <code>17</code> for <code>TypeMismatchError</code>). In JavaScript, <code>8</code> is truthy, so <code>if (err &amp;&amp; err.code)</code> returned the original <code>DOMException</code> on the first line. The later <code>name</code>-based translation never ran. isomorphic-git&#8217;s <code>isNotFoundError</code> requires <code>typeof code === 'string'</code>, so it rejected the error again. The exception bubbled up to <code>getChangedFiles&#8217;s `catch</code>, which returned an empty array.</p>
+</div>
+<div class="paragraph">
+<p>The fix requires a <strong>string</strong> <code>code</code> before treating an error as already Node-style (the correct guard shown in Section 6.2):</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="pygments highlight"><code data-lang="typescript"><span></span><span class="tok-c1">// DOMException also has a numeric legacy `code` (NotFoundError -&gt; 8),</span>
+<span class="tok-c1">// which is NOT a Node-style errno string. Only bail out on string codes.</span>
+<span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-nx">err</span><span class="tok-w"> </span><span class="tok-o">&amp;&amp;</span><span class="tok-w"> </span><span class="tok-ow">typeof</span><span class="tok-w"> </span><span class="tok-nx">err</span><span class="tok-p">.</span><span class="tok-nx">code</span><span class="tok-w"> </span><span class="tok-o">===</span><span class="tok-w"> </span><span class="tok-s1">&#39;string&#39;</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">    </span><span class="tok-k">return</span><span class="tok-w"> </span><span class="tok-nx">e</span><span class="tok-p">;</span><span class="tok-w">  </span><span class="tok-c1">// Already Node-style.</span>
+<span class="tok-p">}</span></code></pre>
+</div>
 </div>
 <div class="paragraph">
 <p>The final error-handling chain:</p>
@@ -1557,7 +1668,7 @@ pre.pygments .tok-il { color: #666666 } /* Literal.Number.Integer.Long */
 <h2 id="_7_differences_from_leo_editor">7. Differences from leo-editor</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>The main call chain is almost the same as upstream: <code>git_diff → diff_revs → get_files → create_root → diff_file → make_*_outline → make_diff_outlines → compute_dicts → create_compare_node → finish</code>. Node headline formats (<code>git diff HEAD `, `diff: &lt;fn&gt;</code>, <code>Added:</code> / <code>Deleted:</code>, <code>diff: Added/Deleted/Changed</code>, <code>diff: &lt;v2.h&gt;</code>, <code>Old:</code> / <code>New:</code>), gnx three-way classification, clone reuse conditions, and <code>@ignore</code> / <code>@nosearch</code> / <code>@language patch</code> prefixes all match upstream. The differences:</p>
+<p>The main call chain of leo-web is almost the same as upstream(leo-editor): <code>git_diff → diff_revs → get_files → create_root → diff_file → make_*_outline → make_diff_outlines → compute_dicts → create_compare_node → finish</code>. Node headline formats (<code>git diff HEAD `, `diff: &lt;fn&gt;</code>, <code>Added:</code> / <code>Deleted:</code>, <code>diff: Added/Deleted/Changed</code>, <code>diff: &lt;v2.h&gt;</code>, <code>Old:</code> / <code>New:</code>), gnx three-way classification (Added,deleted,changed), clone reuse conditions, and <code>@ignore</code> / <code>@nosearch</code> / <code>@language patch</code> prefixes all match upstream(leo-editor). The differences:</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
@@ -1589,7 +1700,7 @@ pre.pygments .tok-il { color: #666666 } /* Literal.Number.Integer.Long */
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>.git</code> discovery</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Walk up from the outline directory</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Only workspace root <code>/.git</code> directory</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Subdirectories and worktrees unsupported</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The chosen root must be the repo root (with <code>.git</code> directly inside it). Picking a subdirectory cannot reach the parent <code>.git</code>, and worktrees (where <code>.git</code> is a file) do not work</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">3</p></td>
@@ -1686,8 +1797,8 @@ pre.pygments .tok-il { color: #666666 } /* Literal.Number.Integer.Long */
 <h3 id="_a_1_paths_and_filesystem">A.1 Paths and Filesystem</h3>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
-<col style="width: 25%;">
-<col style="width: 75%;">
+<col style="width: 20%;">
+<col style="width: 80%;">
 </colgroup>
 <thead>
 <tr>
@@ -1802,7 +1913,7 @@ pre.pygments .tok-il { color: #666666 } /* Literal.Number.Integer.Long */
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Untracked files</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Files present in the working tree but never <code>git add`ed. Upstream&#8217;s `git diff --name-only HEAD</code> excludes them; leo-web&#8217;s <code>statusMatrix</code> includes them, so extra <code>Added:</code> nodes appear in the diff result</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Files in the working tree that are in neither HEAD nor the index (staging area). Upstream&#8217;s <code>git diff --name-only HEAD</code> excludes them; leo-web&#8217;s <code>statusMatrix</code> includes those not ignored by <code>.gitignore</code> / <code>.git/info/exclude</code>, producing an extra <code>Added: diff: &lt;fn&gt;</code> file node whose body is the whole file as a patch (no node-level <code>diff: Added</code> subtree)</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>.git/info/exclude</code></p></td>
@@ -1810,7 +1921,7 @@ pre.pygments .tok-il { color: #666666 } /* Literal.Number.Integer.Long */
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>worktree</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Git&#8217;s "linked worktree" feature, where <code>.git</code> is a text file pointing to the real gitdir instead of a directory. leo-web&#8217;s MVP only accepts <code>/.git</code> as a directory, so worktrees are unsupported</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A second working directory linked to the same repository, created by <code>git worktree add</code>. In a worktree, <code>.git</code> is a text file (containing <code>gitdir: &#8230;&#8203;</code>) instead of a directory. <code>findGitDir()</code> only accepts <code>/.git</code> as a directory, so <code>gd</code> does not work in a worktree</p></td>
 </tr>
 </tbody>
 </table>
@@ -2317,7 +2428,7 @@ pre.pygments .tok-il { color: #666666 } /* Literal.Number.Integer.Long */
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-26 18:04:43
+Last updated 2026-12-28 17:16:16
 </div>
 </div>
 <script type="text/x-mathjax-config">
