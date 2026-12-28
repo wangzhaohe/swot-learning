@@ -444,7 +444,7 @@ if (uri.resolves.length === 0) {
 
 At the time of this bug, `toErrnoError` turned every exception into `ENOENT`; it was later tightened (see <<_6_2_bug_2_domexception_has_no_errno,Section 6.2>>) to rethrow unknown errors. Today the root check short-circuits before `Fs.stat` is ever called, so this error chain no longer runs.
 
-The fix treats the root path as a directory inside the adapter:
+The fix is in `makeGitFs()` in `src/core/leoGit.ts`: its `stat` function (also exposed as `lstat`) treats the root path as a directory inside the adapter:
 
 [source,typescript]
 ----
@@ -473,7 +473,7 @@ function isNotFoundError(err) {
 
 In the browser, the File System Access API throws a `DOMException` (`name: 'NotFoundError'`) when `getFileHandle` cannot find a file. It has no string `code: 'ENOENT'` — only the legacy numeric `code = 8` (see 6.3). So isomorphic-git treated every normal "file not here" probe as a fatal error.
 
-The most common trigger is `GitIgnoreManager.isIgnored`: for each untracked file, it checks `/.gitignore`, `/src/.gitignore`, `/src/core/.gitignore`, and so on, without checking whether the file exists first. It expects `ENOENT` to mean "no `.gitignore` at this level".
+The most common trigger is `GitIgnoreManager.isIgnored`: for each untracked file, it reads `/.gitignore`, `/src/.gitignore`, `/src/core/.gitignore`, and so on, without checking whether each `.gitignore` exists first. It expects `ENOENT` to mean "no `.gitignore` at this level".
 
 The fix adds `toErrnoError(e, wrongTypeCode)` and calls it in `GitFs.readFile`, `readdir`, and `stat`:
 
@@ -481,7 +481,61 @@ The fix adds `toErrnoError(e, wrongTypeCode)` and calls it in `GitFs.readFile`, 
 * `TypeMismatchError` → the caller's `'EISDIR'` / `'ENOTDIR'`;
 * Any other error (for example `NotAllowedError`) is rethrown unchanged, not swallowed.
 
+.Fixed code in src/core/leoGit.ts
+[source,javascript]
+----
+//@@language javascript
+function toErrnoError(e: unknown, wrongTypeCode: string): unknown {
+    const err: any = e as any;
+    // DOMException also has a numeric legacy `code` (NotFoundError -> 8),
+    // which is NOT a Node-style errno string. Only bail out on string codes.
+    if (err && typeof err.code === 'string') {
+        return e;  // Already Node-style.
+    }
+    const name = err && err.name;
+    const msg = err && typeof err.message === 'string' ? err.message : '';
+    if (name === 'NotFoundError' || msg.startsWith('Entry not found:')) {
+        const r: any = new Error('ENOENT: no such file or directory');
+        r.code = 'ENOENT';
+        return r;
+    }
+    if (name === 'TypeMismatchError') {
+        const r: any = new Error(`${wrongTypeCode}: wrong file type`);
+        r.code = wrongTypeCode;
+        return r;
+    }
+    return e;  // Re-throw unknown errors (e.g. NotAllowedError).
+}
+----
+
 While debugging this, we also found a subtler bug. `readFile` used to recognize only the object form `{ encoding: 'utf8' }`, while isomorphic-git passes the plain string `'utf8'` when reading `.gitignore` and `.git/info/exclude`. Without that check, `readFile` returned raw bytes (`Uint8Array`), ignore rules broke, and thousands of files under `node_modules` were counted as changed.
+
+.Fixed code in src/core/leoGit.ts
+[source,javascript]
+----
+//@@language javascript
+function makeGitFs() {
+    ...
+    return {
+        promises: {
+            // Return a string for utf8 reads (refs, .gitignore, ...) and
+            // Uint8Array otherwise. isomorphic-git passes the encoding either
+            // as a plain string ('utf8') or as an options object ({ encoding: 'utf8' }).
+            readFile: async (p: string, options?: any) => {
+                let bytes;
+                try {
+                    bytes = await workspace.fs.readFile(toUri(p));
+                } catch (e) {
+                    throw toErrnoError(e, 'EISDIR');
+                }
+                const enc = typeof options === 'string' ? options : (options && options.encoding);
+                if (enc === 'utf8' || enc === 'utf-8') {
+                    return toUnicode(bytes);
+                }
+                return bytes;
+            },
+            ...
+----
 //@+node:swot.20261225174000.21: *4* 6.3 Bug 3: The Numeric code on DOMException
 
 After fixing Bug 2, the browser still reported `NotFoundError: A requested file or directory could not be found at the time an operation was processed.`, with the last log line pointing straight at pass:[`getChangedFiles(HEAD~5, HEAD~4)`]. The cause was the first guard in `toErrnoError`:
