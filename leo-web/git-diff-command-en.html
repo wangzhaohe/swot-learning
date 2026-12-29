@@ -666,9 +666,10 @@ pre.pygments .tok-il { color: #666666 } /* Literal.Number.Integer.Long */
 <li><a href="#_3_2_gitdiffcontroller_the_command_controller">3.2 GitDiffController: The Command Controller</a></li>
 </ul>
 </li>
-<li><a href="#_4_execution_flow_of_gd_command">4. Execution Flow of gd command</a>
+<li><a href="#_4_execution_flow_gd_and_git_diff_pr">4. Execution Flow: gd and git-diff-pr</a>
 <ul class="sectlevel2">
 <li><a href="#_4_1_parent_commit_fallback_when_nothing_changed">4.1 Parent-Commit Fallback When Nothing Changed</a></li>
+<li><a href="#_4_2_git_diff_pr_diffing_against_a_base_branch">4.2 git-diff-pr: Diffing Against a Base Branch</a></li>
 </ul>
 </li>
 <li><a href="#_5_node_level_outline_diff">5. Node-Level Outline Diff</a>
@@ -770,7 +771,7 @@ pre.pygments .tok-il { color: #666666 } /* Literal.Number.Integer.Long */
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">3–5</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Layered architecture, execution flow, node-level diff algorithm</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Layered architecture, execution flow (<code>gd</code> and <code>git-diff-pr</code>), node-level diff algorithm</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Must read; if short on time, start with the sequence diagram in Section 4</p></td>
 </tr>
 <tr>
@@ -944,11 +945,11 @@ pre.pygments .tok-il { color: #666666 } /* Literal.Number.Integer.Long */
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>src/core/leoGit.ts</code> <span class="green">(new)</span></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">git data layer: <code>GitFs</code> adapter plus <code>findGitDir</code> / <code>getChangedFiles</code> / <code>readFileAtRev</code> / <code>getRevno</code> / <code>getBranchName</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">git data layer: <code>GitFs</code> adapter plus <code>findGitDir</code> / <code>getChangedFiles</code> / <code>readFileAtRev</code> / <code>getRevno</code> / <code>getBranchName</code> / <code>resolveOid</code></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>src/commands/editFileCommands.ts</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Added <code>GitDiffController</code> (~450 lines); registered <code>@cmd('git-diff')</code> and <code>@cmd('gd')</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Added <code>GitDiffController</code> (20 methods); registered <code>@cmd('git-diff')</code> / <code>@cmd('gd')</code> and <code>@cmd('git-diff-pr')</code> / <code>@cmd('git-diff-pull-request')</code></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>webpack.config.js</code></p></td>
@@ -979,11 +980,11 @@ pre.pygments .tok-il { color: #666666 } /* Literal.Number.Integer.Long */
 <tbody>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Command entry</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>efc.gitDiff</code> in <code>editFileCommands.ts</code> (L347) registers both aliases <code>git-diff</code> and <code>gd</code>, and simply calls <code>new GitDiffController(c).git_diff('HEAD')</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>efc.gitDiff</code> (L347) registers <code>git-diff</code> / <code>gd</code> and calls <code>new GitDiffController(c).git_diff('HEAD')</code>; <code>efc.gitDiffPullRequest</code> (L357) registers <code>git-diff-pr</code> / <code>git-diff-pull-request</code> and calls <code>diff_pull_request()</code></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Controller</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>GitDiffController</code>: <code>git_diff</code> / <code>diff_revs</code> / <code>diff_file</code> / <code>make_diff_outlines</code> / <code>compute_dicts</code> / <code>create_compare_node</code> / <code>finish</code>; reuses <code>atFileCommands</code> and <code>shadowController</code> to build hidden outlines</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>GitDiffController</code>: <code>git_diff</code> / <code>diff_pull_request</code> / <code>diff_revs</code> / <code>diff_file</code> / <code>make_diff_outlines</code> / <code>compute_dicts</code> / <code>create_compare_node</code> / <code>finish</code>; reuses <code>atFileCommands</code> and <code>shadowController</code> to build hidden outlines</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Data layer</p></td>
@@ -995,7 +996,7 @@ pre.pygments .tok-il { color: #666666 } /* Literal.Number.Integer.Long */
 <h3 id="_3_0_architecture_git_diff">3.0 Architecture: git-diff</h3>
 <div class="imageblock">
 <div class="content">
-<img src="img/mermaid-git-diff-arch-2026-12-22-1630.svg" alt="mermaid git diff arch 2026 12 22 1630" width="1143" height="1326">
+<img src="img/mermaid-git-diff-arch-2026-12-22-1630.svg" alt="mermaid git diff arch 2026 12 22 1630" width="1137" height="1424">
 </div>
 </div>
 </div>
@@ -1064,7 +1065,7 @@ pre.pygments .tok-il { color: #666666 } /* Literal.Number.Integer.Long */
 <div class="sect2">
 <h3 id="_3_2_gitdiffcontroller_the_command_controller">3.2 GitDiffController: The Command Controller</h3>
 <div class="paragraph">
-<p><code>GitDiffController</code> (<code>src/commands/editFileCommands.ts:899</code>) has 19 methods, ported from leo-editor with the same names and the same call order. Of these, 13 are translated almost as-is, 4 now call <code>leoGit.ts</code> instead of the <code>git</code> CLI (<code>get_parent_of_git_directory</code> / <code>get_files</code> / <code>get_file_from_rev</code> / <code>get_revno</code>), and 2 behave differently (<code>git_diff</code> uses parent-commit fallback instead of the reflog which leo-editor using, and <code>make_leo_outline</code> parses the string it is given).</p>
+<p><code>GitDiffController</code> (<code>src/commands/editFileCommands.ts:899</code>) has 20 methods: 19 ported from leo-editor with the same names and the same call order, plus one new method (<code>diff_pull_request</code>, see Section 4.2). Of the 19 ported methods, 13 are translated almost as-is, 4 now call <code>leoGit.ts</code> instead of the <code>git</code> CLI (<code>get_parent_of_git_directory</code> / <code>get_files</code> / <code>get_file_from_rev</code> / <code>get_revno</code>), and 2 behave differently (<code>git_diff</code> uses parent-commit fallback instead of the reflog which leo-editor using, and <code>make_leo_outline</code> parses the string it is given).</p>
 </div>
 <div class="paragraph">
 <p>Two more implementation details:</p>
@@ -1110,7 +1111,7 @@ pre.pygments .tok-il { color: #666666 } /* Literal.Number.Integer.Long */
 </div>
 <div class="imageblock">
 <div class="content">
-<img src="img/mermaid-gdc-callgraph-2026-12-25-1320.svg" alt="mermaid gdc callgraph 2026 12 25 1320" width="1419" height="2865">
+<img src="img/mermaid-gdc-callgraph-2026-12-25-1320.svg" alt="mermaid gdc callgraph 2026 12 25 1320" width="1554" height="2930">
 </div>
 </div>
 <div class="paragraph">
@@ -1120,7 +1121,7 @@ pre.pygments .tok-il { color: #666666 } /* Literal.Number.Integer.Long */
 </div>
 </div>
 <div class="sect1">
-<h2 id="_4_execution_flow_of_gd_command">4. Execution Flow of gd command</h2>
+<h2 id="_4_execution_flow_gd_and_git_diff_pr">4. Execution Flow: gd and git-diff-pr</h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p>After the user presses <code>Alt+X</code> and types <code>gd</code>, here is what actually happens:</p>
@@ -1142,6 +1143,82 @@ pre.pygments .tok-il { color: #666666 } /* Literal.Number.Integer.Long */
 </div>
 <div class="paragraph">
 <p>Upstream(leo-editor) uses the reflog (<code>HEAD@{n}</code>) to remember the last 5 places <code>HEAD</code> moved — commit, checkout, reset, and so on. leo-web walks back along the parent chain (<code>HEAD~n</code>) instead, which only covers direct ancestors. This is the biggest semantic difference between the two.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_4_2_git_diff_pr_diffing_against_a_base_branch">4.2 git-diff-pr: Diffing Against a Base Branch</h3>
+<div class="paragraph">
+<p><code>git-diff-pr</code> (alias <code>git-diff-pull-request</code>) answers a different question from <code>gd</code>: instead of "what changed since <code>HEAD`", it shows what a pull request against a base branch would contain. It is registered as `efc.gitDiffPullRequest</code> (<code>src/commands/editFileCommands.ts:357</code>) and calls <code>GitDiffController.diff_pull_request()</code> (<code>src/commands/editFileCommands.ts:955</code>).</p>
+</div>
+<div class="paragraph">
+<p>The base branch is chosen in this order:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><code>@string git-diff-base-branch</code>, if set;</p>
+</li>
+<li>
+<p><code>devel</code>, the usual PR target in long-running projects;</p>
+</li>
+<li>
+<p><code>main</code>, common in newer repositories;</p>
+</li>
+<li>
+<p><code>master</code>, common in older ones.</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>The first ref that <code>resolveOid()</code> can resolve wins. <code>resolveOid</code> returns a full 40-character commit OID, which is passed straight to <code>diff_revs(oid, 'HEAD')</code> with no short-hash truncation. If a configured base branch does not resolve, the command does <strong>not</strong> fall through to the defaults: it prints <code>FAIL: no base branch found (&#8230;&#8203;)</code> and stops.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="pygments highlight"><code data-lang="javascript"><span></span><span class="tok-cm">/**</span>
+<span class="tok-cm"> * Diff the base branch against HEAD, as a pull request would.</span>
+<span class="tok-cm"> * The base branch comes from @string git-diff-base-branch, or the first</span>
+<span class="tok-cm"> * existing ref among devel, main, master.</span>
+<span class="tok-cm"> */</span>
+<span class="tok-kr">public</span><span class="tok-w"> </span><span class="tok-k">async</span><span class="tok-w"> </span><span class="tok-nx">diff_pull_request</span><span class="tok-p">()</span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-nb">Promise</span><span class="tok-o">&lt;</span><span class="tok-ow">void</span><span class="tok-o">&gt;</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">    </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-o">!</span><span class="tok-p">(</span><span class="tok-k">await</span><span class="tok-w"> </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">get_parent_of_git_directory</span><span class="tok-p">()))</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-k">return</span><span class="tok-p">;</span>
+<span class="tok-w">    </span><span class="tok-p">}</span>
+<span class="tok-w">    </span><span class="tok-kd">const</span><span class="tok-w"> </span><span class="tok-nx">configured</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">c</span><span class="tok-p">.</span><span class="tok-nx">config</span><span class="tok-p">.</span><span class="tok-nx">getString</span><span class="tok-p">(</span><span class="tok-s1">&#39;git-diff-base-branch&#39;</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-o">||</span><span class="tok-w"> </span><span class="tok-s1">&#39;&#39;</span><span class="tok-p">).</span><span class="tok-nx">trim</span><span class="tok-p">();</span>
+<span class="tok-w">    </span><span class="tok-kd">const</span><span class="tok-w"> </span><span class="tok-nx">refs</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-nx">configured</span><span class="tok-w"> </span><span class="tok-o">?</span><span class="tok-w"> </span><span class="tok-p">[</span><span class="tok-nx">configured</span><span class="tok-p">]</span><span class="tok-w"> </span><span class="tok-o">:</span><span class="tok-w"> </span><span class="tok-p">[</span><span class="tok-s1">&#39;devel&#39;</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-s1">&#39;main&#39;</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-s1">&#39;master&#39;</span><span class="tok-p">];</span>
+<span class="tok-w">    </span><span class="tok-k">for</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-kd">const</span><span class="tok-w"> </span><span class="tok-nx">ref</span><span class="tok-w"> </span><span class="tok-k">of</span><span class="tok-w"> </span><span class="tok-nx">refs</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">        </span><span class="tok-kd">const</span><span class="tok-w"> </span><span class="tok-nx">oid</span><span class="tok-w"> </span><span class="tok-o">=</span><span class="tok-w"> </span><span class="tok-k">await</span><span class="tok-w"> </span><span class="tok-nx">leoGit</span><span class="tok-p">.</span><span class="tok-nx">resolveOid</span><span class="tok-p">(</span><span class="tok-nx">ref</span><span class="tok-p">);</span>
+<span class="tok-w">        </span><span class="tok-k">if</span><span class="tok-w"> </span><span class="tok-p">(</span><span class="tok-nx">oid</span><span class="tok-p">)</span><span class="tok-w"> </span><span class="tok-p">{</span>
+<span class="tok-w">            </span><span class="tok-k">await</span><span class="tok-w"> </span><span class="tok-k">this</span><span class="tok-p">.</span><span class="tok-nx">diff_revs</span><span class="tok-p">(</span><span class="tok-nx">oid</span><span class="tok-p">,</span><span class="tok-w"> </span><span class="tok-s1">&#39;HEAD&#39;</span><span class="tok-p">);</span>
+<span class="tok-w">            </span><span class="tok-k">return</span><span class="tok-p">;</span>
+<span class="tok-w">        </span><span class="tok-p">}</span>
+<span class="tok-w">    </span><span class="tok-p">}</span>
+<span class="tok-w">    </span><span class="tok-nx">g</span><span class="tok-p">.</span><span class="tok-nx">es_print</span><span class="tok-p">(</span><span class="tok-sb">`FAIL: no base branch found (</span><span class="tok-si">${</span><span class="tok-nx">refs</span><span class="tok-p">.</span><span class="tok-nx">join</span><span class="tok-p">(</span><span class="tok-s1">&#39;, &#39;</span><span class="tok-p">)</span><span class="tok-si">}</span><span class="tok-sb">)`</span><span class="tok-p">);</span>
+<span class="tok-p">}</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>To pin a base branch, add the following node under <code>@settings</code> in <code>myLeoSettings.leojs</code> (opened with <strong>Open myLeoSettings</strong> in the Menu &#8594; Settings), then run <code>reload-settings</code> so the new setting is read:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="pygments highlight"><code data-lang="text"><span></span>@string git-diff-base-branch = master</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>After <code>diff_revs</code>, the chain is identical to <code>gd</code>: <code>get_files</code> compares the two commit trees with <code>flattenTree</code>, <code>diff_file</code> builds the patch node and hidden outlines, and <code>make_diff_outlines</code> produces the <code>Added / Deleted / Changed</code> subtrees. Because <code>rev2</code> is literally <code>'HEAD'</code>, the <code>branches_match</code> check in <code>create_compare_node</code> is true, so a <code>Changed</code> node&#8217;s <code>New:</code> side is a clone of the matching node in the current outline rather than a plain <code>New:</code> text node (see Section 3.2).</p>
+</div>
+<div class="paragraph">
+<p>There are two caveats.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>First, git-diff-pr compares the resolved base commit directly with HEAD (a two-dot diff), rather than starting from the merge base (base&#8230;&#8203;HEAD) as GitHub does. Suppose devel added README.md after your branch split off. A two-dot diff compares the two snapshots directly, so README.md appears as deleted in the result.</p>
+</li>
+<li>
+<p>Second, the base ref must already exist locally: leo-web does not fetch, look up remote-tracking branches, or call the GitHub API. As with gd, /.git must be a directory at the workspace root (see Section 2.2).</p>
+</li>
+</ul>
 </div>
 </div>
 </div>
@@ -1726,7 +1803,7 @@ It is leo-editor&#8217;s outline node, NOT Node.js
 </tbody>
 </table>
 <div class="paragraph">
-<p>Also, upstream <code>GitDiffController</code> has about 20 other standalone commands (<code>clone-diff-file</code>, <code>diff-pull-request</code>, <code>diff-two-branches</code>, <code>diff-two-revs</code>, <code>node-history</code>, <code>summary-diff-two-revs</code>, etc.) that are outside the <code>gd</code> / <code>git-diff</code> main chain and were not ported.</p>
+<p>Upstream <code>GitDiffController</code> defines ten public methods besides <code><em>init</em></code> and <code>reloadSettings</code>. Four are available in leo-web: the <code>gd</code> / <code>git-diff</code> chain (<code>git_diff</code>, <code>diff_revs</code>, <code>diff_file</code>) and <code>diff_pull_request</code>, exposed as <code>git-diff-pr</code> / <code>git-diff-pull-request</code> with base-branch resolution (<code>@string git-diff-base-branch</code>, then <code>devel</code> / <code>main</code> / <code>master</code>) as described in Section 4.2. The other six (<code>clone-diff-file</code>, <code>clone-diff-pr</code>, <code>diff-two-branches</code>, <code>diff-two-revs</code>, <code>node-history</code>, <code>summary-diff-two-revs</code>) were not ported.</p>
 </div>
 </div>
 </div>
@@ -1753,7 +1830,7 @@ It is leo-editor&#8217;s outline node, NOT Node.js
 </ul>
 </div>
 <div class="paragraph">
-<p>These pitfalls only need to be solved once. Once the adapter contract is clear, any future <code>.git</code>-based command (<code>node-history</code>, <code>diff-two-revs</code>, <code>clone-diff</code>, etc.) can reuse <code>leoGit.ts</code> and this error-translation scheme directly. Overall, the effort is worth it.</p>
+<p>These pitfalls only need to be solved once. Once the adapter contract is clear, any future <code>.git</code>-based command (<code>node-history</code>, <code>diff-two-revs</code>, <code>clone-diff</code>, etc.) can reuse <code>leoGit.ts</code> and this error-translation scheme directly. <code>git-diff-pr</code> was the first such addition: it needed only an exported <code>resolveOid</code> and a new command entry point. Overall, the effort is worth it.</p>
 </div>
 </div>
 </div>
@@ -2428,7 +2505,7 @@ It is leo-editor&#8217;s outline node, NOT Node.js
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-28 17:16:16
+Last updated 2026-12-29 12:19:27
 </div>
 </div>
 <script type="text/x-mathjax-config">

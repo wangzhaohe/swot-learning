@@ -26,7 +26,7 @@ Everything else explains and backs up these three points. On a first read, follo
 |===
 |Section |What it covers |First read
 |1–2 |Background, choice of library, and two upfront trade-offs |Must read
-|3–5 |Layered architecture, execution flow, node-level diff algorithm |Must read; if short on time, start with the sequence diagram in Section 4
+|3–5 |Layered architecture, execution flow (`gd` and `git-diff-pr`), node-level diff algorithm |Must read; if short on time, start with the sequence diagram in Section 4
 |6 |Debugging log of the three adapter bugs |Skippable; come back when you hit an error
 |7–8 |Differences from leo-editor and whether it was worth it |As needed
 |Appendix A |Glossary |Look up unfamiliar terms
@@ -98,10 +98,10 @@ Adding the dependency also caused a webpack error. `ProvidePlugin` in `webpack.c
 |Added the `isomorphic-git` dependency
 
 |`src/core/leoGit.ts` [green]#(new)#
-|git data layer: `GitFs` adapter plus `findGitDir` / `getChangedFiles` / `readFileAtRev` / `getRevno` / `getBranchName`
+|git data layer: `GitFs` adapter plus `findGitDir` / `getChangedFiles` / `readFileAtRev` / `getRevno` / `getBranchName` / `resolveOid`
 
 |`src/commands/editFileCommands.ts` 
-|Added `GitDiffController` (~450 lines); registered `@cmd('git-diff')` and `@cmd('gd')`
+|Added `GitDiffController` (20 methods); registered `@cmd('git-diff')` / `@cmd('gd')` and `@cmd('git-diff-pr')` / `@cmd('git-diff-pull-request')`
 
 |`webpack.config.js` |Changed `ProvidePlugin`'s `process` to `require.resolve("process/browser")`
 |===
@@ -113,9 +113,9 @@ There are three layers. The command layer only provides the entry point. `GitDif
 |===
 |Layer |Responsibility
 
-|Command entry |`efc.gitDiff` in `editFileCommands.ts` (L347) registers both aliases `git-diff` and `gd`, and simply calls `new GitDiffController(c).git_diff('HEAD')`
+|Command entry |`efc.gitDiff` (L347) registers `git-diff` / `gd` and calls `new GitDiffController(c).git_diff('HEAD')`; `efc.gitDiffPullRequest` (L357) registers `git-diff-pr` / `git-diff-pull-request` and calls `diff_pull_request()`
 
-|Controller |`GitDiffController`: `git_diff` / `diff_revs` / `diff_file` / `make_diff_outlines` / `compute_dicts` / `create_compare_node` / `finish`; reuses `atFileCommands` and `shadowController` to build hidden outlines
+|Controller |`GitDiffController`: `git_diff` / `diff_pull_request` / `diff_revs` / `diff_file` / `make_diff_outlines` / `compute_dicts` / `create_compare_node` / `finish`; reuses `atFileCommands` and `shadowController` to build hidden outlines
 
 |Data layer |`leoGit.ts`: `GitFs` adapter plus git query API
 |===
@@ -138,14 +138,15 @@ flowchart TB
     subgraph BROWSER["leo-web (browser SPA)"]
         subgraph editFileCommands ["@file src/commands/editFileCommands.ts"]
             CMD["@cmd('gd') / @cmd('git-diff') <br/> gitDiff()"]
-            GDC["GitDiffController<br/>git_diff / diff_revs / diff_file / ..."]
+            CMDPR["@cmd('git-diff-pr') / @cmd('git-diff-pull-request') <br/> gitDiffPullRequest()"]
+            GDC["GitDiffController<br/>git_diff / diff_pull_request / diff_revs / diff_file / ..."]
             CMP["CompareLeoOutlines-style comparison: <br/> compute_dicts / create_compare_node"]
             HID["make_leo_outline / make_at_file_outline<br/>make_at_clean_outline <br/> (once per revision, called by diff_file)"]
             make_diff_outlines
             AT["hidden outline construction: <br/> atFileCommands / shadowController / FastRead"]
         end
         subgraph leoGit["@file src/core/leoGit.ts"]
-            GIT["findGitDir / getChangedFiles<br/>readFileAtRev / getRevno / getBranchName"]
+            GIT["findGitDir / getChangedFiles<br/>readFileAtRev / getRevno / getBranchName / resolveOid"]
             GFS["GitFs adapter<br/>FileSystemDirectoryHandle → fs<br/>toErrnoError translation"]
         end
         WFS["@file src/workspace.ts <br/> workspace.Fs / Uri"]
@@ -161,8 +162,9 @@ flowchart TB
     end
 
     CMD --> GDC
-    GDC -->|"git_diff -> diff_revs -> diff_file"| make_diff_outlines --> CMP
-    GDC -->|"git_diff -> diff_revs -> diff_file"| HID
+    CMDPR --> GDC
+    GDC -->|"git_diff / diff_pull_request -> diff_revs -> diff_file"| make_diff_outlines --> CMP
+    GDC -->|"git_diff / diff_pull_request -> diff_revs -> diff_file"| HID
     HID --> AT
     GDC --> GIT
     GIT -->|"findGitDir / readFileAtRev('')"| WFS
@@ -200,7 +202,7 @@ Implementation notes:
 |===
 
 === 3.2 GitDiffController: The Command Controller
-`GitDiffController` (`src/commands/editFileCommands.ts:899`) has 19 methods, ported from leo-editor with the same names and the same call order. Of these, 13 are translated almost as-is, 4 now call `leoGit.ts` instead of the `git` CLI (`get_parent_of_git_directory` / `get_files` / `get_file_from_rev` / `get_revno`), and 2 behave differently (`git_diff` uses parent-commit fallback instead of the reflog which leo-editor using, and `make_leo_outline` parses the string it is given).
+`GitDiffController` (`src/commands/editFileCommands.ts:899`) has 20 methods: 19 ported from leo-editor with the same names and the same call order, plus one new method (`diff_pull_request`, see Section 4.2). Of the 19 ported methods, 13 are translated almost as-is, 4 now call `leoGit.ts` instead of the `git` CLI (`get_parent_of_git_directory` / `get_files` / `get_file_from_rev` / `get_revno`), and 2 behave differently (`git_diff` uses parent-commit fallback instead of the reflog which leo-editor using, and `make_leo_outline` parses the string it is given).
 
 Two more implementation details:
 
@@ -231,12 +233,17 @@ config:
 ---
 flowchart TD
     CMD["@cmd('gd') / @cmd('git-diff') <br/> gitDiff()"] --> CTOR["constructor"]
+    CMDPR["@cmd('git-diff-pr') / @cmd('git-diff-pull-request') <br/> gitDiffPullRequest()"] --> CTOR
     CTOR --> RS["reloadSettings"]
     RS --> GD["git_diff"]
+    RS --> DPR["diff_pull_request"]
 
     subgraph S1["① Scope: find changed files; fall back to HEAD~1..HEAD~5 if empty"]
         GD --> GPGD["get_parent_of_git_directory"]
         GD --> DR["diff_revs"]
+        DPR --> GPGD
+        DPR -->|"resolveOid(base branch)"| LEOGIT[("leoGit data layer")]
+        DPR --> DR
         DR --> GF["get_files"]
         GF --> GPGD
         GF --> LEOGIT[("leoGit data layer")]
@@ -280,9 +287,10 @@ flowchart TD
         FIN --> DONE["Validate XML, select and expand root"]
     end
 ....
+
 Solid arrows are method calls; dashed arrows pass data (the hidden outlines `c1`/`c2`, or the three dictionaries from `compute_dicts`). In particular, `diff_file` calls `make_diff_outlines` once both outlines exist (`editFileCommands.ts:1031`), not the three `make_*_outline` methods.
 
-== 4. Execution Flow of gd command
+== 4. Execution Flow: gd and git-diff-pr
 After the user presses `Alt+X` and types `gd`, here is what actually happens:
 
 [mermaid, target=img/mermaid-git-diff-flow-2026-12-22-1630, format=svg]
@@ -353,6 +361,57 @@ stateDiagram-v2
 ....
 
 Upstream(leo-editor) uses the reflog (`HEAD@{n}`) to remember the last 5 places `HEAD` moved — commit, checkout, reset, and so on. leo-web walks back along the parent chain (`HEAD~n`) instead, which only covers direct ancestors. This is the biggest semantic difference between the two.
+
+=== 4.2 git-diff-pr: Diffing Against a Base Branch
+`git-diff-pr` (alias `git-diff-pull-request`) answers a different question from `gd`: instead of "what changed since `HEAD`", it shows what a pull request against a base branch would contain. It is registered as `efc.gitDiffPullRequest` (`src/commands/editFileCommands.ts:357`) and calls `GitDiffController.diff_pull_request()` (`src/commands/editFileCommands.ts:955`).
+
+The base branch is chosen in this order:
+
+. `@string git-diff-base-branch`, if set;
+. `devel`, the usual PR target in long-running projects;
+. `main`, common in newer repositories;
+. `master`, common in older ones.
+
+The first ref that `resolveOid()` can resolve wins. `resolveOid` returns a full 40-character commit OID, which is passed straight to `diff_revs(oid, 'HEAD')` with no short-hash truncation. If a configured base branch does not resolve, the command does *not* fall through to the defaults: it prints `FAIL: no base branch found (...)` and stops.
+
+[source,javascript]
+----
+/**
+ * Diff the base branch against HEAD, as a pull request would.
+ * The base branch comes from @string git-diff-base-branch, or the first
+ * existing ref among devel, main, master.
+ */
+public async diff_pull_request(): Promise<void> {
+    if (!(await this.get_parent_of_git_directory())) {
+        return;
+    }
+    const configured = (this.c.config.getString('git-diff-base-branch') || '').trim();
+    const refs = configured ? [configured] : ['devel', 'main', 'master'];
+    for (const ref of refs) {
+        const oid = await leoGit.resolveOid(ref);
+        if (oid) {
+            await this.diff_revs(oid, 'HEAD');
+            return;
+        }
+    }
+    g.es_print(`FAIL: no base branch found (${refs.join(', ')})`);
+}
+----
+
+To pin a base branch, add the following node under `@settings` in `myLeoSettings.leojs` (opened with *Open myLeoSettings* in the Menu -> Settings), then run `reload-settings` so the new setting is read:
+
+[source,text]
+----
+@string git-diff-base-branch = master
+----
+
+After `diff_revs`, the chain is identical to `gd`: `get_files` compares the two commit trees with `flattenTree`, `diff_file` builds the patch node and hidden outlines, and `make_diff_outlines` produces the `Added / Deleted / Changed` subtrees. Because `rev2` is literally `'HEAD'`, the `branches_match` check in `create_compare_node` is true, so a `Changed` node's `New:` side is a clone of the matching node in the current outline rather than a plain `New:` text node (see Section 3.2).
+
+There are two caveats. 
+
+* First, git-diff-pr compares the resolved base commit directly with HEAD (a two-dot diff), rather than starting from the merge base (base...HEAD) as GitHub does. Suppose devel added README.md after your branch split off. A two-dot diff compares the two snapshots directly, so README.md appears as deleted in the result.
+
+* Second, the base ref must already exist locally: leo-web does not fetch, look up remote-tracking branches, or call the GitHub API. As with gd, /.git must be a directory at the workspace root (see Section 2.2).
 
 == 5. Node-Level Outline Diff
 WARNING: It is leo-editor's outline node, NOT Node.js
@@ -660,7 +719,7 @@ The main call chain of leo-web is almost the same as upstream(leo-editor): `git_
 |5 |`make_leo_outline` |Ignores the passed-in string, always reads disk `path` |`FastRead` reads from the passed-in string |Intentional upstream bug fix; node-level diff of `.leo` files now actually reflects historical versions
 |===
 
-Also, upstream `GitDiffController` has about 20 other standalone commands (`clone-diff-file`, `diff-pull-request`, `diff-two-branches`, `diff-two-revs`, `node-history`, `summary-diff-two-revs`, etc.) that are outside the `gd` / `git-diff` main chain and were not ported.
+Upstream `GitDiffController` defines ten public methods besides `__init__` and `reloadSettings`. Four are available in leo-web: the `gd` / `git-diff` chain (`git_diff`, `diff_revs`, `diff_file`) and `diff_pull_request`, exposed as `git-diff-pr` / `git-diff-pull-request` with base-branch resolution (`@string git-diff-base-branch`, then `devel` / `main` / `master`) as described in Section 4.2. The other six (`clone-diff-file`, `clone-diff-pr`, `diff-two-branches`, `diff-two-revs`, `node-history`, `summary-diff-two-revs`) were not ported.
 
 == 8. Retrospective: Was One Command Worth It?
 
@@ -672,7 +731,7 @@ The hard part was never the command logic (mostly copied verbatim), but the brow
 * There is no `git` process, so every `git` behavior had to be rewritten in JavaScript using isomorphic-git;
 * Features that assume a whole-disk view, such as the reflog or walking up folders to find `.git`, have to be dropped or limited.
 
-These pitfalls only need to be solved once. Once the adapter contract is clear, any future `.git`-based command (`node-history`, `diff-two-revs`, `clone-diff`, etc.) can reuse `leoGit.ts` and this error-translation scheme directly. Overall, the effort is worth it.
+These pitfalls only need to be solved once. Once the adapter contract is clear, any future `.git`-based command (`node-history`, `diff-two-revs`, `clone-diff`, etc.) can reuse `leoGit.ts` and this error-translation scheme directly. `git-diff-pr` was the first such addition: it needed only an exported `resolveOid` and a new command entry point. Overall, the effort is worth it.
 
 == References
 
