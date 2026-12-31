@@ -178,9 +178,9 @@ def removeBlankLines(self, event: LeoKeyEvent | None = None) -> None:
         w.setYScrollPosition(oldYview)
 ----
 
-<1> Always the body pane, like every sibling command.
+<1> Always the body pane, not `event.w` (as in `add-space-to-lines` and `sort-lines`).
 <2> Remember the scroll position before Qt can move it.
-<3> `junk` is the half of each tuple we do not need: the start point contributes its line start, the end point contributes its line end.
+<3> `g.getLine` returns `(line_start, line_end)`. The first call keeps `line_start` as `i`; the second keeps `line_end` as `j`. `junk` receives the unused value in each call.
 <4> Early exit: nothing to do, and no undo record.
 <5> Everything inside this block is one undoable step.
 
@@ -192,10 +192,10 @@ flowchart TD
     A[Get body text s] --> B{hasSelection}
     B -- yes --> C[Expand selection to whole lines]
     B -- no --> D[Region is the whole text]
-    C --> E[Keep lines with visible text]
+    C --> E[Split region into lines and drop blank lines]
     D --> E
-    E --> F{Blank lines found}
-    F -- no --> G[Return untouched]
+    E --> F{Any line dropped}
+    F -- no --> G[Return]
     F -- yes --> H[Delete region and insert result]
     H --> I[Set selection and restore scroll]
 ....
