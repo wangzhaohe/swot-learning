@@ -7,6 +7,7 @@
 <find_panel_settings/>
 <vnodes>
 <v t="swot.20181202012653.205"><vh>Settings README</vh></v>
+<v t="swot.20261231192146.1"><vh>@file add-blank-lines.py</vh></v>
 <v t="swot.20200908084141.1"><vh>Fonts</vh>
 <v t="swot.20200908084141.2"><vh>Basic Fonts (change these first)</vh>
 <v t="swot.20200908084141.3"><vh>@string font-family = Droid Sans Mono, DejaVu Sans Mono</vh></v>
@@ -130,6 +131,7 @@
 </v>
 </v>
 <v t="swot.20181207204040.1"><vh>@commands</vh>
+<v t="swot.20261231192118.1"><vh>@command add-blank-lines</vh></v>
 <v t="swot.20260313164643.1"><vh>@@command open-with-nodejs @key=Alt+Shift+J</vh></v>
 <v t="swot.20260313161213.1"><vh>@@command open-with-nodejs @key=Alt+Shift+J</vh></v>
 <v t="swot.20260219100306.1"><vh>@command reload-body-style</vh></v>
@@ -3090,6 +3092,55 @@ pandoc 将 markdown 转换为 asciidoctor
 - 使用 pandoc 进行转换 https://github.com/jgm/pandoc
 - 安装 pandoc: https://github.com/jgm/pandoc/blob/main/INSTALL.md
 - 卸载 pandoc: https://github.com/jgm/pandoc/blob/main/INSTALL.md
+</t>
+<t tx="swot.20261231192118.1">"""
+add-blank-lines: insert a blank line after every line of the selection.
+
+No selection: process the whole body, like remove-blank-lines.
+This node is cloned under '@file add-blank-lines.py', so Leo executes
+its body as the command with c and g provided by the script namespace.
+"""
+
+def add_blank_lines(c, g):
+    """Insert a blank line after each line of the selected region.
+
+    无选区 -&gt; 处理全文；有选区 -&gt; 扩展到整行后处理。
+    与 remove-blank-lines 互为逆操作，骨架完全一致。
+    """
+    p = c.p
+    u = c.undoer
+    w = c.frame.body.wrapper  # 固定 body，不信任 event.w
+    if not g.isTextWrapper(w):  # pragma: no cover
+        return
+
+    oldYview = w.getYScrollPosition()  # 记住滚动位置，结束时恢复
+    s = w.getAllText()
+
+    # 扩展选区到整行（同 sort-lines / remove-blank-lines 的先例），
+    # 避免行中选区把相邻行切坏。
+    if w.hasSelection():
+        sel1, sel2 = w.getSelectionRange()
+        i, junk = g.getLine(s, sel1)   # sel1 所在行的行首
+        junk, j = g.getLine(s, sel2)   # sel2 所在行的行尾（含换行符）
+    else:
+        i, j = 0, len(s)               # 无选区 -&gt; 全文
+
+    lines = g.splitLines(s[i:j])       # 按行切分，保留行尾 '\n'
+    # 每行末尾补一个 '\n'：原本带 '\n' 的行 -&gt; 行后多一个空行；
+    # 末尾不带 '\n' 的行 -&gt; 统一补上，行尾规范化。
+    result = ''.join(line + '\n' for line in lines)
+
+    if result == s[i:j]:
+        return  # 区间为空（空 body）时无事可做，也不记撤销。
+
+    with u.change_node(p, 'add-blank-lines'):  # 整个操作 = 一步撤销
+        w.delete(i, j)
+        w.insert(i, result)
+        p.v.b = w.getAllText()  # 控件文本同步回 vnode
+        w.setSelectionRange(i, i + len(result), insert=i + len(result))
+        w.setYScrollPosition(oldYview)
+
+add_blank_lines(c, g)
 </t>
 </tnodes>
 </leo_file>
