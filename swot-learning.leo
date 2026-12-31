@@ -52,6 +52,7 @@
 </v>
 </v>
 <v t="swot.20250508105043.2"><vh>@path leo-editor</vh>
+<v t="swot.20261231005800.1"><vh>@file Making-remove-blank-lines-Selection-Aware.sadoc</vh></v>
 <v t="swot.20261216181156.1"><vh>@file leo-editor.sadoc</vh></v>
 <v t="swot.20261216181240.1"><vh>@file Writing-AsciiDoc-in-Leo-Editor.sadoc</vh></v>
 </v>
