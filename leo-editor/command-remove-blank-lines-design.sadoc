@@ -201,20 +201,20 @@ flowchart TD
 ....
 //@+node:swot.20261231005800.11: *3* A worked example
 //@@language asciidoc
-Take the node body used by the unit tests:
+Take the node body used by the unit tests. Here · stands for one space and ↵ for the newline at the end of each line:
 
 [cols="1,1,2",options="header"]
 |===
 | Line | Starts at | Content
 
-| 1 | 0 | first line
-| 2 | 11 | *(blank)*
-| 3 | 12 | line 1
-| 4 | 19 | `    line a`
-| 5 | 30 | `        line b`
-| 6 | 45 | *(blank)*
-| 7 | 46 | line c
-| 8 | 53 | last line
+| 1 | 0 | first line↵
+| 2 | 11 | ↵
+| 3 | 12 | line 1↵
+| 4 | 19 | ····line a↵
+| 5 | 30 | ········line b↵
+| 6 | 45 | ↵
+| 7 | 46 | line c↵
+| 8 | 53 | last line↵
 |===
 
 Select from the start of line 3 to the start of line 6 (`"3.0" -> "6.0"`, indices `[12, 45)`). The expansion:
@@ -224,17 +224,15 @@ Select from the start of line 3 to the start of line 6 (`"3.0" -> "6.0"`, indice
 | Call | Returns | What we keep
 
 | `g.getLine(s, 12)` | `(12, 19)` | the line start → `i = 12`
-| `g.getLine(s, 12)` | `(12, 19)` | the line start → `i = 12`
 | `g.getLine(s, 45)` | `(45, 46)` | the line end (past the newline) → `j = 46`
 |===
 
-The region `s[12:46]` now covers lines 3–6 *in full*, including the trailing newline of the blank line. Filtering drops exactly one line; the result (33 characters) is spliced back at index 12. The second blank line — outside the selection — is untouched, and no lines are glued together. The post-command selection is `(12, 45)`, rendered as `"3.0" -> "6.0"`: the processed region, ready for inspection.
+The region `s[12:46]` now covers lines 3–6 *in full*, including the trailing newline of the blank line. Filtering drops exactly one line; the result (33 characters) is spliced back at index 12. The second blank line — outside the selection — is untouched, and no lines are glued together. The post-command selection is `(12, 45)`, rendered as `"3.0" -> "6.0"`.
 
-The mid-line case works the same way. Selecting `"1.4" -> "3.2"` (a range that starts inside `first line`) expands to lines 1–3, removes the first blank line only, and the trailing half of line 3 survives — because the region was extended to a line boundary before any deletion.
-
+The mid-line case works the same way. Selecting `"1.4" -> "3.2"` covers `"t line\n\nli"` — starting and ending inside a line. The blank line is removed while the surrounding text stays intact: `"firs"` rejoins `"t line\n"` and `"li"` rejoins `"ne 1\n"`.
 //@+node:swot.20261231005800.12: *3* Testing it
 //@@language asciidoc
-Each test asserts both the resulting *text* and the resulting *selection*, which makes the tests a compact behavioral specification:
+All five tests start from the same 8-line body shown above, and each asserts both the resulting *text* and the resulting *selection*:
 
 [cols="3,1,1,3",options="header"]
 |===
