@@ -57,20 +57,23 @@ Three user-visible rules, but only *two* implementation rules are needed:
 . No selection: the region is the whole text.
 . A selection exists: the region is the selection — expanded to whole lines (see below).
 
-"Select all" is just rule 2 with a selection that happens to cover the text, so it needs no special case. Both paths converge on the same region, which is the nicest property of the final design.
+"Select all" is rule 2 with a selection that covers the whole text, so it produces the same region as rule 1 and needs no special case.
 
 //@+node:swot.20261231005800.5: *3* Key design decisions
 //@@language asciidoc
 //@+node:swot.20261231005800.6: *4* Expand the selection to whole lines
 //@@language asciidoc
-Deleting blank lines is a *line-level* operation, but a selection is a *character-level* range: it can start in the middle of a line and end in the middle of another. Replacing the raw selection is dangerous. Consider `A\n\nB\n` with exactly the two newlines between `A` and `B` selected:
+Deleting blank lines is a *line-level* operation, but a selection is a *character-level* range: it can start in the middle of a line and end in the middle of another. Replacing the raw selection is dangerous. Consider `A\n\nB\n` with only the two newlines at indices 1 and 2 selected — the first ends `A`'s line, the second is the blank line:
 
 [source,text]
 ----
-A↵↵B
+body:         A↵↵B↵
+selection:     ^^      (indices 1..3)
+delete raw:   AB↵      (A and B glued into one line)
+expand first: A↵B↵     (expected)
 ----
 
-Deleting the selected region yields `AB` — two lines glued into one. Expanding the region so it covers whole lines first yields the expected `A\nB\n`.
+Deleting the selected region directly yields `AB\n`; expanding the region to whole lines first yields the expected `A\nB\n`.
 
 Leo already has a canonical way to do this expansion. `g.getLine(s, i)` returns the `(start, end)` range of the line containing index `i`:
 
