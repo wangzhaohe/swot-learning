@@ -1611,10 +1611,22 @@ i2;;=image::img/&lt;||&gt;.png[]
 </t>
 <t tx="swot.20221226132428.1"># src;;=[source,java,&lt;|linenums|&gt;]
 # src;;=[source,javascript]
-src;;=[source,html]
+
+sh;;=[source,html]
 \:----
 \:&lt;||&gt;
 \:----
+
+sj;;=[source,javascript]
+\:----
+\:&lt;||&gt;
+\:----
+
+sp;;=[source,python]
+\:----
+\:&lt;||&gt;
+\:----
+
 
 bash;;=#!/bin/bash
 \:
