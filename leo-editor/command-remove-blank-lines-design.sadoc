@@ -108,7 +108,7 @@ def getLine(s: str, i: int) -> tuple[int, int]:
 `sort-lines` (`editCommands.py:4017`) uses the same two `g.getLine` calls, so expanding a selection this way is an existing Leo convention.
 //@+node:swot.20261231005800.7: *4* Operate on the body pane, not on event.w
 //@@language asciidoc
-`event.w` answers "which widget had focus", not "which widget should the command modify". For body-text commands the answer must always be `c.frame.body.wrapper`. The sibling commands (`add-space-to-lines`, `sort-lines`) already do this, so `remove-blank-lines` now does too. As a bonus, the guard changed from `if not w:` to `if not g.isTextWrapper(w):` — existence is not the right question; "is this a text wrapper at all" is.
+`event.w` answers "which widget had focus", not "which widget should the command modify". For body-text commands the answer must always be `c.frame.body.wrapper`. The sibling commands (`add-space-to-lines`, `sort-lines`) already do this, so `remove-blank-lines` now does too. The guard also changed from `if not w:` (rejects only `None`) to `if not g.isTextWrapper(w):` (checks that `w` is a text widget wrapper before calling text methods on it).
 
 //@+node:swot.20261231005800.8: *4* One undo unit — or nothing at all
 //@@language asciidoc
@@ -122,15 +122,15 @@ with u.change_node(p, 'remove-blank-lines'):
     ...
 ----
 
-And when the region contains no blank lines at all, the command returns *before* entering the context: no text change, no selection change, no undo record. Small commands feel professional because of details like these.
+And when the region contains no blank lines at all, the command returns *before* entering the context: no text change, no selection change, no undo record.
 
 //@+node:swot.20261231005800.9: *4* Restore the scene
 //@@language asciidoc
 After editing, the command puts everything back where the user expects it:
 
 * The selection becomes `(i, i + len(result))` — the region *after* processing. The old end `j` is stale, because deleted blank lines shift every following index.
-* The scroll position, captured before any edit, is restored afterward. Qt tends to scroll the widget to keep the cursor visible; undoing that keeps the user's view rock steady.
-* `p.v.b = w.getAllText()` syncs the Qt widget back into Leo's data model, so undo, save, and redraw all agree.
+* The scroll position, captured before any edit, is restored afterward. Qt tends to scroll the widget to keep the cursor visible; canceling that scroll keeps the user's view rock steady.
+* `p.v.b = w.getAllText()` syncs the Qt widget back into Leo's data model, so undo, save, and redraw all read the updated text.
 
 //@+node:swot.20261231005800.10: *3* The implementation
 //@@language asciidoc
