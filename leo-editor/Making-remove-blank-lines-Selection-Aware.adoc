@@ -1,15 +1,8 @@
-//@+leo-ver=5-thin
-//@+node:swot.20261231005800.1: * @file command-remove-blank-lines-design.sadoc
-//@@language asciidoc
-//@@tabwidth -4
-//@+others
-//@+node:swot.20261231005800.2: ** @adoc command-remove-blank-lines-design.adoc
 = Making `remove-blank-lines` Selection-Aware
 
 In Leo, the `remove-blank-lines` command deletes every line containing nothing but whitespace. Previously it always processed the whole body, regardless of the selection. This post explains how it now restricts the operation to the selected lines, why the selection is expanded to whole lines first, and how five unit tests pin down both the resulting text and the selection.
 
-//@+node:swot.20261231005800.3: *3* The problem
-//@@language asciidoc
+== The problem
 The old implementation ignored the selection entirely:
 
 [source,python]
@@ -34,8 +27,7 @@ The docstring described only the no-selection case (*Select all lines if there i
 * Selecting a few lines and running the command removed blank lines from the *whole* body.
 * Because the command is reachable through a temporary keyboard mode (`Shift-B` inside quick-command mode), `event.w` could point at the minibuffer instead of the body pane, so the old code would process *the minibuffer's* text.
 
-//@+node:swot.20261231005800.4: *3* The specification
-//@@language asciidoc
+== The specification
 The desired behavior reads like this:
 
 [cols="1,3",options="header"]
@@ -59,10 +51,10 @@ Three user-visible rules, but only *two* implementation rules are needed:
 
 "Select all" is rule 2 with a selection that covers the whole text, so it produces the same region as rule 1 and needs no special case.
 
-//@+node:swot.20261231005800.5: *3* Key design decisions
-//@@language asciidoc
-//@+node:swot.20261231005800.6: *4* Expand the selection to whole lines
-//@@language asciidoc
+== Key design decisions
+
+
+=== Expand the selection to whole lines
 Deleting blank lines is a *line-level* operation, but a selection is a *character-level* range: it can start in the middle of a line and end in the middle of another. Replacing the raw selection is dangerous. Consider `A\n\nB\n` with only the two newlines at indices 1 and 2 selected — the first ends the `A` line, the second is the blank line:
 
 [source,text]
@@ -106,12 +98,11 @@ def getLine(s: str, i: int) -> tuple[int, int]:
 <2> Scan right for the next newline; the line ends just after it — a newline belongs to the line it ends.
 
 `sort-lines` (`editCommands.py:4017`) uses the same two `g.getLine` calls, so expanding a selection this way is an existing Leo convention.
-//@+node:swot.20261231005800.7: *4* Operate on the body pane, not on event.w
-//@@language asciidoc
+
+=== Operate on the body pane, not on event.w
 `event.w` answers "which widget had focus", not "which widget should the command modify". For body-text commands the answer must always be `c.frame.body.wrapper`. The sibling commands (`add-space-to-lines`, `sort-lines`) already do this, so `remove-blank-lines` now does too. The guard also changed from `if not w:` (rejects only `None`) to `if not g.isTextWrapper(w):` (checks that `w` is a text widget wrapper before calling text methods on it).
 
-//@+node:swot.20261231005800.8: *4* One undo unit — or nothing at all
-//@@language asciidoc
+=== One undo unit — or nothing at all
 All editing happens inside a single undoer context, so Ctrl-Z restores everything in one step:
 
 [source,python]
@@ -124,16 +115,14 @@ with u.change_node(p, 'remove-blank-lines'):
 
 And when the region contains no blank lines at all, the command returns *before* entering the context: no text change, no selection change, no undo record.
 
-//@+node:swot.20261231005800.9: *4* Restore the scene
-//@@language asciidoc
+=== Restore the scene
 After editing, the command puts everything back where the user expects it:
 
 * The selection becomes `(i, i + len(result))` — the region *after* processing. The old end `j` is stale, because deleted blank lines shift every following index.
 * The scroll position, captured before any edit, is restored afterward. Qt tends to scroll the widget to keep the cursor visible; canceling that scroll keeps the user's view rock steady.
 * `p.v.b = w.getAllText()` syncs the Qt widget back into Leo's data model, so undo, save, and redraw all read the updated text.
 
-//@+node:swot.20261231005800.10: *3* The implementation
-//@@language asciidoc
+== The implementation
 The complete new command:
 
 [source,python]
@@ -199,8 +188,8 @@ flowchart TD
     F -- yes --> H[Delete region and insert result]
     H --> I[Set selection and restore scroll]
 ....
-//@+node:swot.20261231005800.11: *3* A worked example
-//@@language asciidoc
+
+== A worked example
 Take the node body used by the unit tests. Here · stands for one space and ↵ for the newline at the end of each line:
 
 [cols="1,1,2",options="header"]
@@ -230,8 +219,8 @@ Select from the start of line 3 to the start of line 6 (`"3.0" -> "6.0"`, indice
 The region `s[12:46]` now covers lines 3–6 *in full*, including the trailing newline of the blank line. Filtering drops exactly one line; the result (33 characters) is spliced back at index 12. The second blank line — outside the selection — is untouched, and no lines are glued together. The post-command selection is `(12, 45)`, rendered as `"3.0" -> "6.0"`.
 
 The mid-line case works the same way. Selecting `"1.4" -> "3.2"` covers `"t line\n\nli"` — starting and ending inside a line. The blank line is removed while the surrounding text stays intact: `"firs"` rejoins `"t line\n"` and `"li"` rejoins `"ne 1\n"`.
-//@+node:swot.20261231005800.12: *3* Testing it
-//@@language asciidoc
+
+== Testing it
 All five tests start from the same 8-line body shown above, and each asserts both the resulting *text* and the resulting *selection*:
 
 [cols="3,1,1,3",options="header"]
@@ -254,7 +243,5 @@ python -m pytest leo/unittests/commands/test_editCommands.py -k remove_blank_lin
 
 All 5 targeted tests pass, and the full `test_editCommands.py` suite (177 tests) stays green.
 
-One practical lesson from writing these tests: the expected *selection ranges* are the hardest values to get right. Row/col arithmetic (1-based rows, 0-based indices, half-open slices) is exactly the kind of mental math that silently produces wrong expectations — twice during this work a "failing" test was actually a hand-computed expectation error. Computing the expected indices with a five-line script before writing the test is cheaper than debugging a passing implementation.
+The expected text is easy to check by eye. The expected selection is not: Leo numbers rows from 1, Python numbers characters from 0, and slices stop before the end index.
 
-//@-others
-//@-leo

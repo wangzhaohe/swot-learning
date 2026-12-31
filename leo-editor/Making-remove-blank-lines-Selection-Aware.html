@@ -766,7 +766,7 @@ pre.pygments .tok-il { color: #666666 } /* Literal.Number.Integer.Long */
 </ol>
 </div>
 <div class="paragraph">
-<p>"Select all" is just rule 2 with a selection that happens to cover the text, so it needs no special case. Both paths converge on the same region, which is the nicest property of the final design.</p>
+<p>"Select all" is rule 2 with a selection that covers the whole text, so it produces the same region as rule 1 and needs no special case.</p>
 </div>
 </div>
 </div>
@@ -776,15 +776,54 @@ pre.pygments .tok-il { color: #666666 } /* Literal.Number.Integer.Long */
 <div class="sect2">
 <h3 id="_expand_the_selection_to_whole_lines">Expand the selection to whole lines</h3>
 <div class="paragraph">
-<p>Deleting blank lines is a <strong>line-level</strong> operation, but a selection is a <strong>character-level</strong> range: it can start in the middle of a line and end in the middle of another. Replacing the raw selection is dangerous. Consider <code>A\n\nB\n</code> with exactly the two newlines between <code>A</code> and <code>B</code> selected:</p>
+<p>Deleting blank lines is a <strong>line-level</strong> operation, but a selection is a <strong>character-level</strong> range: it can start in the middle of a line and end in the middle of another. Replacing the raw selection is dangerous. Consider <code>A\n\nB\n</code> with only the two newlines at indices 1 and 2 selected — the first ends the <code>A</code> line, the second is the blank line:</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="pygments highlight"><code data-lang="text"><span></span>A↵↵B</code></pre>
+<pre class="pygments highlight"><code data-lang="text"><span></span>body:         A↵↵B↵
+selection:     ^^      (indices 1..3)
+delete raw:   AB↵      (A and B glued into one line)
+expand first: A↵B↵     (expected)</code></pre>
 </div>
 </div>
 <div class="paragraph">
-<p>Deleting the selected region yields <code>AB</code> — two lines glued into one. Expanding the region so it covers whole lines first yields the expected <code>A\nB\n</code>.</p>
+<p>Deleting the selected region directly yields <code>AB\n</code>; expanding the region to whole lines first yields the expected <code>A\nB\n</code>.</p>
+</div>
+<div class="paragraph">
+<p>With whole-line expansion, that same selection <code>[1, 3)</code> is widened to <code>[0, 5)</code> — all three lines:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 20%;">
+<col style="width: 20%;">
+<col style="width: 20%;">
+<col style="width: 40%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Call</th>
+<th class="tableblock halign-left valign-top">Returns</th>
+<th class="tableblock halign-left valign-top">Taken</th>
+<th class="tableblock halign-left valign-top">Line</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>g.getLine(s, 1)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>(0, 2)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>i = 0</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>A\n</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>g.getLine(s, 3)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>(3, 5)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>j = 5</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>B\n</code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Each call supplies only one boundary: the start from <code>sel1</code>, the end from <code>sel2</code>. The end must be the line end of <code>sel2</code> (<code>5</code>), not its line start (<code>3</code>), so the region covers the <code>B</code> line rather than stopping before it. In this example stopping at <code>3</code> still happens to give <code>A\nB\n</code>, because the <code>B</code> line has no blank line to remove; the difference matters when <code>sel2</code> falls on a blank line, which would then be left outside the region and never deleted. <code>g.splitLines(s[0:5])</code> yields <code>["A\n", "\n", "B\n"]</code>; dropping the blank line leaves <code>["A\n", "B\n"]</code>, which joins back to <code>A\nB\n</code>.</p>
 </div>
 <div class="paragraph">
 <p>Leo already has a canonical way to do this expansion. <code>g.getLine(s, i)</code> returns the <code>(start, end)</code> range of the line containing index <code>i</code>:</p>
@@ -815,13 +854,13 @@ pre.pygments .tok-il { color: #666666 } /* Literal.Number.Integer.Long */
 </table>
 </div>
 <div class="paragraph">
-<p>The ranges are half-open Python slices (<code>s[i:j]</code>), and adjacent lines share their boundary, so slicing lines and joining them back together can never lose or duplicate a character. <strong>sort-lines</strong> already used exactly this pattern (<code>editCommands.py:4011</code>), so the redesign simply follows the in-repo precedent instead of inventing index arithmetic.</p>
+<p><code>sort-lines</code> (<code>editCommands.py:4017</code>) uses the same two <code>g.getLine</code> calls, so expanding a selection this way is an existing Leo convention.</p>
 </div>
 </div>
 <div class="sect2">
 <h3 id="_operate_on_the_body_pane_not_on_event_w">Operate on the body pane, not on event.w</h3>
 <div class="paragraph">
-<p><code>event.w</code> answers "which widget had focus", not "which widget should the command modify". For body-text commands the answer must always be <code>c.frame.body.wrapper</code>. The sibling commands (<code>add-space-to-lines</code>, <code>sort-lines</code>) already do this, so <code>remove-blank-lines</code> now does too. As a bonus, the guard changed from <code>if not w:</code> to <code>if not g.isTextWrapper(w):</code> — existence is not the right question; "is this a text wrapper at all" is.</p>
+<p><code>event.w</code> answers "which widget had focus", not "which widget should the command modify". For body-text commands the answer must always be <code>c.frame.body.wrapper</code>. The sibling commands (<code>add-space-to-lines</code>, <code>sort-lines</code>) already do this, so <code>remove-blank-lines</code> now does too. The guard also changed from <code>if not w:</code> (rejects only <code>None</code>) to <code>if not g.isTextWrapper(w):</code> (checks that <code>w</code> is a text widget wrapper before calling text methods on it).</p>
 </div>
 </div>
 <div class="sect2">
@@ -838,7 +877,7 @@ pre.pygments .tok-il { color: #666666 } /* Literal.Number.Integer.Long */
 </div>
 </div>
 <div class="paragraph">
-<p>And when the region contains no blank lines at all, the command returns <strong>before</strong> entering the context: no text change, no selection change, no undo record. Small commands feel professional because of details like these.</p>
+<p>And when the region contains no blank lines at all, the command returns <strong>before</strong> entering the context: no text change, no selection change, no undo record.</p>
 </div>
 </div>
 <div class="sect2">
@@ -852,10 +891,10 @@ pre.pygments .tok-il { color: #666666 } /* Literal.Number.Integer.Long */
 <p>The selection becomes <code>(i, i + len(result))</code> — the region <strong>after</strong> processing. The old end <code>j</code> is stale, because deleted blank lines shift every following index.</p>
 </li>
 <li>
-<p>The scroll position, captured before any edit, is restored afterward. Qt tends to scroll the widget to keep the cursor visible; undoing that keeps the user&#8217;s view rock steady.</p>
+<p>The scroll position, captured before any edit, is restored afterward. Qt tends to scroll the widget to keep the cursor visible; canceling that scroll keeps the user&#8217;s view rock steady.</p>
 </li>
 <li>
-<p><code>p.v.b = w.getAllText()</code> syncs the Qt widget back into Leo&#8217;s data model, so undo, save, and redraw all agree.</p>
+<p><code>p.v.b = w.getAllText()</code> syncs the Qt widget back into Leo&#8217;s data model, so undo, save, and redraw all read the updated text.</p>
 </li>
 </ul>
 </div>
@@ -914,7 +953,7 @@ pre.pygments .tok-il { color: #666666 } /* Literal.Number.Integer.Long */
 <table>
 <tr>
 <td><i class="conum" data-value="1"></i><b>1</b></td>
-<td>Always the body pane, like every sibling command.</td>
+<td>Always the body pane, not <code>event.w</code> (as in <code>add-space-to-lines</code> and <code>sort-lines</code>).</td>
 </tr>
 <tr>
 <td><i class="conum" data-value="2"></i><b>2</b></td>
@@ -922,7 +961,7 @@ pre.pygments .tok-il { color: #666666 } /* Literal.Number.Integer.Long */
 </tr>
 <tr>
 <td><i class="conum" data-value="3"></i><b>3</b></td>
-<td><code>junk</code> is the half of each tuple we do not need: the start point contributes its line start, the end point contributes its line end.</td>
+<td><code>g.getLine</code> returns <code>(line_start, line_end)</code>. The first call keeps <code>line_start</code> as <code>i</code>; the second keeps <code>line_end</code> as <code>j</code>. <code>junk</code> receives the unused value in each call.</td>
 </tr>
 <tr>
 <td><i class="conum" data-value="4"></i><b>4</b></td>
@@ -939,7 +978,7 @@ pre.pygments .tok-il { color: #666666 } /* Literal.Number.Integer.Long */
 </div>
 <div class="imageblock">
 <div class="content">
-<img src="img/mermaid-2026-12-31-065218.svg" alt="mermaid 2026 12 31 065218" width="356" height="1067">
+<img src="img/mermaid-2026-12-31-065218.svg" alt="mermaid 2026 12 31 065218" width="356" height="1088">
 </div>
 </div>
 </div>
@@ -948,7 +987,7 @@ pre.pygments .tok-il { color: #666666 } /* Literal.Number.Integer.Long */
 <h2 id="_a_worked_example">A worked example</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Take the node body used by the unit tests:</p>
+<p>Take the node body used by the unit tests. Here · stands for one space and ↵ for the newline at the end of each line:</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
@@ -967,42 +1006,42 @@ pre.pygments .tok-il { color: #666666 } /* Literal.Number.Integer.Long */
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">1</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">first line</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">first line↵</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">2</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">11</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>(blank)</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">↵</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">3</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">12</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">line 1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">line 1↵</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">4</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">19</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">`    line a`</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">····line a↵</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">5</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">30</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">`        line b`</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">········line b↵</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">6</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">45</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>(blank)</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">↵</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">7</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">46</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">line c</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">line c↵</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">8</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">53</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">last line</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">last line↵</p></td>
 </tr>
 </tbody>
 </table>
@@ -1029,11 +1068,6 @@ pre.pygments .tok-il { color: #666666 } /* Literal.Number.Integer.Long */
 <td class="tableblock halign-left valign-top"><p class="tableblock">the line start → <code>i = 12</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>g.getLine(s, 12)</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>(12, 19)</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">the line start → <code>i = 12</code></p></td>
-</tr>
-<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>g.getLine(s, 45)</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>(45, 46)</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">the line end (past the newline) → <code>j = 46</code></p></td>
@@ -1041,10 +1075,10 @@ pre.pygments .tok-il { color: #666666 } /* Literal.Number.Integer.Long */
 </tbody>
 </table>
 <div class="paragraph">
-<p>The region <code>s[12:46]</code> now covers lines 3–6 <strong>in full</strong>, including the trailing newline of the blank line. Filtering drops exactly one line; the result (33 characters) is spliced back at index 12. The second blank line — outside the selection — is untouched, and no lines are glued together. The post-command selection is <code>(12, 45)</code>, rendered as <code>"3.0" &#8594; "6.0"</code>: the processed region, ready for inspection.</p>
+<p>The region <code>s[12:46]</code> now covers lines 3–6 <strong>in full</strong>, including the trailing newline of the blank line. Filtering drops exactly one line; the result (33 characters) is spliced back at index 12. The second blank line — outside the selection — is untouched, and no lines are glued together. The post-command selection is <code>(12, 45)</code>, rendered as <code>"3.0" &#8594; "6.0"</code>.</p>
 </div>
 <div class="paragraph">
-<p>The mid-line case works the same way. Selecting <code>"1.4" &#8594; "3.2"</code> (a range that starts inside <code>first line</code>) expands to lines 1–3, removes the first blank line only, and the trailing half of line 3 survives — because the region was extended to a line boundary before any deletion.</p>
+<p>The mid-line case works the same way. Selecting <code>"1.4" &#8594; "3.2"</code> covers <code>"t line\n\nli"</code> — starting and ending inside a line. The blank line is removed while the surrounding text stays intact: <code>"firs"</code> rejoins <code>"t line\n"</code> and <code>"li"</code> rejoins <code>"ne 1\n"</code>.</p>
 </div>
 </div>
 </div>
@@ -1052,7 +1086,7 @@ pre.pygments .tok-il { color: #666666 } /* Literal.Number.Integer.Long */
 <h2 id="_testing_it">Testing it</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Each test asserts both the resulting <strong>text</strong> and the resulting <strong>selection</strong>, which makes the tests a compact behavioral specification:</p>
+<p>All five tests start from the same 8-line body shown above, and each asserts both the resulting <strong>text</strong> and the resulting <strong>selection</strong>:</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
@@ -1086,7 +1120,7 @@ pre.pygments .tok-il { color: #666666 } /* Literal.Number.Integer.Long */
 <td class="tableblock halign-left valign-top"><p class="tableblock">test_remove_blank_lines_partial_selection</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">3.0 → 6.0</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">3.0 → 6.0</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Blank lines outside the selection survive</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Blank line in region dropped; line 2 outside survives</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">test_remove_blank_lines_partial_mid_line</p></td>
@@ -1098,36 +1132,39 @@ pre.pygments .tok-il { color: #666666 } /* Literal.Number.Integer.Long */
 <td class="tableblock halign-left valign-top"><p class="tableblock">test_remove_blank_lines_no_change</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">3.0 → 4.0</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">3.0 → 4.0</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Early return leaves text and selection alone</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">No blank line in region: early return, text unchanged</p></td>
 </tr>
 </tbody>
 </table>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="⚡"></i>
+</td>
+<td class="content">
+In Leo&#8217;s row.column coordinates, the position after the final newline belongs to the next row: 9.0 is the end of the 8-line body (equivalent to end), and 7.0 is the end after two blank lines are removed.
+</td>
+</tr>
+</table>
+</div>
 <div class="listingblock">
 <div class="content">
 <pre class="pygments highlight"><code data-lang="console"><span></span><span class="tok-go">python -m pytest leo/unittests/commands/test_editCommands.py -k remove_blank_lines</span></code></pre>
 </div>
 </div>
-<div class="admonitionblock note">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-note" title="❕"></i>
-</td>
-<td class="content">
-all 5 targeted tests pass, and the full <code>test_editCommands.py</code> suite (177 tests) stays green.
-</td>
-</tr>
-</table>
+<div class="paragraph">
+<p>All 5 targeted tests pass, and the full <code>test_editCommands.py</code> suite (177 tests) stays green.</p>
 </div>
 <div class="paragraph">
-<p>One practical lesson from writing these tests: the expected <strong>selection ranges</strong> are the hardest values to get right. Row/col arithmetic (1-based rows, 0-based indices, half-open slices) is exactly the kind of mental math that silently produces wrong expectations — twice during this work a "failing" test was actually a hand-computed expectation error. Computing the expected indices with a five-line script before writing the test is cheaper than debugging a passing implementation.</p>
+<p>The expected text is easy to check by eye. The expected selection is not: Leo numbers rows from 1, Python numbers characters from 0, and slices stop before the end index.</p>
 </div>
 </div>
 </div>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-31 07:52:46
+Last updated 2026-12-31 18:22:43
 </div>
 </div>
 <script type="text/x-mathjax-config">
