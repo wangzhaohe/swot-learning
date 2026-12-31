@@ -240,17 +240,19 @@ All five tests start from the same 8-line body shown above, and each asserts bot
 
 | test_remove_blank_lines | 1.0 → 9.0 | 1.0 → 7.0 | Select all behaves like whole body
 | test_remove_blank_lines_no_selection | (empty) | 1.0 → 7.0 | Rule 1: no selection
-| test_remove_blank_lines_partial_selection | 3.0 → 6.0 | 3.0 → 6.0 | Blank lines outside the selection survive
+| test_remove_blank_lines_partial_selection | 3.0 → 6.0 | 3.0 → 6.0 | Blank line in region dropped; line 2 outside survives
 | test_remove_blank_lines_partial_mid_line | 1.4 → 3.2 | 1.0 → 3.0 | Mid-line selections expand; no `AB` gluing
-| test_remove_blank_lines_no_change | 3.0 → 4.0 | 3.0 → 4.0 | Early return leaves text and selection alone
+| test_remove_blank_lines_no_change | 3.0 → 4.0 | 3.0 → 4.0 | No blank line in region: early return, text unchanged
 |===
+
+TIP: In Leo's row.column coordinates, the position after the final newline belongs to the next row: 9.0 is the end of the 8-line body (equivalent to end), and 7.0 is the end after two blank lines are removed.
 
 [source,console]
 ----
 python -m pytest leo/unittests/commands/test_editCommands.py -k remove_blank_lines
 ----
 
-NOTE: all 5 targeted tests pass, and the full `test_editCommands.py` suite (177 tests) stays green.
+All 5 targeted tests pass, and the full `test_editCommands.py` suite (177 tests) stays green.
 
 One practical lesson from writing these tests: the expected *selection ranges* are the hardest values to get right. Row/col arithmetic (1-based rows, 0-based indices, half-open slices) is exactly the kind of mental math that silently produces wrong expectations — twice during this work a "failing" test was actually a hand-computed expectation error. Computing the expected indices with a five-line script before writing the test is cheaper than debugging a passing implementation.
 
