@@ -63,7 +63,7 @@ Three user-visible rules, but only *two* implementation rules are needed:
 //@@language asciidoc
 //@+node:swot.20261231005800.6: *4* Expand the selection to whole lines
 //@@language asciidoc
-Deleting blank lines is a *line-level* operation, but a selection is a *character-level* range: it can start in the middle of a line and end in the middle of another. Replacing the raw selection is dangerous. Consider `A\n\nB\n` with only the two newlines at indices 1 and 2 selected — the first ends `A`'s line, the second is the blank line:
+Deleting blank lines is a *line-level* operation, but a selection is a *character-level* range: it can start in the middle of a line and end in the middle of another. Replacing the raw selection is dangerous. Consider `A\n\nB\n` with only the two newlines at indices 1 and 2 selected — the first ends the `A` line, the second is the blank line:
 
 [source,text]
 ----
@@ -74,6 +74,18 @@ expand first: A↵B↵     (expected)
 ----
 
 Deleting the selected region directly yields `AB\n`; expanding the region to whole lines first yields the expected `A\nB\n`.
+
+With whole-line expansion, that same selection `[1, 3)` is widened to `[0, 5)` — all three lines:
+
+[cols="1,1,1,2",options="header"]
+|===
+| Call | Returns | Taken | Line
+
+| `g.getLine(s, 1)` | `(0, 2)` | `i = 0` | `A\n`
+| `g.getLine(s, 3)` | `(3, 5)` | `j = 5` | `B\n`
+|===
+
+Each call supplies only one boundary: the start from `sel1`, the end from `sel2`. The end must be the line end of `sel2` (`5`), not its line start (`3`), so the region covers the `B` line rather than stopping before it. In this example stopping at `3` still happens to give `A\nB\n`, because the `B` line has no blank line to remove; the difference matters when `sel2` falls on a blank line, which would then be left outside the region and never deleted. `g.splitLines(s[0:5])` yields `["A\n", "\n", "B\n"]`; dropping the blank line leaves `["A\n", "B\n"]`, which joins back to `A\nB\n`.
 
 Leo already has a canonical way to do this expansion. `g.getLine(s, i)` returns the `(start, end)` range of the line containing index `i`:
 
@@ -93,7 +105,7 @@ def getLine(s: str, i: int) -> tuple[int, int]:
 <1> Scan left for the nearest newline; the line starts just after it.
 <2> Scan right for the next newline; the line ends just after it — a newline belongs to the line it ends.
 
-The ranges are half-open Python slices (`s[i:j]`), and adjacent lines share their boundary, so slicing lines and joining them back together can never lose or duplicate a character. *sort-lines* already used exactly this pattern (`editCommands.py:4011`), so the redesign simply follows the in-repo precedent instead of inventing index arithmetic.
+`sort-lines` (`editCommands.py:4017`) uses the same two `g.getLine` calls, so expanding a selection this way is an existing Leo convention.
 //@+node:swot.20261231005800.7: *4* Operate on the body pane, not on event.w
 //@@language asciidoc
 `event.w` answers "which widget had focus", not "which widget should the command modify". For body-text commands the answer must always be `c.frame.body.wrapper`. The sibling commands (`add-space-to-lines`, `sort-lines`) already do this, so `remove-blank-lines` now does too. As a bonus, the guard changed from `if not w:` to `if not g.isTextWrapper(w):` — existence is not the right question; "is this a text wrapper at all" is.
