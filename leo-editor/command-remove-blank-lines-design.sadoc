@@ -1,0 +1,245 @@
+//@+leo-ver=5-thin
+//@+node:swot.20261231005800.1: * @file command-remove-blank-lines-design.sadoc
+//@@language asciidoc
+//@@tabwidth -4
+//@+others
+//@+node:swot.20261231005800.2: ** @adoc command-remove-blank-lines-design.adoc
+= Making `remove-blank-lines` Selection-Aware
+
+In Leo, the `remove-blank-lines` command deletes every line containing nothing but whitespace. Previously it always processed the whole body, regardless of the selection. This post explains how it now restricts the operation to the selected lines, why the selection is expanded to whole lines first, and how five unit tests pin down both the resulting text and the selection.
+
+//@+node:swot.20261231005800.3: *3* The problem
+//@@language asciidoc
+The old implementation ignored the selection entirely:
+
+[source,python]
+----
+@cmd('remove-blank-lines')
+def removeBlankLines(self, event: LeoKeyEvent | None = None) -> None:
+    ...
+    w = event.w if event else c.frame.body.wrapper   # <1>
+    ...
+    lines = g.splitLines(w.getAllText())             # <2>
+    ...
+    p.v.b = result
+    w.setAllText(result)                             # <3>
+----
+
+<1> The target widget is "whatever had focus when the command fired".
+<2> Always the whole body text — the selection is never consulted.
+<3> Replaces the entire body, wiping out any selection.
+
+The docstring described only the no-selection case (*Select all lines if there is no existing selection*), and the code matched it. Two separate issues remained:
+
+* Selecting a few lines and running the command removed blank lines from the *whole* body.
+* Because the command is reachable through a temporary keyboard mode (`Shift-B` inside quick-command mode), `event.w` could point at the minibuffer instead of the body pane, so the old code would process *the minibuffer's* text.
+
+//@+node:swot.20261231005800.4: *3* The specification
+//@@language asciidoc
+The desired behavior reads like this:
+
+[cols="1,3",options="header"]
+|===
+| Context | Expected behavior
+
+| No selection
+| Remove blank lines from the entire body.
+
+| Select all
+| Same as above.
+
+| Partial selection
+| Remove blank lines only within the selected lines.
+|===
+
+Three user-visible rules, but only *two* implementation rules are needed:
+
+. No selection: the region is the whole text.
+. A selection exists: the region is the selection — expanded to whole lines (see below).
+
+"Select all" is just rule 2 with a selection that happens to cover the text, so it needs no special case. Both paths converge on the same region, which is the nicest property of the final design.
+
+//@+node:swot.20261231005800.5: *3* Key design decisions
+//@@language asciidoc
+//@+node:swot.20261231005800.6: *4* Expand the selection to whole lines
+//@@language asciidoc
+Deleting blank lines is a *line-level* operation, but a selection is a *character-level* range: it can start in the middle of a line and end in the middle of another. Replacing the raw selection is dangerous. Consider `A\n\nB\n` with exactly the two newlines between `A` and `B` selected:
+
+[source,text]
+----
+A↵↵B
+----
+
+Deleting the selected region yields `AB` — two lines glued into one. Expanding the region so it covers whole lines first yields the expected `A\nB\n`.
+
+Leo already has a canonical way to do this expansion. `g.getLine(s, i)` returns the `(start, end)` range of the line containing index `i`:
+
+[source,python]
+----
+def getLine(s: str, i: int) -> tuple[int, int]:
+    """Return i,j such that s[i:j] is the line surrounding s[i]."""
+    ...
+    # A newline *ends* the line, so look to the left of a newline.
+    j = s.rfind('\n', 0, i)   # <1>
+    ...
+    k = s.find('\n', i)       # <2>
+    ...
+    return j, k
+----
+
+<1> Scan left for the nearest newline; the line starts just after it.
+<2> Scan right for the next newline; the line ends just after it — a newline belongs to the line it ends.
+
+The ranges are half-open Python slices (`s[i:j]`), and adjacent lines share their boundary, so slicing lines and joining them back together can never lose or duplicate a character. *sort-lines* already used exactly this pattern (`editCommands.py:4011`), so the redesign simply follows the in-repo precedent instead of inventing index arithmetic.
+//@+node:swot.20261231005800.7: *4* Operate on the body pane, not on event.w
+//@@language asciidoc
+`event.w` answers "which widget had focus", not "which widget should the command modify". For body-text commands the answer must always be `c.frame.body.wrapper`. The sibling commands (`add-space-to-lines`, `sort-lines`) already do this, so `remove-blank-lines` now does too. As a bonus, the guard changed from `if not w:` to `if not g.isTextWrapper(w):` — existence is not the right question; "is this a text wrapper at all" is.
+
+//@+node:swot.20261231005800.8: *4* One undo unit — or nothing at all
+//@@language asciidoc
+All editing happens inside a single undoer context, so Ctrl-Z restores everything in one step:
+
+[source,python]
+----
+with u.change_node(p, 'remove-blank-lines'):
+    w.delete(i, j)
+    w.insert(i, result)
+    ...
+----
+
+And when the region contains no blank lines at all, the command returns *before* entering the context: no text change, no selection change, no undo record. Small commands feel professional because of details like these.
+
+//@+node:swot.20261231005800.9: *4* Restore the scene
+//@@language asciidoc
+After editing, the command puts everything back where the user expects it:
+
+* The selection becomes `(i, i + len(result))` — the region *after* processing. The old end `j` is stale, because deleted blank lines shift every following index.
+* The scroll position, captured before any edit, is restored afterward. Qt tends to scroll the widget to keep the cursor visible; undoing that keeps the user's view rock steady.
+* `p.v.b = w.getAllText()` syncs the Qt widget back into Leo's data model, so undo, save, and redraw all agree.
+
+//@+node:swot.20261231005800.10: *3* The implementation
+//@@language asciidoc
+The complete new command:
+
+[source,python]
+----
+@cmd('remove-blank-lines')
+def removeBlankLines(self, event: LeoKeyEvent | None = None) -> None:
+    """
+    Remove lines containing nothing but whitespace.
+
+    Remove blank lines from the selected lines, or from the
+    entire body text if there is no selection.
+    """
+    c = self.c
+    p = c.p
+    u = c.undoer
+    w = c.frame.body.wrapper                       # <1>
+    if not g.isTextWrapper(w):  # pragma: no cover
+        return
+
+    # Initial data.
+    oldYview = w.getYScrollPosition()              # <2>
+    s = w.getAllText()
+    # Expand the selection to full lines, as sort-lines does.
+    if w.hasSelection():
+        sel1, sel2 = w.getSelectionRange()
+        i, junk = g.getLine(s, sel1)               # <3>
+        junk, j = g.getLine(s, sel2)
+    else:
+        i, j = 0, len(s)
+    lines = g.splitLines(s[i:j])
+    # Calculate the result.
+    result_list = [z for z in lines if z.strip()]
+    if len(result_list) == len(lines):
+        return                                     # <4>
+    # Set p.b and w's text.
+    result = ''.join(result_list)
+    with u.change_node(p, 'remove-blank-lines'):   # <5>
+        w.delete(i, j)
+        w.insert(i, result)
+        p.v.b = w.getAllText()
+        w.setSelectionRange(i, i + len(result), insert=i + len(result))
+        w.setYScrollPosition(oldYview)
+----
+
+<1> Always the body pane, like every sibling command.
+<2> Remember the scroll position before Qt can move it.
+<3> `junk` is the half of each tuple we do not need: the start point contributes its line start, the end point contributes its line end.
+<4> Early exit: nothing to do, and no undo record.
+<5> Everything inside this block is one undoable step.
+
+The whole flow in one picture:
+
+[mermaid, target=img/mermaid-2026-12-31-065218, format=svg]
+....
+flowchart TD
+    A[Get body text s] --> B{hasSelection}
+    B -- yes --> C[Expand selection to whole lines]
+    B -- no --> D[Region is the whole text]
+    C --> E[Keep lines with visible text]
+    D --> E
+    E --> F{Blank lines found}
+    F -- no --> G[Return untouched]
+    F -- yes --> H[Delete region and insert result]
+    H --> I[Set selection and restore scroll]
+....
+//@+node:swot.20261231005800.11: *3* A worked example
+//@@language asciidoc
+Take the node body used by the unit tests:
+
+[cols="1,1,2",options="header"]
+|===
+| Line | Starts at | Content
+
+| 1 | 0 | first line
+| 2 | 11 | *(blank)*
+| 3 | 12 | line 1
+| 4 | 19 | `    line a`
+| 5 | 30 | `        line b`
+| 6 | 45 | *(blank)*
+| 7 | 46 | line c
+| 8 | 53 | last line
+|===
+
+Select from the start of line 3 to the start of line 6 (`"3.0" -> "6.0"`, indices `[12, 45)`). The expansion:
+
+[cols="2,1,2",options="header"]
+|===
+| Call | Returns | What we keep
+
+| `g.getLine(s, 12)` | `(12, 19)` | the line start → `i = 12`
+| `g.getLine(s, 12)` | `(12, 19)` | the line start → `i = 12`
+| `g.getLine(s, 45)` | `(45, 46)` | the line end (past the newline) → `j = 46`
+|===
+
+The region `s[12:46]` now covers lines 3–6 *in full*, including the trailing newline of the blank line. Filtering drops exactly one line; the result (33 characters) is spliced back at index 12. The second blank line — outside the selection — is untouched, and no lines are glued together. The post-command selection is `(12, 45)`, rendered as `"3.0" -> "6.0"`: the processed region, ready for inspection.
+
+The mid-line case works the same way. Selecting `"1.4" -> "3.2"` (a range that starts inside `first line`) expands to lines 1–3, removes the first blank line only, and the trailing half of line 3 survives — because the region was extended to a line boundary before any deletion.
+
+//@+node:swot.20261231005800.12: *3* Testing it
+//@@language asciidoc
+Each test asserts both the resulting *text* and the resulting *selection*, which makes the tests a compact behavioral specification:
+
+[cols="3,1,1,3",options="header"]
+|===
+| Test | before_sel | after_sel | Pins down
+
+| test_remove_blank_lines | 1.0 → 9.0 | 1.0 → 7.0 | Select all behaves like whole body
+| test_remove_blank_lines_no_selection | (empty) | 1.0 → 7.0 | Rule 1: no selection
+| test_remove_blank_lines_partial_selection | 3.0 → 6.0 | 3.0 → 6.0 | Blank lines outside the selection survive
+| test_remove_blank_lines_partial_mid_line | 1.4 → 3.2 | 1.0 → 3.0 | Mid-line selections expand; no `AB` gluing
+| test_remove_blank_lines_no_change | 3.0 → 4.0 | 3.0 → 4.0 | Early return leaves text and selection alone
+|===
+
+[source,console]
+----
+python -m pytest leo/unittests/commands/test_editCommands.py -k remove_blank_lines
+----
+
+NOTE: all 5 targeted tests pass, and the full `test_editCommands.py` suite (177 tests) stays green.
+
+One practical lesson from writing these tests: the expected *selection ranges* are the hardest values to get right. Row/col arithmetic (1-based rows, 0-based indices, half-open slices) is exactly the kind of mental math that silently produces wrong expectations — twice during this work a "failing" test was actually a hand-computed expectation error. Computing the expected indices with a five-line script before writing the test is cheaper than debugging a passing implementation.
+
+//@-others
+//@-leo
