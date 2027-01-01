@@ -3157,14 +3157,17 @@ add_blank_lines(c, g)
 # qt_frame.py:2662），不与 Leo 自身的 Log 输出混淆
 # AsciiDoc 模式：无选区且正文含 [source,python] 围栏时，只抽取围栏内的
 # python 块按顺序拼接执行（.result、[source,ruby] 等其余部分均被跳过）
-import io, re, sys
+# 报错处理：linecache 注入使 traceback 显示源码行；报错后按行文本在
+# 节点正文中定位（getScript 的 dedent 使行号不一一对应）并高亮跳转
+import io, linecache, re, sys, traceback
 
 ns = getattr(g.app, '_repl_ns', None)
 if ns is None:
     ns = g.app._repl_ns = {'g': g}
 ns['c'], ns['p'] = c, c.p
 
-script = g.getScript(c, c.p, useSentinels=False)
+bp = c.p  # 报错跳转目标节点（脚本执行期间 c.p 可能被脚本改动）
+script = g.getScript(c, bp, useSentinels=False)
 
 # AsciiDoc 提取：选区优先（与 g.getScript 的选区判断一致）；
 # 无选区且命中 [source,python] 围栏时，只执行围栏内的代码
@@ -3177,13 +3180,22 @@ if not (w and w.hasSelection()):
     if blocks:
         script = '\n\n'.join(blocks)
 
+# 伪文件名（IPython 同款惯例）；linecache 注入后 traceback 显示源码行
+fname = f'&lt;ipython-exec: {bp.h}&gt;'
+linecache.cache.pop(fname, None)
+linecache.cache[fname] = (len(script), None, script.splitlines(True), fname)
+
 out, err = io.StringIO(), io.StringIO()
 old_out, old_err = sys.stdout, sys.stderr
 sys.stdout, sys.stderr = out, err
+fr_line = None  # 报错行文本（来自 traceback 本文件的最后一帧）
 try:
-    exec(compile(script, c.p.h, 'exec'), ns)
+    exec(compile(script, fname, 'exec'), ns)
 except Exception:
-    import traceback
+    frames = [fr for fr in traceback.extract_tb(sys.exc_info()[2])
+              if fr.filename == fname]
+    if frames:
+        fr_line = frames[-1].line
     traceback.print_exc(file=err)
 finally:
     sys.stdout, sys.stderr = old_out, old_err
@@ -3194,6 +3206,21 @@ if o:
 e = err.getvalue().rstrip('\n')
 if e:
     g.es_print(e, color='red', tabName='run')  # stderr：红色显示异常
+
+# 报错跳转：报错行文本在节点正文中匹配并整行高亮
+# 顺序参照 leoFind.py:3016-3021：最后设选区，之后不再触碰 body
+if fr_line:
+    key = fr_line.strip()
+    if key:
+        blines = bp.b.split('\n')
+        for j, s in enumerate(blines, 1):
+            if s.strip() == key:
+                off = sum(len(s2) + 1 for s2 in blines[:j - 1])
+                c.redraw()
+                c.bodyWantsFocusNow()
+                c.frame.body.wrapper.setSelectionRange(
+                    off, off + len(blines[j - 1]), insert=off)
+                break
 </t>
 <t tx="swot.20270101074704.1">@language python
 # 清空 ipython-exec 的持久命名空间与 run tab 历史输出，下次执行会自动重建
