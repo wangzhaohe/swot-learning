@@ -659,6 +659,7 @@ pre.pygments .tok-il { color: #666666 } /* Literal.Number.Integer.Long */
 <li><a href="#_the_implementation">The implementation</a></li>
 <li><a href="#_a_worked_example">A worked example</a></li>
 <li><a href="#_testing_it">Testing it</a></li>
+<li><a href="#_a_personal_add_on_add_blank_lines">A personal add-on: add-blank-lines</a></li>
 </ul>
 </div>
 </div>
@@ -1161,10 +1162,57 @@ In Leo&#8217;s row.column coordinates, the position after the final newline belo
 </div>
 </div>
 </div>
+<div class="sect1">
+<h2 id="_a_personal_add_on_add_blank_lines">A personal add-on: add-blank-lines</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The same skeleton also powers a personal command that is <strong>not</strong> part of Leo&#8217;s core: <code>add-blank-lines</code>, defined as an <code>@command</code> node in my <code>myLeoSettings.leo</code>. Leo registers each <code>@command</code> node as a minibuffer command and executes its body with <code>c</code> and <code>g</code> already defined.</p>
+</div>
+<div class="paragraph">
+<p>Its behavior mirrors <code>remove-blank-lines</code>:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Context</th>
+<th class="tableblock halign-left valign-top">Expected behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">No selection</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Insert a blank line after every line of the body.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Partial selection</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Insert a blank line after every selected line, expanded to whole lines first.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The implementation reuses everything from the previous sections: the body wrapper instead of <code>event.w</code>, the whole-line expansion with <code>g.getLine</code>, one undo unit, and the restored selection and scroll position. The only new logic is one line:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="pygments highlight"><code data-lang="python"><span></span><span class="tok-n">result</span> <span class="tok-o">=</span> <span class="tok-s1">&#39;&#39;</span><span class="tok-o">.</span><span class="tok-n">join</span><span class="tok-p">(</span><span class="tok-n">line</span> <span class="tok-o">+</span> <span class="tok-s1">&#39;</span><span class="tok-se">\n</span><span class="tok-s1">&#39;</span> <span class="tok-k">for</span> <span class="tok-n">line</span> <span class="tok-ow">in</span> <span class="tok-n">lines</span><span class="tok-p">)</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>g.splitLines</code> keeps the trailing newline of every line, so appending one more newline turns <code>A\nB\n</code> into <code>A\n\nB\n\n</code> — one blank line after each line. As a side effect the code also normalizes a final line that lacks a newline: <code>A\nB</code> becomes <code>A\n\nB\n</code>.</p>
+</div>
+<div class="paragraph">
+<p>The name follows Leo&#8217;s command prefixes. <code>insert-</code> commands act at a single point (the cursor), as in <code>insert-newline</code> and <code>insert-parentheses</code>; <code>add-</code> commands transform a batch of lines, as in <code>add-space-to-lines</code> and <code>add-tab-to-lines</code>. Inserting a blank line after each selected line is a batch transform, so the command is <code>add-blank-lines</code>.</p>
+</div>
+</div>
+</div>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-31 18:22:43
+Last updated 2027-01-02 00:00:13
 </div>
 </div>
 <script type="text/x-mathjax-config">
