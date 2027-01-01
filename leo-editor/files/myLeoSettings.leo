@@ -7,7 +7,6 @@
 <find_panel_settings/>
 <vnodes>
 <v t="swot.20181202012653.205"><vh>Settings README</vh></v>
-<v t="swot.20261231192146.1"><vh>@file add-blank-lines.py</vh></v>
 <v t="swot.20200908084141.1"><vh>Fonts</vh>
 <v t="swot.20200908084141.2"><vh>Basic Fonts (change these first)</vh>
 <v t="swot.20200908084141.3"><vh>@string font-family = Droid Sans Mono, DejaVu Sans Mono</vh></v>
