@@ -129,6 +129,9 @@
 <v t="swot.20261206085126.1"><vh>4. 后处理：还原为 AsciiDoc 的 stem 语法</vh></v>
 <v t="swot.20261206085108.1"><vh>5. 核心：将 3 个或以上的连续换行符压缩为标准的 2 个，消除多余空行</vh></v>
 </v>
+<v t="swot.20270101005843.1"><vh>@button ipython-exec @key=Shift-Ctrl-R</vh></v>
+<v t="swot.20270101083636.1"><vh>@@button ipython-exec @key=Shift-Ctrl-R -- old 2026-12-31</vh></v>
+<v t="swot.20270101074704.1"><vh>@button ipython-reset</vh></v>
 </v>
 <v t="swot.20181207204040.1"><vh>@commands</vh>
 <v t="swot.20261231192118.1"><vh>@command add-blank-lines</vh></v>
@@ -417,7 +420,7 @@ hoist = Ctrl-F12
 dehoist = Ctrl-F11
 
 vr3-toggle = Alt-0
-# ipython-exec = Shift-Ctrl-R
+#ipython-exec = Shift-Ctrl-R  # 已改用 @buttons 中的 @button ipython-exec @key=Shift-Ctrl-R
 
 edit-headline = Ctrl-e
 insert-child = Shift-Ctrl-i
@@ -3141,6 +3144,67 @@ def add_blank_lines(c, g):
         w.setYScrollPosition(oldYview)
 
 add_blank_lines(c, g)
+</t>
+<t tx="swot.20270101005843.1">@language python
+# 像旧 ipython-exec 一样执行当前节点代码，变量保留在 g.app._repl_ns
+# 输出先攒进 StringIO 再一次性 g.es_print，避免 LeoQtLog.put 每次 put
+# 强制补换行（qt_frame.py:2459）导致每个 print 多出一个空行；
+# tabName='run' 使输出进入独立的 run tab（selectTab 自动建 tab，
+# qt_frame.py:2662），不与 Leo 自身的 Log 输出混淆
+import io, sys
+
+ns = getattr(g.app, '_repl_ns', None)
+if ns is None:
+    ns = g.app._repl_ns = {'g': g}
+ns['c'], ns['p'] = c, c.p
+
+script = g.getScript(c, c.p, useSentinels=False)
+
+out, err = io.StringIO(), io.StringIO()
+old_out, old_err = sys.stdout, sys.stderr
+sys.stdout, sys.stderr = out, err
+try:
+    exec(compile(script, c.p.h, 'exec'), ns)
+except Exception:
+    import traceback
+    traceback.print_exc(file=err)
+finally:
+    sys.stdout, sys.stderr = old_out, old_err
+
+o = out.getvalue().rstrip('\n')
+if o:
+    g.es_print(o, tabName='run')  # stdout：整段输出到 run tab，保留原始换行
+e = err.getvalue().rstrip('\n')
+if e:
+    g.es_print(e, color='red', tabName='run')  # stderr：红色显示异常
+</t>
+<t tx="swot.20270101074704.1">@language python
+# 清空 ipython-exec 的持久命名空间与 run tab 历史输出，下次执行会自动重建
+if hasattr(g.app, '_repl_ns'):
+    del g.app._repl_ns
+
+if g.app.log:
+    # LeoQtLog.clearTab（qt_frame.py:2556）：tab 不存在时 logDict.get 为 None，静默跳过
+    g.app.log.clearTab('run')
+
+g.es_print('ipython-exec: 命名空间和打印记录已清空', tabName='run')
+</t>
+<t tx="swot.20270101083636.1">@language python
+# 像旧 ipython-exec 一样执行当前节点代码，变量保留在 g.app._repl_ns
+ns = getattr(g.app, '_repl_ns', None)
+if ns is None:
+    ns = g.app._repl_ns = {'g': g}
+ns['c'], ns['p'] = c, c.p
+
+script = g.getScript(c, c.p, useSentinels=False)
+g.redirectStdout()
+g.redirectStderr()
+
+try:
+    exec(compile(script, c.p.h, 'exec'), ns)
+finally:
+    g.restoreStderr()
+    g.restoreStdout()
 </t>
 </tnodes>
 </leo_file>
