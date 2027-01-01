@@ -130,8 +130,12 @@
 <v t="swot.20261206085108.1"><vh>5. 核心：将 3 个或以上的连续换行符压缩为标准的 2 个，消除多余空行</vh></v>
 </v>
 <v t="swot.20270101005843.1"><vh>@button ipython-exec @key=Shift-Ctrl-R</vh></v>
-<v t="swot.20270101083636.1"><vh>@@button ipython-exec @key=Shift-Ctrl-R -- old 2026-12-31</vh></v>
+<v t="swot.20270101091652.1"><vh>@@button ipython-exec @key=Shift-Ctrl-R -- old2 2027-01-01 -- add run tab</vh></v>
+<v t="swot.20270101083636.1"><vh>@@button ipython-exec @key=Shift-Ctrl-R -- old1 2026-12-31</vh></v>
 <v t="swot.20270101074704.1"><vh>@button ipython-reset</vh></v>
+<v t="swot.20270101092634.1"><vh>@button ipython-run-tree</vh></v>
+<v t="swot.20270101095808.1"><vh>@@button ipython-run-tree -- old2 2027-01-01 -- add traceback line number</vh></v>
+<v t="swot.20270101093742.1"><vh>@@button ipython-run-tree -- old1 2027-01-01</vh></v>
 </v>
 <v t="swot.20181207204040.1"><vh>@commands</vh>
 <v t="swot.20261231192118.1"><vh>@command add-blank-lines</vh></v>
@@ -3151,7 +3155,9 @@ add_blank_lines(c, g)
 # 强制补换行（qt_frame.py:2459）导致每个 print 多出一个空行；
 # tabName='run' 使输出进入独立的 run tab（selectTab 自动建 tab，
 # qt_frame.py:2662），不与 Leo 自身的 Log 输出混淆
-import io, sys
+# AsciiDoc 模式：无选区且正文含 [source,python] 围栏时，只抽取围栏内的
+# python 块按顺序拼接执行（.result、[source,ruby] 等其余部分均被跳过）
+import io, re, sys
 
 ns = getattr(g.app, '_repl_ns', None)
 if ns is None:
@@ -3159,6 +3165,17 @@ if ns is None:
 ns['c'], ns['p'] = c, c.p
 
 script = g.getScript(c, c.p, useSentinels=False)
+
+# AsciiDoc 提取：选区优先（与 g.getScript 的选区判断一致）；
+# 无选区且命中 [source,python] 围栏时，只执行围栏内的代码
+w = c.frame.body.wrapper
+if not (w and w.hasSelection()):
+    blocks = re.findall(
+        r'^\[source,python(?:,[^\]]*)?\]\s*\n-{4}\s*\n(.*?)^-{4}\s*$',
+        script, re.M | re.S,
+    )
+    if blocks:
+        script = '\n\n'.join(blocks)
 
 out, err = io.StringIO(), io.StringIO()
 old_out, old_err = sys.stdout, sys.stderr
@@ -3205,6 +3222,299 @@ try:
 finally:
     g.restoreStderr()
     g.restoreStdout()
+</t>
+<t tx="swot.20270101091652.1">@language python
+# 像旧 ipython-exec 一样执行当前节点代码，变量保留在 g.app._repl_ns
+# 输出先攒进 StringIO 再一次性 g.es_print，避免 LeoQtLog.put 每次 put
+# 强制补换行（qt_frame.py:2459）导致每个 print 多出一个空行；
+# tabName='run' 使输出进入独立的 run tab（selectTab 自动建 tab，
+# qt_frame.py:2662），不与 Leo 自身的 Log 输出混淆
+import io, sys
+
+ns = getattr(g.app, '_repl_ns', None)
+if ns is None:
+    ns = g.app._repl_ns = {'g': g}
+ns['c'], ns['p'] = c, c.p
+
+script = g.getScript(c, c.p, useSentinels=False)
+
+out, err = io.StringIO(), io.StringIO()
+old_out, old_err = sys.stdout, sys.stderr
+sys.stdout, sys.stderr = out, err
+try:
+    exec(compile(script, c.p.h, 'exec'), ns)
+except Exception:
+    import traceback
+    traceback.print_exc(file=err)
+finally:
+    sys.stdout, sys.stderr = old_out, old_err
+
+o = out.getvalue().rstrip('\n')
+if o:
+    g.es_print(o, tabName='run')  # stdout：整段输出到 run tab，保留原始换行
+e = err.getvalue().rstrip('\n')
+if e:
+    g.es_print(e, color='red', tabName='run')  # stderr：红色显示异常
+</t>
+<t tx="swot.20270101092634.1">@language python
+# run-tree：遍历当前节点整个子树，把各节点的 python 代码串联执行（相当于 Run All）
+# 节点收录规则（保守，避免把普通笔记节点误当代码）：
+#   1. 正文含 [source,python] 围栏 → 只抽取围栏内代码（AsciiDoc 文档节点）
+#   2. 正文自己声明 @language python（首行指令）→ 执行整节点（getScript 会消化指令行）
+#   3. 其余节点跳过（asciidoc 文档、纯标题、无指令的笔记）
+# 变量与 ipython-exec 共用 g.app._repl_ns；输出进 run tab
+# 报错定位：traceback 行号 → 出错块（块内行号）→ 跳转出错节点并选中出错行：
+#   围栏节点按 re.finditer 匹配位置精确回算正文行号；
+#   python 节点按报错行文本在正文中匹配（getScript 的 dedent 使行号不一一对应）；
+#   linecache 注入使 traceback 能显示源码行并提供行文本
+import io, linecache, re, sys, traceback
+
+ns = getattr(g.app, '_repl_ns', None)
+if ns is None:
+    ns = g.app._repl_ns = {'g': g}
+ns['c'], ns['p'] = c, c.p
+
+pat = r'^\[source,python(?:,[^\]]*)?\]\s*\n-{4}\s*\n(.*?)^-{4}\s*$'
+
+parts, block_info = [], []
+node_count = 0
+for p2 in c.p.self_and_subtree():
+    if '[source,python]' in p2.b:
+        matches = list(re.finditer(pat, p2.b, re.M | re.S))
+        if not matches:
+            continue
+        chunks, fence_map, rel = [], [], 1
+        for m in matches:
+            chunk = m.group(1).rstrip('\n')
+            n = chunk.count('\n') + 1
+            # (块内起始行, 正文起始行, 行数)；拼接块之间由 join 产生 1 个空行
+            fence_map.append((rel, p2.b[:m.start(1)].count('\n') + 1, n))
+            chunks.append(chunk)
+            rel += n + 2
+        code = '\n\n'.join(chunks)
+        kind, extra = 'fence', fence_map
+    elif re.search(r'^@language\s+python\b', p2.b, re.M):
+        code = g.getScript(c, p2, useSelectedText=False, useSentinels=False)
+        kind, extra = 'plain', None
+    else:
+        continue
+    if code.strip():
+        node_count += 1
+        parts.append(f'# %% [{node_count}] {p2.h}\n{code}')
+        block_info.append({'p': p2, 'kind': kind, 'extra': extra})
+
+if not parts:
+    g.es_print('run-tree: 子树中没有可执行的 python 代码', color='red', tabName='run')
+else:
+    script = '\n\n'.join(parts)
+    fname = f'&lt;run-tree: {c.p.h}&gt;'
+    # 注入 linecache：traceback 能显示源码行，FrameInfo.line 可用
+    linecache.cache.pop(fname, None)
+    linecache.cache[fname] = (len(script), None, script.splitlines(True), fname)
+
+    # 扫描每个块在拼接脚本中的起始行（1-based），用于报错定位
+    lines = script.split('\n')
+    marks = []
+    for i, line in enumerate(lines, 1):
+        m = re.match(r'# %% \[(\d+)\] (.*)', line)
+        if m:
+            marks.append((int(m.group(1)), m.group(2), i))
+
+    out, err = io.StringIO(), io.StringIO()
+    old_out, old_err = sys.stdout, sys.stderr
+    sys.stdout, sys.stderr = out, err
+    hit = None  # (block_info 项, 块内行号, 报错行文本)
+    try:
+        exec(compile(script, fname, 'exec'), ns)
+    except Exception as exc:
+        # 取 traceback 中本文件的最后一个帧（抛出点），映射回所属块
+        frames = [fr for fr in traceback.extract_tb(exc.__traceback__)
+                  if fr.filename == fname]
+        loc = ''
+        if frames and marks:
+            fr = frames[-1]
+            lineno = fr.lineno
+            for idx, (bno, title, start) in enumerate(marks):
+                end = marks[idx + 1][2] if idx + 1 &lt; len(marks) else len(lines) + 1
+                if start &lt;= lineno &lt; end:
+                    rel = lineno - start
+                    loc = f'块 [{bno}] {title}（块内第 {rel} 行）'
+                    hit = (block_info[idx], rel, fr.line)
+                    break
+        print(f'run-tree: 异常位于 {loc}' if loc else 'run-tree: 异常',
+              file=err)
+        traceback.print_exc(file=err)
+    finally:
+        sys.stdout, sys.stderr = old_out, old_err
+
+    o = out.getvalue().rstrip('\n')
+    if o:
+        g.es_print(o, tabName='run')
+    e = err.getvalue().rstrip('\n')
+    if e:
+        g.es_print(e, color='red', tabName='run')
+
+    # 跳转到出错节点，并尽量选中出错行
+    if hit:
+        info, rel, fr_line = hit
+        bp, kind, extra = info['p'], info['kind'], info['extra']
+        body_line = None
+        if kind == 'fence':
+            for rel_start, body_start, n in extra:
+                if rel_start &lt;= rel &lt; rel_start + n:
+                    body_line = body_start + (rel - rel_start)
+                    break
+        elif fr_line:
+            key = fr_line.strip()
+            if key:
+                for j, s in enumerate(bp.b.split('\n'), 1):
+                    if s.strip() == key:
+                        body_line = j
+                        break
+        # 顺序关键（参照 leoFind.py:3016-3021 的成熟写法）：
+        # 1) selectPosition + redraw 先完成 body 重填与光标恢复
+        #    （v.restoreCursorAndScroll 只恢复 insertSpot，选区会被丢掉）
+        # 2) bodyWantsFocusNow 立即聚焦；bodyWantsFocus 是延迟请求，
+        #    会在之后的 outerUpdate 里才生效，不能放在选区设置之后
+        # 3) 最后设置选区，之后不再有任何触碰 body 的调用
+        c.selectPosition(bp)
+        c.redraw()
+        c.bodyWantsFocusNow()
+        if body_line:
+            blines = bp.b.split('\n')
+            off = sum(len(s) + 1 for s in blines[:body_line - 1])
+            w = c.frame.body.wrapper
+            w.setSelectionRange(off, off + len(blines[body_line - 1]), insert=off)
+
+    g.es_print(f'run-tree: 执行了 {node_count} 个节点的代码', tabName='run')
+</t>
+<t tx="swot.20270101093742.1">@language python
+# run-tree：遍历当前节点整个子树，把各节点的 python 代码串联执行（相当于 Run All）
+# 节点收录规则（保守，避免把普通笔记节点误当代码）：
+#   1. 正文含 [source,python] 围栏 → 只抽取围栏内代码（AsciiDoc 文档节点）
+#   2. 正文自己声明 @language python（首行指令）→ 执行整节点（getScript 会消化指令行）
+#   3. 其余节点跳过（asciidoc 文档、纯标题、无指令的笔记）
+# 变量与 ipython-exec 共用 g.app._repl_ns；输出进 run tab
+import io, re, sys
+
+ns = getattr(g.app, '_repl_ns', None)
+if ns is None:
+    ns = g.app._repl_ns = {'g': g}
+ns['c'], ns['p'] = c, c.p
+
+pat = r'^\[source,python(?:,[^\]]*)?\]\s*\n-{4}\s*\n(.*?)^-{4}\s*$'
+
+parts, node_count = [], 0
+for p2 in c.p.self_and_subtree():
+    if '[source,python]' in p2.b:
+        blocks = re.findall(pat, p2.b, re.M | re.S)
+        code = '\n\n'.join(blocks) if blocks else ''
+    elif re.search(r'^@language\s+python\b', p2.b, re.M):
+        code = g.getScript(c, p2, useSelectedText=False, useSentinels=False)
+    else:
+        continue
+    if code.strip():
+        node_count += 1
+        parts.append(f'# %% [{node_count}] {p2.h}\n{code}')
+
+if not parts:
+    g.es_print('run-tree: 子树中没有可执行的 python 代码', color='red', tabName='run')
+else:
+    script = '\n\n'.join(parts)
+    out, err = io.StringIO(), io.StringIO()
+    old_out, old_err = sys.stdout, sys.stderr
+    sys.stdout, sys.stderr = out, err
+    try:
+        exec(compile(script, f'&lt;run-tree: {c.p.h}&gt;', 'exec'), ns)
+    except Exception:
+        import traceback
+        traceback.print_exc(file=err)
+    finally:
+        sys.stdout, sys.stderr = old_out, old_err
+
+    o = out.getvalue().rstrip('\n')
+    if o:
+        g.es_print(o, tabName='run')
+    e = err.getvalue().rstrip('\n')
+    if e:
+        g.es_print(e, color='red', tabName='run')
+    g.es_print(f'run-tree: 执行了 {node_count} 个节点的代码', tabName='run')
+</t>
+<t tx="swot.20270101095808.1">@language python
+# run-tree：遍历当前节点整个子树，把各节点的 python 代码串联执行（相当于 Run All）
+# 节点收录规则（保守，避免把普通笔记节点误当代码）：
+#   1. 正文含 [source,python] 围栏 → 只抽取围栏内代码（AsciiDoc 文档节点）
+#   2. 正文自己声明 @language python（首行指令）→ 执行整节点（getScript 会消化指令行）
+#   3. 其余节点跳过（asciidoc 文档、纯标题、无指令的笔记）
+# 变量与 ipython-exec 共用 g.app._repl_ns；输出进 run tab
+# 报错定位：每块以 "# %% [N] 标题" 开头；异常时把 traceback 的行号映射回
+# 出错块与块内行号，随 traceback 一起红色显示
+import io, re, sys, traceback
+
+ns = getattr(g.app, '_repl_ns', None)
+if ns is None:
+    ns = g.app._repl_ns = {'g': g}
+ns['c'], ns['p'] = c, c.p
+
+pat = r'^\[source,python(?:,[^\]]*)?\]\s*\n-{4}\s*\n(.*?)^-{4}\s*$'
+
+parts, node_count = [], 0
+for p2 in c.p.self_and_subtree():
+    if '[source,python]' in p2.b:
+        blocks = re.findall(pat, p2.b, re.M | re.S)
+        code = '\n\n'.join(blocks) if blocks else ''
+    elif re.search(r'^@language\s+python\b', p2.b, re.M):
+        code = g.getScript(c, p2, useSelectedText=False, useSentinels=False)
+    else:
+        continue
+    if code.strip():
+        node_count += 1
+        parts.append(f'# %% [{node_count}] {p2.h}\n{code}')
+
+if not parts:
+    g.es_print('run-tree: 子树中没有可执行的 python 代码', color='red', tabName='run')
+else:
+    script = '\n\n'.join(parts)
+    fname = f'&lt;run-tree: {c.p.h}&gt;'
+
+    # 扫描每个块在拼接脚本中的起始行（1-based），用于报错定位
+    lines = script.split('\n')
+    marks = []
+    for i, line in enumerate(lines, 1):
+        m = re.match(r'# %% \[(\d+)\] (.*)', line)
+        if m:
+            marks.append((int(m.group(1)), m.group(2), i))
+
+    out, err = io.StringIO(), io.StringIO()
+    old_out, old_err = sys.stdout, sys.stderr
+    sys.stdout, sys.stderr = out, err
+    try:
+        exec(compile(script, fname, 'exec'), ns)
+    except Exception as exc:
+        # 取 traceback 中本文件的最后一个帧（抛出点），映射回所属块
+        frames = [fr for fr in traceback.extract_tb(exc.__traceback__)
+                  if fr.filename == fname]
+        loc = ''
+        if frames and marks:
+            lineno = frames[-1].lineno
+            for idx, (bno, title, start) in enumerate(marks):
+                end = marks[idx + 1][2] if idx + 1 &lt; len(marks) else len(lines) + 1
+                if start &lt;= lineno &lt; end:
+                    loc = f'块 [{bno}] {title}（块内第 {lineno - start} 行）'
+                    break
+        print(f'run-tree: 异常位于 {loc}' if loc else 'run-tree: 异常',
+              file=err)
+        traceback.print_exc(file=err)
+    finally:
+        sys.stdout, sys.stderr = old_out, old_err
+
+    o = out.getvalue().rstrip('\n')
+    if o:
+        g.es_print(o, tabName='run')
+    e = err.getvalue().rstrip('\n')
+    if e:
+        g.es_print(e, color='red', tabName='run')
+    g.es_print(f'run-tree: 执行了 {node_count} 个节点的代码', tabName='run')
 </t>
 </tnodes>
 </leo_file>
