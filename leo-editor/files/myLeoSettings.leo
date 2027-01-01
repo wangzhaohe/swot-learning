@@ -129,11 +129,11 @@
 <v t="swot.20261206085126.1"><vh>4. 后处理：还原为 AsciiDoc 的 stem 语法</vh></v>
 <v t="swot.20261206085108.1"><vh>5. 核心：将 3 个或以上的连续换行符压缩为标准的 2 个，消除多余空行</vh></v>
 </v>
-<v t="swot.20270101005843.1"><vh>@button ipython-exec @key=Shift-Ctrl-R</vh></v>
+<v t="swot.20270101005843.1"><vh>@button repl-exec @key=Shift-Ctrl-R</vh></v>
 <v t="swot.20270101091652.1"><vh>@@button ipython-exec @key=Shift-Ctrl-R -- old2 2027-01-01 -- add run tab</vh></v>
 <v t="swot.20270101083636.1"><vh>@@button ipython-exec @key=Shift-Ctrl-R -- old1 2026-12-31</vh></v>
-<v t="swot.20270101074704.1"><vh>@button ipython-reset</vh></v>
-<v t="swot.20270101092634.1"><vh>@button ipython-run-tree</vh></v>
+<v t="swot.20270101074704.1"><vh>@button repl-reset</vh></v>
+<v t="swot.20270101092634.1"><vh>@button repl-run-tree</vh></v>
 <v t="swot.20270101095808.1"><vh>@@button ipython-run-tree -- old2 2027-01-01 -- add traceback line number</vh></v>
 <v t="swot.20270101093742.1"><vh>@@button ipython-run-tree -- old1 2027-01-01</vh></v>
 </v>
@@ -424,7 +424,7 @@ hoist = Ctrl-F12
 dehoist = Ctrl-F11
 
 vr3-toggle = Alt-0
-#ipython-exec = Shift-Ctrl-R  # 已改用 @buttons 中的 @button ipython-exec @key=Shift-Ctrl-R
+#repl-exec = Shift-Ctrl-R  # 已改用 @buttons 中的 @button repl-exec @key=Shift-Ctrl-R
 
 edit-headline = Ctrl-e
 insert-child = Shift-Ctrl-i
@@ -3150,7 +3150,7 @@ def add_blank_lines(c, g):
 add_blank_lines(c, g)
 </t>
 <t tx="swot.20270101005843.1">@language python
-# 像旧 ipython-exec 一样执行当前节点代码，变量保留在 g.app._repl_ns
+# repl-exec：像旧 ILeo 的 ipython-exec 一样执行当前节点代码，变量保留在 g.app._repl_ns
 # 输出先攒进 StringIO 再一次性 g.es_print，避免 LeoQtLog.put 每次 put
 # 强制补换行（qt_frame.py:2459）导致每个 print 多出一个空行；
 # tabName='run' 使输出进入独立的 run tab（selectTab 自动建 tab，
@@ -3181,7 +3181,7 @@ if not (w and w.hasSelection()):
         script = '\n\n'.join(blocks)
 
 # 伪文件名（IPython 同款惯例）；linecache 注入后 traceback 显示源码行
-fname = f'&lt;ipython-exec: {bp.h}&gt;'
+fname = f'&lt;repl-exec: {bp.h}&gt;'
 linecache.cache.pop(fname, None)
 linecache.cache[fname] = (len(script), None, script.splitlines(True), fname)
 
@@ -3223,7 +3223,7 @@ if fr_line:
                 break
 </t>
 <t tx="swot.20270101074704.1">@language python
-# 清空 ipython-exec 的持久命名空间与 run tab 历史输出，下次执行会自动重建
+# 清空 repl-exec 的持久命名空间与 run tab 历史输出，下次执行会自动重建
 if hasattr(g.app, '_repl_ns'):
     del g.app._repl_ns
 
@@ -3231,7 +3231,7 @@ if g.app.log:
     # LeoQtLog.clearTab（qt_frame.py:2556）：tab 不存在时 logDict.get 为 None，静默跳过
     g.app.log.clearTab('run')
 
-g.es_print('ipython-exec: 命名空间和打印记录已清空', tabName='run')
+g.es_print('repl-exec: 命名空间和打印记录已清空', tabName='run')
 </t>
 <t tx="swot.20270101083636.1">@language python
 # 像旧 ipython-exec 一样执行当前节点代码，变量保留在 g.app._repl_ns
@@ -3289,7 +3289,7 @@ if e:
 #   1. 正文含 [source,python] 围栏 → 只抽取围栏内代码（AsciiDoc 文档节点）
 #   2. 正文自己声明 @language python（首行指令）→ 执行整节点（getScript 会消化指令行）
 #   3. 其余节点跳过（asciidoc 文档、纯标题、无指令的笔记）
-# 变量与 ipython-exec 共用 g.app._repl_ns；输出进 run tab
+# 变量与 repl-exec 共用 g.app._repl_ns；输出进 run tab
 # 报错定位：traceback 行号 → 出错块（块内行号）→ 跳转出错节点并选中出错行：
 #   围栏节点按 re.finditer 匹配位置精确回算正文行号；
 #   python 节点按报错行文本在正文中匹配（getScript 的 dedent 使行号不一一对应）；
@@ -3331,10 +3331,10 @@ for p2 in c.p.self_and_subtree():
         block_info.append({'p': p2, 'kind': kind, 'extra': extra})
 
 if not parts:
-    g.es_print('run-tree: 子树中没有可执行的 python 代码', color='red', tabName='run')
+    g.es_print('repl-run-tree: 子树中没有可执行的 python 代码', color='red', tabName='run')
 else:
     script = '\n\n'.join(parts)
-    fname = f'&lt;run-tree: {c.p.h}&gt;'
+    fname = f'&lt;repl-run-tree: {c.p.h}&gt;'
     # 注入 linecache：traceback 能显示源码行，FrameInfo.line 可用
     linecache.cache.pop(fname, None)
     linecache.cache[fname] = (len(script), None, script.splitlines(True), fname)
@@ -3368,7 +3368,7 @@ else:
                     loc = f'块 [{bno}] {title}（块内第 {rel} 行）'
                     hit = (block_info[idx], rel, fr.line)
                     break
-        print(f'run-tree: 异常位于 {loc}' if loc else 'run-tree: 异常',
+        print(f'repl-run-tree: 异常位于 {loc}' if loc else 'repl-run-tree: 异常',
               file=err)
         traceback.print_exc(file=err)
     finally:
@@ -3413,7 +3413,7 @@ else:
             w = c.frame.body.wrapper
             w.setSelectionRange(off, off + len(blines[body_line - 1]), insert=off)
 
-    g.es_print(f'run-tree: 执行了 {node_count} 个节点的代码', tabName='run')
+    g.es_print(f'repl-run-tree: 执行了 {node_count} 个节点的代码', tabName='run')
 </t>
 <t tx="swot.20270101093742.1">@language python
 # run-tree：遍历当前节点整个子树，把各节点的 python 代码串联执行（相当于 Run All）
