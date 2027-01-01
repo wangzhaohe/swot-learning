@@ -3178,6 +3178,12 @@ if not (w and w.hasSelection()):
         script, re.M | re.S,
     )
     if blocks:
+        # 围栏内可能有 Leo 指令行（如 @language python，用于着色），
+        # 不是 python 代码，注释掉（指令名单独列出，避免误伤装饰器）
+        blocks = [re.sub(
+            r'(?m)^([ \t]*@(?:language|comment|tabwidth|pagewidth|encoding'
+            r'|lineends|delims|others|all|killcolor|nocolor|nowrap|wrap)\b[^\n]*)$',
+            r'# \1', b) for b in blocks]
         script = '\n\n'.join(blocks)
 
 # 伪文件名（IPython 同款惯例）；linecache 注入后 traceback 显示源码行
@@ -3191,11 +3197,16 @@ sys.stdout, sys.stderr = out, err
 fr_line = None  # 报错行文本（来自 traceback 本文件的最后一帧）
 try:
     exec(compile(script, fname, 'exec'), ns)
-except Exception:
-    frames = [fr for fr in traceback.extract_tb(sys.exc_info()[2])
-              if fr.filename == fname]
-    if frames:
-        fr_line = frames[-1].line
+except Exception as exc:
+    if isinstance(exc, SyntaxError) and exc.filename == fname and exc.lineno:
+        # compile 阶段的语法错误：traceback 帧的文件名是 scriptFile.py
+        # 而非 fname，须从异常对象本身取行号
+        slines = script.splitlines()
+        fr_line = slines[exc.lineno - 1] if 1 &lt;= exc.lineno &lt;= len(slines) else None
+    else:
+        frames = [fr for fr in traceback.extract_tb(exc.__traceback__)
+                  if fr.filename == fname]
+        fr_line = frames[-1].line if frames else None
     traceback.print_exc(file=err)
 finally:
     sys.stdout, sys.stderr = old_out, old_err
@@ -3313,6 +3324,14 @@ for p2 in c.p.self_and_subtree():
         chunks, fence_map, rel = [], [], 1
         for m in matches:
             chunk = m.group(1).rstrip('\n')
+            # 围栏内可能有 Leo 指令行（如 @language python，用于着色），
+            # 不是 python 代码。注释掉即可执行；只加 "# " 前缀、行数不变，
+            # fence_map 的正文行号映射依赖行数一致。
+            # 指令名单独列出，避免误伤 python 装饰器（@decorator 不在名单内）
+            chunk = re.sub(
+                r'(?m)^([ \t]*@(?:language|comment|tabwidth|pagewidth|encoding'
+                r'|lineends|delims|others|all|killcolor|nocolor|nowrap|wrap)\b[^\n]*)$',
+                r'# \1', chunk)
             n = chunk.count('\n') + 1
             # (块内起始行, 正文起始行, 行数)；拼接块之间由 join 产生 1 个空行
             fence_map.append((rel, p2.b[:m.start(1)].count('\n') + 1, n))
@@ -3354,19 +3373,22 @@ else:
     try:
         exec(compile(script, fname, 'exec'), ns)
     except Exception as exc:
-        # 取 traceback 中本文件的最后一个帧（抛出点），映射回所属块
-        frames = [fr for fr in traceback.extract_tb(exc.__traceback__)
-                  if fr.filename == fname]
+        # 取抛出点行号：SyntaxError 在 compile 阶段抛出，traceback 帧的
+        # 文件名是 scriptFile.py 而非 fname，须从异常对象本身取
+        if isinstance(exc, SyntaxError) and exc.filename == fname and exc.lineno:
+            lineno = exc.lineno
+        else:
+            frames = [fr for fr in traceback.extract_tb(exc.__traceback__)
+                      if fr.filename == fname]
+            lineno = frames[-1].lineno if frames else None
         loc = ''
-        if frames and marks:
-            fr = frames[-1]
-            lineno = fr.lineno
+        if lineno and marks:
             for idx, (bno, title, start) in enumerate(marks):
                 end = marks[idx + 1][2] if idx + 1 &lt; len(marks) else len(lines) + 1
                 if start &lt;= lineno &lt; end:
                     rel = lineno - start
                     loc = f'块 [{bno}] {title}（块内第 {rel} 行）'
-                    hit = (block_info[idx], rel, fr.line)
+                    hit = (block_info[idx], rel, lines[lineno - 1])
                     break
         print(f'repl-run-tree: 异常位于 {loc}' if loc else 'repl-run-tree: 异常',
               file=err)
