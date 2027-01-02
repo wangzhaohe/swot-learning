@@ -283,5 +283,55 @@ result = ''.join(line + '\n' for line in lines)
 `g.splitLines` keeps the trailing newline of every line, so appending one more newline turns `A\nB\n` into `A\n\nB\n\n` — one blank line after each line. As a side effect the code also normalizes a final line that lacks a newline: `A\nB` becomes `A\n\nB\n`.
 
 The name follows Leo's command prefixes. `insert-` commands act at a single point (the cursor), as in `insert-newline` and `insert-parentheses`; `add-` commands transform a batch of lines, as in `add-space-to-lines` and `add-tab-to-lines`. Inserting a blank line after each selected line is a batch transform, so the command is `add-blank-lines`.
+//@+node:swot.20270102093159.1: *4* add-blank-lines source code
+Put the code in: unl://myLeoSettings.leo#@settings-->@commands-->@command add-blank-lines
+
+[source,python]
+----
+//@@language python
+def add_blank_lines(c, g):
+    """Insert a blank line after each line of the selected region.
+
+    No selection -> process the whole body;
+    with a selection, extend it to whole lines first.
+    Inverse of remove-blank-lines, with an identical skeleton.
+    """
+    p = c.p
+    u = c.undoer
+    w = c.frame.body.wrapper  # Use the body wrapper; do not trust event.w
+    if not g.isTextWrapper(w):  # pragma: no cover
+        return
+
+    oldYview = w.getYScrollPosition()  # Remember the scroll position; restore it when done
+    s = w.getAllText()
+
+    # Extend the selection to whole lines (same precedent as sort-lines / remove-blank-lines)
+    # so a mid-line selection cannot chop up adjacent lines.
+    if w.hasSelection():
+        sel1, sel2 = w.getSelectionRange()
+        i, junk = g.getLine(s, sel1)   # i is start position of the line
+        junk, j = g.getLine(s, sel2)   # j is end position of the line including '\n'
+    else:
+        i, j = 0, len(s)               # No selection -> whole body
+
+    lines = g.splitLines(s[i:j])       # Split into lines, keeping trailing '\n'
+
+    # Append '\n' to every line: lines that already ended with '\n' gain a blank line after them;
+    # a final line without '\n' gets one too, normalizing the line ending.
+    result = ''.join(line + '\n' for line in lines)
+
+    if result == s[i:j]:
+        return  # Empty range (empty body): nothing to do, no undo entry.
+
+    # The whole operation is a single undo step
+    with u.change_node(p, 'add-blank-lines'):
+        w.delete(i, j)
+        w.insert(i, result)
+        p.v.b = w.getAllText()  # Sync the widget text back to the vnode
+        w.setSelectionRange(i, i + len(result), insert=i + len(result))
+        w.setYScrollPosition(oldYview)
+
+add_blank_lines(c, g)
+----
 //@-others
 //@-leo

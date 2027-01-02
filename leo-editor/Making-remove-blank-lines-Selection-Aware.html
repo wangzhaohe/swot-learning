@@ -659,7 +659,11 @@ pre.pygments .tok-il { color: #666666 } /* Literal.Number.Integer.Long */
 <li><a href="#_the_implementation">The implementation</a></li>
 <li><a href="#_a_worked_example">A worked example</a></li>
 <li><a href="#_testing_it">Testing it</a></li>
-<li><a href="#_a_personal_add_on_add_blank_lines">A personal add-on: add-blank-lines</a></li>
+<li><a href="#_a_personal_add_on_add_blank_lines">A personal add-on: add-blank-lines</a>
+<ul class="sectlevel2">
+<li><a href="#_add_blank_lines_source_code">add-blank-lines source code</a></li>
+</ul>
+</li>
 </ul>
 </div>
 </div>
@@ -1207,12 +1211,65 @@ In Leo&#8217;s row.column coordinates, the position after the final newline belo
 <div class="paragraph">
 <p>The name follows Leo&#8217;s command prefixes. <code>insert-</code> commands act at a single point (the cursor), as in <code>insert-newline</code> and <code>insert-parentheses</code>; <code>add-</code> commands transform a batch of lines, as in <code>add-space-to-lines</code> and <code>add-tab-to-lines</code>. Inserting a blank line after each selected line is a batch transform, so the command is <code>add-blank-lines</code>.</p>
 </div>
+<div class="sect2">
+<h3 id="_add_blank_lines_source_code">add-blank-lines source code</h3>
+<div class="paragraph">
+<p>Put the code in: unl://myLeoSettings.leo#@settings-&#8594;@commands-&#8594;@command add-blank-lines</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="pygments highlight"><code data-lang="python"><span></span><span class="tok-k">def</span> <span class="tok-nf">add_blank_lines</span><span class="tok-p">(</span><span class="tok-n">c</span><span class="tok-p">,</span> <span class="tok-n">g</span><span class="tok-p">):</span>
+<span class="tok-w">    </span><span class="tok-sd">&quot;&quot;&quot;Insert a blank line after each line of the selected region.</span>
+
+<span class="tok-sd">    No selection -&gt; process the whole body;</span>
+<span class="tok-sd">    with a selection, extend it to whole lines first.</span>
+<span class="tok-sd">    Inverse of remove-blank-lines, with an identical skeleton.</span>
+<span class="tok-sd">    &quot;&quot;&quot;</span>
+    <span class="tok-n">p</span> <span class="tok-o">=</span> <span class="tok-n">c</span><span class="tok-o">.</span><span class="tok-n">p</span>
+    <span class="tok-n">u</span> <span class="tok-o">=</span> <span class="tok-n">c</span><span class="tok-o">.</span><span class="tok-n">undoer</span>
+    <span class="tok-n">w</span> <span class="tok-o">=</span> <span class="tok-n">c</span><span class="tok-o">.</span><span class="tok-n">frame</span><span class="tok-o">.</span><span class="tok-n">body</span><span class="tok-o">.</span><span class="tok-n">wrapper</span>  <span class="tok-c1"># Use the body wrapper; do not trust event.w</span>
+    <span class="tok-k">if</span> <span class="tok-ow">not</span> <span class="tok-n">g</span><span class="tok-o">.</span><span class="tok-n">isTextWrapper</span><span class="tok-p">(</span><span class="tok-n">w</span><span class="tok-p">):</span>  <span class="tok-c1"># pragma: no cover</span>
+        <span class="tok-k">return</span>
+
+    <span class="tok-n">oldYview</span> <span class="tok-o">=</span> <span class="tok-n">w</span><span class="tok-o">.</span><span class="tok-n">getYScrollPosition</span><span class="tok-p">()</span>  <span class="tok-c1"># Remember the scroll position; restore it when done</span>
+    <span class="tok-n">s</span> <span class="tok-o">=</span> <span class="tok-n">w</span><span class="tok-o">.</span><span class="tok-n">getAllText</span><span class="tok-p">()</span>
+
+    <span class="tok-c1"># Extend the selection to whole lines (same precedent as sort-lines / remove-blank-lines)</span>
+    <span class="tok-c1"># so a mid-line selection cannot chop up adjacent lines.</span>
+    <span class="tok-k">if</span> <span class="tok-n">w</span><span class="tok-o">.</span><span class="tok-n">hasSelection</span><span class="tok-p">():</span>
+        <span class="tok-n">sel1</span><span class="tok-p">,</span> <span class="tok-n">sel2</span> <span class="tok-o">=</span> <span class="tok-n">w</span><span class="tok-o">.</span><span class="tok-n">getSelectionRange</span><span class="tok-p">()</span>
+        <span class="tok-n">i</span><span class="tok-p">,</span> <span class="tok-n">junk</span> <span class="tok-o">=</span> <span class="tok-n">g</span><span class="tok-o">.</span><span class="tok-n">getLine</span><span class="tok-p">(</span><span class="tok-n">s</span><span class="tok-p">,</span> <span class="tok-n">sel1</span><span class="tok-p">)</span>   <span class="tok-c1"># i is start position of the line</span>
+        <span class="tok-n">junk</span><span class="tok-p">,</span> <span class="tok-n">j</span> <span class="tok-o">=</span> <span class="tok-n">g</span><span class="tok-o">.</span><span class="tok-n">getLine</span><span class="tok-p">(</span><span class="tok-n">s</span><span class="tok-p">,</span> <span class="tok-n">sel2</span><span class="tok-p">)</span>   <span class="tok-c1"># j is end position of the line including &#39;\n&#39;</span>
+    <span class="tok-k">else</span><span class="tok-p">:</span>
+        <span class="tok-n">i</span><span class="tok-p">,</span> <span class="tok-n">j</span> <span class="tok-o">=</span> <span class="tok-mi">0</span><span class="tok-p">,</span> <span class="tok-nb">len</span><span class="tok-p">(</span><span class="tok-n">s</span><span class="tok-p">)</span>               <span class="tok-c1"># No selection -&gt; whole body</span>
+
+    <span class="tok-n">lines</span> <span class="tok-o">=</span> <span class="tok-n">g</span><span class="tok-o">.</span><span class="tok-n">splitLines</span><span class="tok-p">(</span><span class="tok-n">s</span><span class="tok-p">[</span><span class="tok-n">i</span><span class="tok-p">:</span><span class="tok-n">j</span><span class="tok-p">])</span>       <span class="tok-c1"># Split into lines, keeping trailing &#39;\n&#39;</span>
+
+    <span class="tok-c1"># Append &#39;\n&#39; to every line: lines that already ended with &#39;\n&#39; gain a blank line after them;</span>
+    <span class="tok-c1"># a final line without &#39;\n&#39; gets one too, normalizing the line ending.</span>
+    <span class="tok-n">result</span> <span class="tok-o">=</span> <span class="tok-s1">&#39;&#39;</span><span class="tok-o">.</span><span class="tok-n">join</span><span class="tok-p">(</span><span class="tok-n">line</span> <span class="tok-o">+</span> <span class="tok-s1">&#39;</span><span class="tok-se">\n</span><span class="tok-s1">&#39;</span> <span class="tok-k">for</span> <span class="tok-n">line</span> <span class="tok-ow">in</span> <span class="tok-n">lines</span><span class="tok-p">)</span>
+
+    <span class="tok-k">if</span> <span class="tok-n">result</span> <span class="tok-o">==</span> <span class="tok-n">s</span><span class="tok-p">[</span><span class="tok-n">i</span><span class="tok-p">:</span><span class="tok-n">j</span><span class="tok-p">]:</span>
+        <span class="tok-k">return</span>  <span class="tok-c1"># Empty range (empty body): nothing to do, no undo entry.</span>
+
+    <span class="tok-c1"># The whole operation is a single undo step</span>
+    <span class="tok-k">with</span> <span class="tok-n">u</span><span class="tok-o">.</span><span class="tok-n">change_node</span><span class="tok-p">(</span><span class="tok-n">p</span><span class="tok-p">,</span> <span class="tok-s1">&#39;add-blank-lines&#39;</span><span class="tok-p">):</span>
+        <span class="tok-n">w</span><span class="tok-o">.</span><span class="tok-n">delete</span><span class="tok-p">(</span><span class="tok-n">i</span><span class="tok-p">,</span> <span class="tok-n">j</span><span class="tok-p">)</span>
+        <span class="tok-n">w</span><span class="tok-o">.</span><span class="tok-n">insert</span><span class="tok-p">(</span><span class="tok-n">i</span><span class="tok-p">,</span> <span class="tok-n">result</span><span class="tok-p">)</span>
+        <span class="tok-n">p</span><span class="tok-o">.</span><span class="tok-n">v</span><span class="tok-o">.</span><span class="tok-n">b</span> <span class="tok-o">=</span> <span class="tok-n">w</span><span class="tok-o">.</span><span class="tok-n">getAllText</span><span class="tok-p">()</span>  <span class="tok-c1"># Sync the widget text back to the vnode</span>
+        <span class="tok-n">w</span><span class="tok-o">.</span><span class="tok-n">setSelectionRange</span><span class="tok-p">(</span><span class="tok-n">i</span><span class="tok-p">,</span> <span class="tok-n">i</span> <span class="tok-o">+</span> <span class="tok-nb">len</span><span class="tok-p">(</span><span class="tok-n">result</span><span class="tok-p">),</span> <span class="tok-n">insert</span><span class="tok-o">=</span><span class="tok-n">i</span> <span class="tok-o">+</span> <span class="tok-nb">len</span><span class="tok-p">(</span><span class="tok-n">result</span><span class="tok-p">))</span>
+        <span class="tok-n">w</span><span class="tok-o">.</span><span class="tok-n">setYScrollPosition</span><span class="tok-p">(</span><span class="tok-n">oldYview</span><span class="tok-p">)</span>
+
+<span class="tok-n">add_blank_lines</span><span class="tok-p">(</span><span class="tok-n">c</span><span class="tok-p">,</span> <span class="tok-n">g</span><span class="tok-p">)</span></code></pre>
+</div>
+</div>
+</div>
 </div>
 </div>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2027-01-02 00:00:13
+Last updated 2027-01-02 10:39:34
 </div>
 </div>
 <script type="text/x-mathjax-config">
